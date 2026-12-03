@@ -209,3 +209,58 @@ body[data-skin=glass] .bg{display:block}
 @keyframes toastOut{to{opacity:0;transform:translateY(-10px)}}
 @keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(8vmax,6vmax) scale(1.1)}100%{transform:translate(-6vmax,10vmax) scale(.95)}}
 @media (prefers-reduced-motion:reduce){.tile{transition-duration:60ms}.tile .in,.overlay h2{animation-duration:1ms!important}.bg i{animation:none}}
+
+/* ================= 看板娘 ================= */
+body[data-skin=classic]{--bubble:#fff;--bubble-text:#4a423b;--bubble-line:#776e65}
+body[data-skin=classic][data-scheme=dark]{--bubble:#2a2733;--bubble-text:#f2ebe3;--bubble-line:#cdb9a4}
+body[data-skin=glass]{--bubble:rgba(255,255,255,.88);--bubble-text:#1d2148;--bubble-line:rgba(255,255,255,.95)}
+body[data-skin=neon]{--bubble:#100e22;--bubble-text:#d8f9ff;--bubble-line:#ff2bd6}
+body[data-skin=neon] .m-bubble{box-shadow:0 0 14px rgba(255,43,214,.45)}
+
+.dock{--dock-h:clamp(76px,15vh,136px);position:relative;width:100%;max-width:560px;height:var(--dock-h);flex:none;display:flex;align-items:flex-end;gap:12px}
+.m-body{height:100%;aspect-ratio:3/4;flex:none;cursor:pointer;transform-origin:50% 100%;animation:breathe 3.4s ease-in-out infinite}
+.dock[data-motion=soft] .m-body{animation-name:breatheSoft}
+.dock[data-motion=off] .m-body{animation:none}
+.m-spring,.m-holder{width:100%;height:100%;transform-origin:50% 100%;will-change:transform}
+.m-holder svg,.m-img{width:100%;height:100%;object-fit:contain;display:block;-webkit-user-drag:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.15))}
+.m-holder .eyes,.m-holder .mouth{transform-box:fill-box;transform-origin:center;transition:transform .08s}
+.m-holder .blink .eyes{transform:scaleY(.1)}
+.m-holder .talk .mouth{animation:talk .16s ease-in-out infinite alternate}
+
+.m-bubble{position:relative;align-self:center;max-width:calc(100% - var(--dock-h) * .75 - 24px);margin-bottom:calc(var(--dock-h) * .25);
+  padding:9px 14px;border-radius:18px;background:var(--bubble);color:var(--bubble-text);border:2.5px solid var(--bubble-line);
+  font-weight:700;font-size:14px;line-height:1.4;box-shadow:0 6px 18px rgba(0,0,0,.12);
+  opacity:0;transform:scale(.4) rotate(-4deg);transform-origin:0 70%;pointer-events:none;
+  transition:opacity .18s,transform .45s cubic-bezier(.3,1.7,.45,1)}
+.m-bubble.show{opacity:1;transform:none}
+.m-bubble::before{content:"";position:absolute;left:-11px;bottom:12px;border:7px solid transparent;border-right:11px solid var(--bubble-line);border-left:0}
+.m-bubble::after{content:"";position:absolute;left:-6.5px;bottom:14px;border:5px solid transparent;border-right:8px solid var(--bubble);border-left:0}
+.m-bubble.think{border-radius:24px;border-style:dashed}
+.m-bubble.think::before{left:-12px;bottom:6px;width:10px;height:10px;border:2.5px solid var(--bubble-line);border-radius:50%;background:var(--bubble)}
+.m-bubble.think::after{left:-22px;bottom:0;width:6px;height:6px;border:2px solid var(--bubble-line);border-radius:50%;background:var(--bubble)}
+.m-rest{color:transparent}
+
+/* 宽屏（电脑横屏）：看板娘放到左下角，不占棋盘空间 */
+@media (min-width:980px) and (min-aspect-ratio:4/3){
+  .dock{position:fixed;left:28px;bottom:28px;width:calc((100vw - 560px) / 2 - 40px);max-width:none;--dock-h:min(34vh,280px)}
+  .m-bubble{max-width:calc(100% - var(--dock-h) * .75 - 12px);font-size:15px}
+}
+
+/* 设置：角色选择 & 分段按钮 */
+.mascots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mcard{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:14px;background:rgba(127,127,127,.1);border:2px solid transparent;transition:transform .15s,border-color .2s}
+.mcard:active{transform:scale(.94)}
+.mcard.active{border-color:var(--accent-solid)}
+.mcard .mp{width:52px;height:64px}
+.mcard .mp svg,.mcard .mp img{width:100%;height:100%;object-fit:contain}
+.mcard b{font-size:12px}
+.mcard small{font-size:10px;opacity:.65}
+.mcard .lock{white-space:nowrap;position:absolute;top:4px;right:4px;font-size:9px;font-weight:800;padding:1px 5px;border-radius:8px;background:var(--accent-solid);color:#fff}
+.mcard.locked .mp{filter:grayscale(1) brightness(.7)}
+.seg{display:flex;padding:3px;border-radius:10px;background:rgba(127,127,127,.18)}
+.seg button{padding:5px 12px;border-radius:8px;font-size:13px;font-weight:700;opacity:.7}
+.seg button.on{background:var(--accent-solid);color:#fff;opacity:1}
+
+@keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.025,.97)}}
+@keyframes breatheSoft{0%,100%{transform:scale(1,1)}50%{transform:scale(1.01,.99)}}
+@keyframes talk{to{transform:scaleY(.35)}}

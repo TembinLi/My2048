@@ -1,0 +1,18 @@
+{
+  "id": "nono",
+  "name": {
+    "zh": "糯糯",
+    "en": "Nono"
+  },
+  "type": {
+    "zh": "温柔型",
+    "en": "Gentle"
+  },
+  "color": "#ffc2d4",
+  "accent": "#ff7aa2",
+  "accessory": "bow",
+  "unlock": {
+    "type": "free"
+  },
+  "rarity": "common"
+}

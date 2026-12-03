@@ -1,10 +1,8 @@
 /* PCB 世界：从一颗电阻到完整计算机
- * 美术素材：把图片放进 themes/pcb/img/，命名为 2.webp、4.webp … 2048.webp，
- * 然后把下面的 IMAGES_READY 改成 true。缺失的图片会自动用 SVG 占位图代替。 */
+ * 美术素材：放进 assets/pcb/，命名为 2.png（或 .webp）、4.png … 32768.png，上传即生效。
+ * 缺少的图片会自动用下面的 SVG 占位图代替，不需要改代码。 */
 (function () {
-  const IMAGES_READY = false;
-  const IMG_EXT = 'webp';
-  const img = k => `themes/pcb/img/${k}.${IMG_EXT}`;
+  const img = k => `assets/pcb/${k}`;
 
   /* ---------- SVG 占位图 ---------- */
   const svg = inner => `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
@@ -109,8 +107,7 @@
     discover: true,
     decor: DECOR,
     hint: { zh: '合并元件 · 从电阻进化到计算机', en: 'Merge parts · from resistor to computer' },
-    preload: IMAGES_READY ? Object.keys(INFO).slice(0, 11).map(img) : [],
-    tile: k => (ART[k] ? { svg: ART[k], img: IMAGES_READY ? img(k) : null, badge: k } : { text: String(k) }),
+    tile: k => (ART[k] ? { svg: ART[k], img: img(k), badge: k } : { text: String(k) }),
     info: k => INFO[k],
     texts: {
       winTitle:  'SYSTEM ONLINE',

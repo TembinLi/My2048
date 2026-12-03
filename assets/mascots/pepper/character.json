@@ -1,0 +1,27 @@
+{
+  "id": "pepper",
+  "name": {
+    "zh": "辣辣",
+    "en": "Pepper"
+  },
+  "type": {
+    "zh": "毒舌型",
+    "en": "Sassy"
+  },
+  "color": "#ff9a8a",
+  "accent": "#e0453a",
+  "accessory": "horns",
+  "unlock": {
+    "type": "stars",
+    "price": 50
+  },
+  "rarity": "epic",
+  "motion": {
+    "bounce": 1.2
+  },
+  "expressions": {
+    "over": "smug",
+    "danger": "smug",
+    "bigMerge": "surprised"
+  }
+}

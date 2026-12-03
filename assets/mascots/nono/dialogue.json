@@ -1,0 +1,149 @@
+{
+  "default": {
+    "enter": {
+      "zh": [
+        "欢迎回来～今天也一起加油吧！",
+        "你来啦！我一直在等你哦～"
+      ],
+      "en": [
+        "Welcome back~ Let's do our best!"
+      ]
+    },
+    "newGame": {
+      "zh": [
+        "新的一局，新的开始～",
+        "这次一定没问题的！"
+      ],
+      "en": [
+        "Fresh start~ You've got this!"
+      ]
+    },
+    "bigMerge": {
+      "zh": [
+        "哇，合成 {name} 了！好棒！",
+        "越来越厉害了呢～"
+      ],
+      "en": [
+        "Wow, a {name}! Amazing!"
+      ]
+    },
+    "combo": {
+      "zh": [
+        "连续合并！好帅！",
+        "一口气合了好多呀～"
+      ],
+      "en": [
+        "Combo! So cool!"
+      ]
+    },
+    "newBest": {
+      "zh": [
+        "新纪录！我就知道你可以！",
+        "刷新最高分啦，好厉害～"
+      ],
+      "en": [
+        "New record! I knew you could!"
+      ]
+    },
+    "danger": {
+      "zh": [
+        "格子快满了…慢慢来，别着急哦",
+        "深呼吸，我们一起想办法～"
+      ],
+      "en": [
+        "Almost full... take it slow~"
+      ]
+    },
+    "undo": {
+      "zh": [
+        "没关系，退一步海阔天空～",
+        "嗯嗯，再想想也很好哦"
+      ],
+      "en": [
+        "It's okay, take another look~"
+      ]
+    },
+    "achievement": {
+      "zh": [
+        "成就「{name}」达成！为你骄傲～",
+        "恭喜！「{name}」到手啦！"
+      ],
+      "en": [
+        "{name}! So proud of you~"
+      ]
+    },
+    "discover": {
+      "zh": [
+        "这是…{name}？好新奇！"
+      ],
+      "en": [
+        "Ooh, a {name}?"
+      ]
+    },
+    "win": {
+      "zh": [
+        "好厉害！我就知道你可以！",
+        "你是最棒的～"
+      ],
+      "en": [
+        "Amazing! I knew you could do it!"
+      ]
+    },
+    "over": {
+      "zh": [
+        "没关系哦，我们再试一次吧！",
+        "辛苦啦，休息一下再来～"
+      ],
+      "en": [
+        "It's okay, let's try again!"
+      ]
+    },
+    "idle": {
+      "zh": [
+        "在想什么呢？",
+        "嗯…下一步往哪边呢…"
+      ],
+      "en": [
+        "What are you thinking about?"
+      ]
+    },
+    "tap": {
+      "zh": [
+        "诶嘿～",
+        "戳我干嘛呀～",
+        "好痒！"
+      ],
+      "en": [
+        "Hehe~",
+        "Hey, that tickles!"
+      ]
+    }
+  },
+  "pcb": {
+    "enter": {
+      "zh": [
+        "哇，好多小零件！",
+        "今天要一起焊电路吗？"
+      ],
+      "en": [
+        "So many tiny parts!"
+      ]
+    },
+    "over": {
+      "zh": [
+        "电路断掉了…没关系，重新接上就好！"
+      ],
+      "en": [
+        "The circuit broke... let's reconnect it!"
+      ]
+    },
+    "win": {
+      "zh": [
+        "电脑亮起来了！你好厉害！"
+      ],
+      "en": [
+        "The computer lit up! You're amazing!"
+      ]
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "rin",
+  "name": {
+    "zh": "凛",
+    "en": "Rin"
+  },
+  "type": {
+    "zh": "高冷型",
+    "en": "Cool"
+  },
+  "color": "#bfe3ff",
+  "accent": "#5aa9e6",
+  "accessory": "ice",
+  "unlock": {
+    "type": "achievement",
+    "id": "classic_512"
+  },
+  "rarity": "rare",
+  "motion": {
+    "bounce": 0.6
+  },
+  "expressions": {
+    "tap": "smug",
+    "bigMerge": "normal"
+  }
+}

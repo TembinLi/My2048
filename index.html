@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#faf8ef">
 <title>So 2048!</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<link rel="stylesheet" href="core/skins.css?v=0.2.0">
+<link rel="stylesheet" href="core/skins.css?v=0.3.0">
 </head>
 <body data-skin="classic" data-scheme="light">
 <div class="bg"><i></i><i></i><i></i></div>
@@ -53,6 +53,11 @@
     </div>
   </main>
 
+  <div class="dock" id="dock" data-motion="full">
+    <div class="m-body"><div class="m-spring"><div class="m-holder"></div></div></div>
+    <div class="m-bubble"><span class="m-shown"></span><span class="m-rest"></span></div>
+  </div>
+
   <footer class="hint" id="hint"></footer>
 </div>
 
@@ -68,6 +73,11 @@
   <div class="grab"></div>
   <h3 data-i18n="skins"></h3>
   <div class="skins" id="skins"></div>
+  <h3 class="mt" data-i18n="mascots"></h3>
+  <div class="mascots" id="mascots"></div>
+  <label class="row"><span data-i18n="mascotOn"></span><input type="checkbox" id="optMascot" class="switch"></label>
+  <label class="row"><span data-i18n="mascotText"></span><input type="checkbox" id="optMascotText" class="switch"></label>
+  <div class="row"><span data-i18n="motion"></span><div class="seg" id="optMotion"></div></div>
   <label class="row"><span data-i18n="sound"></span><input type="checkbox" id="optSound" class="switch"></label>
   <label class="row"><span data-i18n="haptics"></span><input type="checkbox" id="optHaptics" class="switch"></label>
   <h3 class="mt" data-i18n="achievements"></h3>
@@ -77,7 +87,9 @@
 
 <div class="toasts" id="toasts"></div>
 
-<script src="core/engine.js?v=0.2.0"></script>
-<script src="core/app.js?v=0.2.0"></script>
+<script src="core/engine.js?v=0.3.0"></script>
+<script src="core/assets.js?v=0.3.0"></script>
+<script src="core/mascot.js?v=0.3.0"></script>
+<script src="core/app.js?v=0.3.0"></script>
 </body>
 </html>

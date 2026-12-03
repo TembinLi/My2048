@@ -1,0 +1,18 @@
+{
+  "id": "bolt",
+  "name": {
+    "zh": "螺丝",
+    "en": "Bolt"
+  },
+  "type": {
+    "zh": "工程师型",
+    "en": "Engineer"
+  },
+  "color": "#ffe08a",
+  "accent": "#e0a000",
+  "accessory": "helmet",
+  "unlock": {
+    "type": "free"
+  },
+  "rarity": "common"
+}

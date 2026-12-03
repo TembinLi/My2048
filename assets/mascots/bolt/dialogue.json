@@ -1,0 +1,154 @@
+{
+  "default": {
+    "enter": {
+      "zh": [
+        "工位已就绪。",
+        "今天的需求是：合到 2048。"
+      ],
+      "en": [
+        "Workstation ready.",
+        "Today's requirement: reach 2048."
+      ]
+    },
+    "newGame": {
+      "zh": [
+        "新项目立项。",
+        "重新编译中……"
+      ],
+      "en": [
+        "New project started.",
+        "Recompiling..."
+      ]
+    },
+    "bigMerge": {
+      "zh": [
+        "功能上线，测试通过。",
+        "这个合并我给满分。"
+      ],
+      "en": [
+        "Feature shipped. Tests passed."
+      ]
+    },
+    "combo": {
+      "zh": [
+        "批量处理，效率拉满！"
+      ],
+      "en": [
+        "Batch processed. Max efficiency!"
+      ]
+    },
+    "newBest": {
+      "zh": [
+        "性能指标创新高！"
+      ],
+      "en": [
+        "New performance high!"
+      ]
+    },
+    "danger": {
+      "zh": [
+        "内存占用过高，建议释放空间。",
+        "警告：资源即将耗尽。"
+      ],
+      "en": [
+        "Warning: memory almost full."
+      ]
+    },
+    "undo": {
+      "zh": [
+        "回滚到上一个版本。",
+        "git revert 成功。"
+      ],
+      "en": [
+        "Rolled back to the previous version."
+      ]
+    },
+    "achievement": {
+      "zh": [
+        "里程碑「{name}」已达成，记入周报。"
+      ],
+      "en": [
+        "Milestone {name} reached. Adding to the weekly report."
+      ]
+    },
+    "discover": {
+      "zh": [
+        "新器件入库：{name}。"
+      ],
+      "en": [
+        "New part in stock: {name}."
+      ]
+    },
+    "win": {
+      "zh": [
+        "项目交付！可以下班了。"
+      ],
+      "en": [
+        "Project delivered! Time to clock out."
+      ]
+    },
+    "over": {
+      "zh": [
+        "系统崩溃，正在生成错误日志……"
+      ],
+      "en": [
+        "System crashed. Generating error log..."
+      ]
+    },
+    "idle": {
+      "zh": [
+        "在等编译吗？",
+        "摸鱼被我发现了。"
+      ],
+      "en": [
+        "Waiting for a build?"
+      ]
+    },
+    "tap": {
+      "zh": [
+        "别拧我，我不是真螺丝。",
+        "需求请走工单。"
+      ],
+      "en": [
+        "Don't twist me.",
+        "Please file a ticket."
+      ]
+    }
+  },
+  "pcb": {
+    "enter": {
+      "zh": [
+        "终于回到我的主场了。"
+      ],
+      "en": [
+        "Finally, my home turf."
+      ]
+    },
+    "bigMerge": {
+      "zh": [
+        "收到通知，客户又改需求了。",
+        "这块板子布线不错。"
+      ],
+      "en": [
+        "Heads up: the client changed the spec again."
+      ]
+    },
+    "over": {
+      "zh": [
+        "建议检查供电。",
+        "短路了，检查一下焊点。"
+      ],
+      "en": [
+        "Recommend checking the power supply."
+      ]
+    },
+    "win": {
+      "zh": [
+        "SYSTEM ONLINE。完美交付。"
+      ],
+      "en": [
+        "SYSTEM ONLINE. Flawless delivery."
+      ]
+    }
+  }
+}

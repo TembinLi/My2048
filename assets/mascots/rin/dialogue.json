@@ -1,0 +1,148 @@
+{
+  "default": {
+    "enter": {
+      "zh": [
+        "……来了啊。",
+        "开始吧。"
+      ],
+      "en": [
+        "...You're here.",
+        "Let's begin."
+      ]
+    },
+    "newGame": {
+      "zh": [
+        "重来。",
+        "这次别浪费时间。"
+      ],
+      "en": [
+        "Again.",
+        "Don't waste time this time."
+      ]
+    },
+    "bigMerge": {
+      "zh": [
+        "还行。",
+        "……有点意思。"
+      ],
+      "en": [
+        "Not bad.",
+        "...Interesting."
+      ]
+    },
+    "combo": {
+      "zh": [
+        "哼，运气不错。"
+      ],
+      "en": [
+        "Hmph. Lucky."
+      ]
+    },
+    "newBest": {
+      "zh": [
+        "新纪录。……勉强认可。"
+      ],
+      "en": [
+        "New record. ...Acceptable."
+      ]
+    },
+    "danger": {
+      "zh": [
+        "格子要满了。冷静。",
+        "想清楚再动。"
+      ],
+      "en": [
+        "Board's filling up. Stay calm."
+      ]
+    },
+    "undo": {
+      "zh": [
+        "后悔了？",
+        "……只此一次。"
+      ],
+      "en": [
+        "Regrets?",
+        "...Just this once."
+      ]
+    },
+    "achievement": {
+      "zh": [
+        "「{name}」。不错。"
+      ],
+      "en": [
+        "{name}. Not bad."
+      ]
+    },
+    "discover": {
+      "zh": [
+        "{name}。记住了。"
+      ],
+      "en": [
+        "{name}. Noted."
+      ]
+    },
+    "win": {
+      "zh": [
+        "不错。勉强值得称赞。"
+      ],
+      "en": [
+        "Not bad. Barely worth praising."
+      ]
+    },
+    "over": {
+      "zh": [
+        "……意料之中。",
+        "再来。"
+      ],
+      "en": [
+        "...As expected.",
+        "Again."
+      ]
+    },
+    "idle": {
+      "zh": [
+        "……还在吗？",
+        "发呆也要有个限度。"
+      ],
+      "en": [
+        "...Still there?"
+      ]
+    },
+    "tap": {
+      "zh": [
+        "别碰。",
+        "……干嘛。"
+      ],
+      "en": [
+        "Don't touch.",
+        "...What."
+      ]
+    }
+  },
+  "pcb": {
+    "enter": {
+      "zh": [
+        "电路板么。……还算合我胃口。"
+      ],
+      "en": [
+        "Circuit boards. ...Acceptable."
+      ]
+    },
+    "over": {
+      "zh": [
+        "短路了。检查一下你的思路。"
+      ],
+      "en": [
+        "Short circuit. Check your logic."
+      ]
+    },
+    "win": {
+      "zh": [
+        "系统上线。……做得好。"
+      ],
+      "en": [
+        "System online. ...Well done."
+      ]
+    }
+  }
+}

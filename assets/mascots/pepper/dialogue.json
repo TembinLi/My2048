@@ -1,0 +1,147 @@
+{
+  "default": {
+    "enter": {
+      "zh": [
+        "哟，又来送分了？",
+        "今天打算输几局？"
+      ],
+      "en": [
+        "Oh, back to lose again?"
+      ]
+    },
+    "newGame": {
+      "zh": [
+        "重开？上一局那么惨，可以理解。",
+        "来吧，让我看看你能撑几步。"
+      ],
+      "en": [
+        "Restarting? After that last one, fair."
+      ]
+    },
+    "bigMerge": {
+      "zh": [
+        "哟，瞎猫碰上死耗子？",
+        "哇哦，终于合了个像样的。"
+      ],
+      "en": [
+        "Oh? Even a broken clock is right sometimes."
+      ]
+    },
+    "combo": {
+      "zh": [
+        "连击？你是不是偷偷开挂了？"
+      ],
+      "en": [
+        "Combo? Are you cheating?"
+      ]
+    },
+    "newBest": {
+      "zh": [
+        "新纪录？……行吧，算你厉害一点点。"
+      ],
+      "en": [
+        "New record? ...Fine, you're slightly good."
+      ]
+    },
+    "danger": {
+      "zh": [
+        "格子快满咯～慌不慌？",
+        "我已经准备好嘲笑你了。"
+      ],
+      "en": [
+        "Almost full~ Nervous yet?"
+      ]
+    },
+    "undo": {
+      "zh": [
+        "哟，又后悔啦？",
+        "撤销键都快被你按秃了。"
+      ],
+      "en": [
+        "Oh, regretting again?",
+        "That undo button is wearing out."
+      ]
+    },
+    "achievement": {
+      "zh": [
+        "「{name}」？居然被你拿到了，没天理。"
+      ],
+      "en": [
+        "{name}? You? Unbelievable."
+      ]
+    },
+    "discover": {
+      "zh": [
+        "连{name}都不认识？现在你认识了。"
+      ],
+      "en": [
+        "Didn't know {name}? Well, now you do."
+      ]
+    },
+    "win": {
+      "zh": [
+        "2048？……我才没有被你感动。",
+        "哼，偶尔也会有奇迹嘛。"
+      ],
+      "en": [
+        "2048? ...I'm NOT impressed."
+      ]
+    },
+    "over": {
+      "zh": [
+        "就这？",
+        "我奶奶都比你玩得好。"
+      ],
+      "en": [
+        "That's it?",
+        "My grandma plays better."
+      ]
+    },
+    "idle": {
+      "zh": [
+        "睡着了？",
+        "你在思考人生吗？"
+      ],
+      "en": [
+        "Asleep?"
+      ]
+    },
+    "tap": {
+      "zh": [
+        "手拿开！",
+        "再戳就收费了啊。"
+      ],
+      "en": [
+        "Hands off!",
+        "Next poke costs Stars."
+      ]
+    }
+  },
+  "pcb": {
+    "enter": {
+      "zh": [
+        "电子工程？你连电阻色环都认不全吧。"
+      ],
+      "en": [
+        "Electronics? You can't even read resistor bands."
+      ]
+    },
+    "over": {
+      "zh": [
+        "你真的是工程师吗？",
+        "板子烧了。恭喜。"
+      ],
+      "en": [
+        "Are you really an engineer?"
+      ]
+    },
+    "undo": {
+      "zh": [
+        "焊错了想拆？哟。"
+      ],
+      "en": [
+        "Soldered it wrong? Oops."
+      ]
+    }
+  }
+}
