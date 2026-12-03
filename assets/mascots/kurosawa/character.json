@@ -28,6 +28,7 @@
     "product": "mascot.kurosawa"
   },
   "motion": {
-    "style": "calm"
+    "style": "calm",
+    "fade": 0
   }
 }

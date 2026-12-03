@@ -95,7 +95,7 @@ window.So2048 = window.So2048 || {};
   /* 全屏庆祝：奖杯弹出 + 光芒 + 彩带 + 欢呼 */
   function createCelebration(root, ctx) {
     const q = [];
-    let busy = false, timer = 0;
+    let busy = false, timer = 0, buzz = 0;
     const COLORS = ['#ff5c8a', '#ffc933', '#5bd6ff', '#7dff9b', '#b388ff', '#ff9a4d'];
     function show(a) { q.push(a); if (!busy) next(); }
     function next() {
@@ -124,11 +124,18 @@ window.So2048 = window.So2048 || {};
       }
       ctx.sound('cheer');
       ctx.haptic('notify', 'success');
+      // 持续震动直到奖杯消失：开头重、随后逐渐变轻，像欢呼声慢慢平息
+      clearInterval(buzz);
+      let beat = 0;
+      buzz = setInterval(() => {
+        beat++;
+        ctx.haptic('impact', beat < 4 ? 'heavy' : beat < 12 ? 'medium' : beat < 20 ? 'light' : 'soft');
+      }, 110);
       clearTimeout(timer);
       timer = setTimeout(dismiss, 2900);
     }
     function dismiss() {
-      clearTimeout(timer);
+      clearTimeout(timer); clearInterval(buzz);
       root.classList.add('out');
       setTimeout(() => { root.classList.remove('out'); next(); }, 260);
     }
