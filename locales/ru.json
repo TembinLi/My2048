@@ -101,5 +101,7 @@
   "premiumSkins": "Скины серий",
   "badge.limited": "Лимит",
   "badge.new": "НОВОЕ",
-  "daysLeft": "Осталось {n} дн."
+  "daysLeft": "Осталось {n} дн.",
+  "expiredMsg": "Этот товар больше не продаётся",
+  "serverError": "Сервер занят, попробуйте позже"
 }

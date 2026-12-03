@@ -101,5 +101,7 @@
   "premiumSkins": "系列皮膚",
   "badge.limited": "限定",
   "badge.new": "新",
-  "daysLeft": "剩 {n} 天"
+  "daysLeft": "剩 {n} 天",
+  "expiredMsg": "該商品已停止銷售",
+  "serverError": "伺服器繁忙，請稍後再試"
 }

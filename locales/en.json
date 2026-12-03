@@ -101,5 +101,7 @@
   "premiumSkins": "Series skins",
   "badge.limited": "Limited",
   "badge.new": "NEW",
-  "daysLeft": "{n}d left"
+  "daysLeft": "{n}d left",
+  "expiredMsg": "This item is no longer on sale",
+  "serverError": "Server busy, please try again"
 }

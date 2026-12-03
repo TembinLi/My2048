@@ -101,5 +101,7 @@
   "premiumSkins": "Temas de serie",
   "badge.limited": "Limitado",
   "badge.new": "NUEVO",
-  "daysLeft": "Quedan {n} d"
+  "daysLeft": "Quedan {n} d",
+  "expiredMsg": "Este artículo ya no está a la venta",
+  "serverError": "Servidor ocupado, inténtalo de nuevo"
 }

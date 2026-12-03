@@ -101,5 +101,7 @@
   "premiumSkins": "系列皮肤",
   "badge.limited": "限定",
   "badge.new": "新",
-  "daysLeft": "剩 {n} 天"
+  "daysLeft": "剩 {n} 天",
+  "expiredMsg": "该商品已停止销售",
+  "serverError": "服务器繁忙，请稍后再试"
 }

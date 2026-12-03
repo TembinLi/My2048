@@ -101,5 +101,7 @@
   "premiumSkins": "シリーズスキン",
   "badge.limited": "限定",
   "badge.new": "NEW",
-  "daysLeft": "残り{n}日"
+  "daysLeft": "残り{n}日",
+  "expiredMsg": "この商品は販売終了しました",
+  "serverError": "サーバーが混雑しています。後でもう一度お試しください"
 }
