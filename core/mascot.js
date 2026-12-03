@@ -85,9 +85,11 @@ window.So2048 = window.So2048 || {};
       if (Math.abs(sp.s) + Math.abs(sp.vs) * .05 + Math.abs(sp.y) * .05 + Math.abs(sp.vy) * .01 > .002) raf = requestAnimationFrame(step);
       else { raf = 0; spring.style.transform = ''; }
     }
+    const isCalm = () => !!(ch && ch.motion && ch.motion.style === 'calm');
     function kick(squash, jump) {
       if (!enabled || motion <= 0) return;
-      const m = motion * ((ch && ch.motion && ch.motion.bounce) || 1);
+      let m = motion * ((ch && ch.motion && ch.motion.bounce) || 1);
+      if (isCalm()) { squash *= .12; jump *= .15; }   // 成年/半身角色：只做轻微的动作
       sp.vs += squash * 9 * m;
       sp.vy -= jump * m;
       if (!raf) { lastTs = performance.now(); raf = requestAnimationFrame(step); }
@@ -111,6 +113,11 @@ window.So2048 = window.So2048 || {};
     function setExpr(e) {
       if (!EXPRS.includes(e)) e = 'normal';
       if (e === expr) return;
+      if (isCalm()) {   // 半身角色：淡出淡入换表情
+        holder.style.opacity = '.3';
+        setTimeout(() => { expr = e; render(); holder.style.opacity = ''; }, 130);
+        return;
+      }
       kick(.18, 0);
       setTimeout(() => { expr = e; render(); }, 60); // 在压扁的瞬间换图，视觉上无缝
     }
@@ -202,6 +209,7 @@ window.So2048 = window.So2048 || {};
     async function load(id) {
       dir = 'assets/mascots/' + id + '/';
       try { ch = await S.Assets.json(dir + 'character.json'); } catch (e) { ch = { id, name: id }; }
+      dock.dataset.frame = ch.frame === 'bust' ? 'bust' : 'full';   // bust = 腰部以上半身像
       try { dlg = await S.Assets.json(dir + 'dialogue.json'); } catch (e) { dlg = {}; }
       const myDir = dir;
       expr = 'normal'; render();

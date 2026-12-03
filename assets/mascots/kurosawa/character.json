@@ -1,0 +1,33 @@
+{
+  "id": "kurosawa",
+  "style": "art",
+  "frame": "bust",
+  "gender": "f",
+  "rarity": "rare",
+  "series": "retro90",
+  "name": {
+    "en": "Kurosawa",
+    "zh-CN": "黑泽",
+    "zh-TW": "黑澤",
+    "ja": "黒沢",
+    "es": "Kurosawa",
+    "ru": "Куросава"
+  },
+  "type": {
+    "en": "Detective",
+    "zh-CN": "冷艳刑警",
+    "zh-TW": "冷豔刑警",
+    "ja": "刑事",
+    "es": "Detective",
+    "ru": "Детектив"
+  },
+  "color": "#c9a98a",
+  "accent": "#7a2f3f",
+  "unlock": {
+    "type": "stars",
+    "product": "mascot.kurosawa"
+  },
+  "motion": {
+    "style": "calm"
+  }
+}

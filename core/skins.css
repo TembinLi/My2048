@@ -367,3 +367,13 @@ body[data-skin=neon] .page{background-color:#07060f}
 .mcard.active:not(.on){border-color:rgba(127,127,127,.35)}
 .shop-card.locked .shop-icon{filter:saturate(.6)}
 .mcard.paid{background:linear-gradient(160deg,rgba(255,201,51,.18),rgba(127,127,127,.1))}
+
+/* 半身立绘（成年/90 年代风格）：放大、底部渐隐、沉稳的晃动 */
+.m-holder{transition:opacity .14s}
+.dock[data-frame=bust]{--dock-h:clamp(120px,27vh,250px)}
+.dock[data-frame=bust] .m-img{-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent);filter:none}
+.dock[data-frame=bust] .m-body{animation:sway 6s ease-in-out infinite}
+.dock[data-frame=bust][data-motion=off] .m-body{animation:none}
+@keyframes sway{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-1.5px) rotate(.5deg) scale(1.006)}}
+@media (min-width:980px) and (min-aspect-ratio:4/3){.dock[data-frame=bust]{--dock-h:min(40vh,300px)}.m-bubble{min-width:150px}}
+@media (max-height:720px){.dock[data-frame=bust]{--dock-h:clamp(110px,22vh,200px)}}

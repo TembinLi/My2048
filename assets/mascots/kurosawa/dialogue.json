@@ -1,0 +1,306 @@
+{
+  "default": {
+    "enter": {
+      "en": [
+        "...You're here. The case is waiting."
+      ],
+      "zh-CN": [
+        "……来了。案子在等你。",
+        "坐吧。今天的谜题，比昨天难一点。"
+      ],
+      "zh-TW": [
+        "……來了。案子在等你。",
+        "坐吧。今天的謎題，比昨天難一點。"
+      ],
+      "ja": [
+        "……来たわね。事件が待ってる。"
+      ],
+      "es": [
+        "...Llegaste. El caso te espera."
+      ],
+      "ru": [
+        "...Пришёл. Дело ждёт."
+      ]
+    },
+    "newGame": {
+      "en": [
+        "Reopening the case."
+      ],
+      "zh-CN": [
+        "重新立案。",
+        "现场清理完毕，从头调查。"
+      ],
+      "zh-TW": [
+        "重新立案。",
+        "現場清理完畢，從頭調查。"
+      ],
+      "ja": [
+        "再捜査よ。"
+      ],
+      "es": [
+        "Reabrimos el caso."
+      ],
+      "ru": [
+        "Возобновляем дело."
+      ]
+    },
+    "bigMerge": {
+      "en": [
+        "{name}. The clues fit."
+      ],
+      "zh-CN": [
+        "{name}。线索对上了。",
+        "不错的推理。"
+      ],
+      "zh-TW": [
+        "{name}。線索對上了。",
+        "不錯的推理。"
+      ],
+      "ja": [
+        "{name}。手がかりが繋がった。"
+      ],
+      "es": [
+        "{name}. Las pistas encajan."
+      ],
+      "ru": [
+        "{name}. Улики сходятся."
+      ]
+    },
+    "combo": {
+      "en": [
+        "Caught them all at once. Nice work."
+      ],
+      "zh-CN": [
+        "一网打尽。干得漂亮。"
+      ],
+      "zh-TW": [
+        "一網打盡。幹得漂亮。"
+      ],
+      "ja": [
+        "一網打尽ね。やるじゃない。"
+      ],
+      "es": [
+        "Todos de una vez. Buen trabajo."
+      ],
+      "ru": [
+        "Всех разом. Отличная работа."
+      ]
+    },
+    "newBest": {
+      "en": [
+        "New record. ...I'll put it in the report."
+      ],
+      "zh-CN": [
+        "新纪录。……写进报告里。"
+      ],
+      "zh-TW": [
+        "新紀錄。……寫進報告裡。"
+      ],
+      "ja": [
+        "新記録。……報告書に書いておくわ。"
+      ],
+      "es": [
+        "Nuevo récord. ...Lo pondré en el informe."
+      ],
+      "ru": [
+        "Новый рекорд. ...Внесу в отчёт."
+      ]
+    },
+    "danger": {
+      "en": [
+        "We're surrounded. Stay calm, find the exit."
+      ],
+      "zh-CN": [
+        "被包围了。冷静，找出口。",
+        "别慌。慌张的人最先出错。"
+      ],
+      "zh-TW": [
+        "被包圍了。冷靜，找出口。",
+        "別慌。慌張的人最先出錯。"
+      ],
+      "ja": [
+        "囲まれたわ。落ち着いて、出口を探して。"
+      ],
+      "es": [
+        "Estamos rodeados. Calma, busca la salida."
+      ],
+      "ru": [
+        "Нас окружили. Спокойно, ищи выход."
+      ]
+    },
+    "undo": {
+      "en": [
+        "Revisiting the scene? ...Fine. Don't make it a habit."
+      ],
+      "zh-CN": [
+        "回到现场重新取证？……可以。",
+        "证词可以改，但别养成习惯。"
+      ],
+      "zh-TW": [
+        "回到現場重新取證？……可以。",
+        "證詞可以改，但別養成習慣。"
+      ],
+      "ja": [
+        "現場に戻って再検証？……いいわ。癖にしないでね。"
+      ],
+      "es": [
+        "¿Volver a la escena? ...Vale. Que no sea costumbre."
+      ],
+      "ru": [
+        "Вернуться на место? ...Ладно. Только не привыкай."
+      ]
+    },
+    "achievement": {
+      "en": [
+        "{name}. You'd make a good detective."
+      ],
+      "zh-CN": [
+        "「{name}」。你有当刑警的天分。"
+      ],
+      "zh-TW": [
+        "「{name}」。你有當刑警的天分。"
+      ],
+      "ja": [
+        "「{name}」。刑事の素質あるわね。"
+      ],
+      "es": [
+        "{name}. Serías buen detective."
+      ],
+      "ru": [
+        "«{name}». Из тебя вышел бы сыщик."
+      ]
+    },
+    "discover": {
+      "en": [
+        "{name}... Note it. Could be key evidence."
+      ],
+      "zh-CN": [
+        "{name}……记下来，可能是关键证据。"
+      ],
+      "zh-TW": [
+        "{name}……記下來，可能是關鍵證據。"
+      ],
+      "ja": [
+        "{name}……メモして。重要な証拠かも。"
+      ],
+      "es": [
+        "{name}... Anótalo. Puede ser clave."
+      ],
+      "ru": [
+        "{name}... Запиши. Может быть ключевой уликой."
+      ]
+    },
+    "win": {
+      "en": [
+        "Case closed. ...Drinks are on me tonight."
+      ],
+      "zh-CN": [
+        "结案。……今晚请你喝一杯。"
+      ],
+      "zh-TW": [
+        "結案。……今晚請你喝一杯。"
+      ],
+      "ja": [
+        "事件解決。……今夜は一杯おごるわ。"
+      ],
+      "es": [
+        "Caso cerrado. ...Esta noche invito yo."
+      ],
+      "ru": [
+        "Дело закрыто. ...Сегодня угощаю."
+      ]
+    },
+    "over": {
+      "en": [
+        "The trail went cold. ...We'll pick it up tomorrow."
+      ],
+      "zh-CN": [
+        "线索断了。……明天继续追。",
+        "嫌疑人跑了。没关系，他跑不远。"
+      ],
+      "zh-TW": [
+        "線索斷了。……明天繼續追。",
+        "嫌疑人跑了。沒關係，他跑不遠。"
+      ],
+      "ja": [
+        "手がかりが途切れた。……明日また追うわよ。"
+      ],
+      "es": [
+        "La pista se enfrió. ...Mañana seguimos."
+      ],
+      "ru": [
+        "След остыл. ...Завтра продолжим."
+      ]
+    },
+    "idle": {
+      "en": [
+        "...A stakeout takes patience."
+      ],
+      "zh-CN": [
+        "……盯梢也需要耐心。",
+        "在想什么？案情吗？"
+      ],
+      "zh-TW": [
+        "……盯梢也需要耐心。",
+        "在想什麼？案情嗎？"
+      ],
+      "ja": [
+        "……張り込みには忍耐が必要よ。"
+      ],
+      "es": [
+        "...Una vigilancia requiere paciencia."
+      ],
+      "ru": [
+        "...Слежка требует терпения."
+      ]
+    },
+    "tap": {
+      "en": [
+        "...Don't touch the evidence.",
+        "Assaulting an officer is a felony."
+      ],
+      "zh-CN": [
+        "……别碰证物。",
+        "袭警可是重罪。"
+      ],
+      "zh-TW": [
+        "……別碰證物。",
+        "襲警可是重罪。"
+      ],
+      "ja": [
+        "……証拠品に触らないで。",
+        "公務執行妨害よ。"
+      ],
+      "es": [
+        "...No toques la evidencia.",
+        "Agredir a una agente es delito."
+      ],
+      "ru": [
+        "...Не трогай улики.",
+        "Нападение на полицейского — тяжкое."
+      ]
+    }
+  },
+  "pcb": {
+    "enter": {
+      "en": [
+        "Electronics forensics. ...Not my specialty. You take this one."
+      ],
+      "zh-CN": [
+        "电子证物科。……我不太擅长这个，你来。"
+      ],
+      "zh-TW": [
+        "電子證物科。……我不太擅長這個，你來。"
+      ],
+      "ja": [
+        "電子鑑識ね。……苦手なの、任せるわ。"
+      ],
+      "es": [
+        "Forense electrónico. ...No es lo mío. Te toca."
+      ],
+      "ru": [
+        "Электронная экспертиза. ...Не моё. Давай ты."
+      ]
+    }
+  }
+}
