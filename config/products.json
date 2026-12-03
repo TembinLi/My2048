@@ -36,6 +36,41 @@
       "note": "糯糯（正式立绘）"
     },
     {
+      "id": "mascot.momo",
+      "type": "mascot",
+      "price": 49,
+      "status": "planned",
+      "note": "墨墨（正式立绘，糯糯的 CP）"
+    },
+    {
+      "id": "mascot.retro90.1",
+      "type": "mascot",
+      "price": 99,
+      "status": "reserved",
+      "note": "预留：平成 90 年代动漫风格角色"
+    },
+    {
+      "id": "mascot.retro90.2",
+      "type": "mascot",
+      "price": 99,
+      "status": "reserved",
+      "note": "预留：平成 90 年代动漫风格角色"
+    },
+    {
+      "id": "mascot.retro90.3",
+      "type": "mascot",
+      "price": 99,
+      "status": "reserved",
+      "note": "预留：平成 90 年代动漫风格角色"
+    },
+    {
+      "id": "mascot.retro90.4",
+      "type": "mascot",
+      "price": 99,
+      "status": "reserved",
+      "note": "预留：平成 90 年代动漫风格角色"
+    },
+    {
       "id": "mascot.tier.common",
       "type": "mascot",
       "price": 49,

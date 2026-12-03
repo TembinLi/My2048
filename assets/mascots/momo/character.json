@@ -1,0 +1,35 @@
+{
+  "id": "momo",
+  "style": "art",
+  "gender": "m",
+  "rarity": "common",
+  "name": {
+    "en": "Momo",
+    "zh-CN": "墨墨",
+    "zh-TW": "墨墨",
+    "ja": "モモ",
+    "es": "Momo",
+    "ru": "Момо"
+  },
+  "type": {
+    "en": "Tsundere",
+    "zh-CN": "外冷内热",
+    "zh-TW": "外冷內熱",
+    "ja": "ツンデレ",
+    "es": "Tsundere",
+    "ru": "Цундэрэ"
+  },
+  "color": "#d8c4ae",
+  "accent": "#5a6fa8",
+  "unlock": {
+    "type": "stars",
+    "product": "mascot.momo"
+  },
+  "motion": {
+    "bounce": 0.85
+  },
+  "expressions": {
+    "tap": "surprised",
+    "over": "thinking"
+  }
+}

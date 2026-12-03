@@ -210,7 +210,8 @@ window.So2048 = window.So2048 || {};
         if (ch.layers && ch.layers.blink) S.Assets.want(myDir + e + '_blink');
         if (ch.layers && ch.layers.talk) S.Assets.want(myDir + e + '_talk');
       });
-      current = { pri: -1, until: 0 };
+      current = { pri: -1, until: 0 }; lastBy = {}; lastLine = 0;   // 换角色：清空冷却
+      clearInterval(typeT); clearTimeout(hideT); bubble.classList.remove('show');
       kick(.3, 200);
       return ch;
     }

@@ -1,0 +1,363 @@
+{
+  "default": {
+    "enter": {
+      "en": [
+        "...Oh, you're here. Not like I was waiting."
+      ],
+      "zh-CN": [
+        "……你来了啊。不是在等你。",
+        "哟。今天也要加油……我是说，随便你。"
+      ],
+      "zh-TW": [
+        "……你來了啊。不是在等你。",
+        "喲。今天也要加油……我是說，隨便你。"
+      ],
+      "ja": [
+        "……来たのか。別に待ってないけど。"
+      ],
+      "es": [
+        "...Ah, llegaste. No es que te estuviera esperando."
+      ],
+      "ru": [
+        "...А, пришёл. Не то чтобы я ждал."
+      ]
+    },
+    "newGame": {
+      "en": [
+        "Again? Fine, I'll stick around."
+      ],
+      "zh-CN": [
+        "重来就重来，我陪你。",
+        "这局认真点，别让糯糯担心。"
+      ],
+      "zh-TW": [
+        "重來就重來，我陪你。",
+        "這局認真點，別讓糯糯擔心。"
+      ],
+      "ja": [
+        "やり直しか。付き合ってやるよ。"
+      ],
+      "es": [
+        "¿Otra vez? Vale, me quedo."
+      ],
+      "ru": [
+        "Заново? Ладно, я рядом."
+      ]
+    },
+    "bigMerge": {
+      "en": [
+        "{name}? ...N-not bad, I guess."
+      ],
+      "zh-CN": [
+        "{name}？……还、还行吧。",
+        "哼，这步我也能想到。"
+      ],
+      "zh-TW": [
+        "{name}？……還、還行吧。",
+        "哼，這步我也能想到。"
+      ],
+      "ja": [
+        "{name}？……ま、まあまあだな。"
+      ],
+      "es": [
+        "¿{name}? ...N-no está mal, supongo."
+      ],
+      "ru": [
+        "{name}? ...Н-ну, неплохо."
+      ]
+    },
+    "combo": {
+      "en": [
+        "A combo? ...Okay, that was kind of cool."
+      ],
+      "zh-CN": [
+        "连击？……刚才那下有点帅。"
+      ],
+      "zh-TW": [
+        "連擊？……剛才那下有點帥。"
+      ],
+      "ja": [
+        "コンボ？……今のはちょっとカッコよかった。"
+      ],
+      "es": [
+        "¿Un combo? ...Vale, eso estuvo genial."
+      ],
+      "ru": [
+        "Комбо? ...Ладно, это было круто."
+      ]
+    },
+    "newBest": {
+      "en": [
+        "New record. ...Knew it. Not that I was watching."
+      ],
+      "zh-CN": [
+        "新纪录。……我就知道。才没有一直盯着看。"
+      ],
+      "zh-TW": [
+        "新紀錄。……我就知道。才沒有一直盯著看。"
+      ],
+      "ja": [
+        "新記録。……わかってたよ。ずっと見てたわけじゃないけど。"
+      ],
+      "es": [
+        "Nuevo récord. ...Lo sabía. No es que estuviera mirando."
+      ],
+      "ru": [
+        "Новый рекорд. ...Я знал. Не то чтобы я следил."
+      ]
+    },
+    "danger": {
+      "en": [
+        "Hey, it's almost full. ...Want me to help?",
+        "Calm down. I'm here."
+      ],
+      "zh-CN": [
+        "喂，格子快满了。……要不要我帮你想？",
+        "冷静。我在呢。"
+      ],
+      "zh-TW": [
+        "喂，格子快滿了。……要不要我幫你想？",
+        "冷靜。我在呢。"
+      ],
+      "ja": [
+        "おい、もうすぐ埋まるぞ。……手伝おうか？"
+      ],
+      "es": [
+        "Oye, casi está lleno. ...¿Te ayudo?"
+      ],
+      "ru": [
+        "Эй, почти заполнено. ...Помочь?"
+      ]
+    },
+    "undo": {
+      "en": [
+        "Undo? ...Fine. I won't laugh this time."
+      ],
+      "zh-CN": [
+        "撤销？……行吧，这次不笑你。"
+      ],
+      "zh-TW": [
+        "撤銷？……行吧，這次不笑你。"
+      ],
+      "ja": [
+        "戻す？……今回は笑わないでやる。"
+      ],
+      "es": [
+        "¿Deshacer? ...Vale, esta vez no me río."
+      ],
+      "ru": [
+        "Отмена? ...Ладно, в этот раз не смеюсь."
+      ]
+    },
+    "achievement": {
+      "en": [
+        "{name}... Hmph, not bad at all.",
+        "Congrats. ...I'm only saying it once."
+      ],
+      "zh-CN": [
+        "「{name}」……哼，还挺厉害的嘛。",
+        "恭喜。……别得意，我只说一次。"
+      ],
+      "zh-TW": [
+        "「{name}」……哼，還挺厲害的嘛。",
+        "恭喜。……別得意，我只說一次。"
+      ],
+      "ja": [
+        "「{name}」……ふん、やるじゃん。"
+      ],
+      "es": [
+        "{name}... Hmph, nada mal.",
+        "Felicidades. ...Solo lo digo una vez."
+      ],
+      "ru": [
+        "«{name}»... Хм, а ты неплох."
+      ]
+    },
+    "discover": {
+      "en": [
+        "{name}? ...I knew that already. Really."
+      ],
+      "zh-CN": [
+        "{name}？……我早就认识了。真的。"
+      ],
+      "zh-TW": [
+        "{name}？……我早就認識了。真的。"
+      ],
+      "ja": [
+        "{name}？……とっくに知ってたし。ほんとに。"
+      ],
+      "es": [
+        "¿{name}? ...Ya lo sabía. De verdad."
+      ],
+      "ru": [
+        "{name}? ...Я это и так знал. Правда."
+      ]
+    },
+    "win": {
+      "en": [
+        "2048...! Ahem, I mean, not bad.",
+        "Nono would be so happy. ...Me too. A little."
+      ],
+      "zh-CN": [
+        "2048……！咳，我是说，还不错。",
+        "糯糯肯定会高兴的。……我也是，一点点。"
+      ],
+      "zh-TW": [
+        "2048……！咳，我是說，還不錯。",
+        "糯糯肯定會高興的。……我也是，一點點。"
+      ],
+      "ja": [
+        "2048……！コホン、まあ悪くない。",
+        "ノノも喜ぶだろうな。……俺も、ちょっとだけ。"
+      ],
+      "es": [
+        "¡2048...! Ejem, digo, nada mal.",
+        "Nono estaría feliz. ...Yo también. Un poco."
+      ],
+      "ru": [
+        "2048...! Кхм, то есть неплохо.",
+        "Ноно была бы рада. ...И я тоже. Чуть-чуть."
+      ]
+    },
+    "over": {
+      "en": [
+        "...Hmph, I'm not worried. Nono told me to cheer you up.",
+        "Lost? Try again. I'm not going anywhere."
+      ],
+      "zh-CN": [
+        "……哼，才不是担心你。糯糯说要我鼓励你的。",
+        "输了就再来，我又不会走。"
+      ],
+      "zh-TW": [
+        "……哼，才不是擔心你。糯糯說要我鼓勵你的。",
+        "輸了就再來，我又不會走。"
+      ],
+      "ja": [
+        "……別に心配なんかしてない。ノノに励ませって言われただけ。",
+        "負けたらまたやればいい。俺はどこにも行かない。"
+      ],
+      "es": [
+        "...Hmph, no estoy preocupado. Nono me pidió que te animara.",
+        "¿Perdiste? Otra vez. No me voy a ir."
+      ],
+      "ru": [
+        "...Хм, я не волнуюсь. Ноно попросила тебя подбодрить.",
+        "Проиграл? Ещё раз. Я никуда не уйду."
+      ]
+    },
+    "idle": {
+      "en": [
+        "...Spacing out? I won't wait forever.",
+        "Nono was asking where you went."
+      ],
+      "zh-CN": [
+        "……在发呆？我可不会一直等你。",
+        "糯糯刚才问你去哪了。"
+      ],
+      "zh-TW": [
+        "……在發呆？我可不會一直等你。",
+        "糯糯剛才問你去哪了。"
+      ],
+      "ja": [
+        "……ぼーっとしてる？ずっとは待たないぞ。",
+        "ノノがどこ行ったって聞いてたぞ。"
+      ],
+      "es": [
+        "...¿Distraído? No esperaré para siempre.",
+        "Nono preguntaba dónde estabas."
+      ],
+      "ru": [
+        "...Задумался? Я не буду ждать вечно.",
+        "Ноно спрашивала, куда ты пропал."
+      ]
+    },
+    "tap": {
+      "en": [
+        "W-why'd you poke me?!",
+        "...Don't touch the sunglasses."
+      ],
+      "zh-CN": [
+        "干、干嘛突然戳我！",
+        "……墨镜别碰，会掉。"
+      ],
+      "zh-TW": [
+        "幹、幹嘛突然戳我！",
+        "……墨鏡別碰，會掉。"
+      ],
+      "ja": [
+        "な、なんだよ急に！",
+        "……サングラスには触るな。"
+      ],
+      "es": [
+        "¡¿P-por qué me tocas?!",
+        "...No toques las gafas de sol."
+      ],
+      "ru": [
+        "Ч-чего тычешь?!",
+        "...Очки не трогай."
+      ]
+    }
+  },
+  "pcb": {
+    "enter": {
+      "en": [
+        "Circuit boards? ...I took apart a radio once as a kid."
+      ],
+      "zh-CN": [
+        "电路板？……小时候拆过家里的收音机。"
+      ],
+      "zh-TW": [
+        "電路板？……小時候拆過家裡的收音機。"
+      ],
+      "ja": [
+        "回路基板か。……子どもの頃ラジオを分解したことある。"
+      ],
+      "es": [
+        "¿Placas? ...De niño desarmé una radio."
+      ],
+      "ru": [
+        "Платы? ...В детстве я разобрал радио."
+      ]
+    },
+    "over": {
+      "en": [
+        "Short circuit... It's fine, I'll help you rewire."
+      ],
+      "zh-CN": [
+        "短路了……没事，我帮你重新接。"
+      ],
+      "zh-TW": [
+        "短路了……沒事，我幫你重新接。"
+      ],
+      "ja": [
+        "ショートか……大丈夫、配線し直すの手伝う。"
+      ],
+      "es": [
+        "Cortocircuito... Tranquilo, te ayudo a reconectar."
+      ],
+      "ru": [
+        "Замыкание... Ничего, помогу перепаять."
+      ]
+    },
+    "win": {
+      "en": [
+        "The computer's on. ...That was actually impressive."
+      ],
+      "zh-CN": [
+        "电脑亮了。……这次真的挺厉害。"
+      ],
+      "zh-TW": [
+        "電腦亮了。……這次真的挺厲害。"
+      ],
+      "ja": [
+        "パソコンついた。……今回はマジですごい。"
+      ],
+      "es": [
+        "La computadora encendió. ...Eso fue impresionante."
+      ],
+      "ru": [
+        "Компьютер включился. ...Вот это правда круто."
+      ]
+    }
+  }
+}
