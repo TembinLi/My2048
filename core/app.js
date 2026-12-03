@@ -14,7 +14,7 @@ const CONFIG = {
   WELCOME_UNDOS: 3,         // 新玩家见面礼
   FREE_UNDOS_PER_DAY: 1,    // 每日免费撤销
   UNDO_BUY_LIMIT_PER_DAY: 20,
-  API_BASE: '',             // 服务端地址，例如 'https://so2048-api.xxx.workers.dev'；留空 = 纯本地模式
+  API_BASE: 'https://so2048-api.tembinli888.workers.dev',             // 服务端地址，例如 'https://so2048-api.xxx.workers.dev'；留空 = 纯本地模式
 };
 
 /* 世界列表：新增主题时在这里加一行，soon:true 表示“即将推出” */
