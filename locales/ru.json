@@ -91,5 +91,12 @@
   "appearance": "Оформление",
   "schemeAuto": "Авто",
   "schemeLight": "Светлое",
-  "schemeDark": "Тёмное"
+  "schemeDark": "Тёмное",
+  "perUnit": "{price}⭐ / шт.",
+  "freeTag": "БЕСПЛАТНО",
+  "owned": "Есть",
+  "comingSeries": "Скоро",
+  "bundles": "Наборы",
+  "saveStars": "Экономия {n}⭐",
+  "premiumSkins": "Скины серий"
 }

@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 const S = window.So2048;
-const VERSION = '0.4.5';
+const VERSION = '0.4.7';
 
 /* ====== 配置：以后主要改这里 ====== */
 const CONFIG = {
@@ -645,7 +645,7 @@ function openSheet(el) {
 const pageAch = $('pageAch'), pageShop = $('pageShop'), pages = [pageAch, pageShop];
 const modal = S.createModal($('modal'));
 const celebration = S.Achievements.createCelebration($('cele'), { t, L, haptic, sound:n => Sound.play(n), reduced:() => reduced || settings.motion === 0 });
-let shopTab = 'items', products = [];
+let shopTab = 'items', products = [], catalog = null;
 async function renderAchPage() {
   const sections = [{ title:t('general'), list:S.Achievements.GLOBAL }];
   for (const w of WORLDS.filter(w => !w.soon)) {
@@ -656,7 +656,7 @@ async function renderAchPage() {
 function renderShop(tab) {
   if (tab) shopTab = tab;
   S.renderShopPage($('shopTabs'), $('shopBody'), $('shopMeta'), {
-    t, L, haptic, toast, inv, products, testMode:CONFIG.SHOP_TEST_MODE,
+    t, L, haptic, toast, inv, products, catalog, testMode:CONFIG.SHOP_TEST_MODE,
     confirm:o => modal.ask(o),
     canBuy:qty => buysToday() + qty <= CONFIG.UNDO_BUY_LIMIT_PER_DAY,
     buy:async p => {   // 测试模式：直接发放；接入 Stars 后改为：服务器开发票 → 支付成功 → 服务器发货
@@ -665,7 +665,7 @@ function renderShop(tab) {
       Sound.play('coin'); haptic('notify', 'success'); toast('✅ ' + t('bought'), t('inventory', { n:inv.undo })); updateUI();
       return true;
     },
-    mascots:() => mascotIds.map(id => { const ch = characters[id] || { id }; return { id, name:ch.name, type:ch.type, unlocked:isUnlocked(ch), price:priceOf(ch), ch,
+    mascots:() => mascotIds.map(id => { const ch = characters[id] || { id }; return { id, name:ch.name, type:ch.type, series:ch.series || 'jelly', productId:ch.unlock && ch.unlock.product, unlocked:isUnlocked(ch), price:priceOf(ch), ch,
       preview:(() => { const u = ch.style === 'jelly' ? null : S.Assets.url('assets/mascots/' + id + '/preview') || S.Assets.url('assets/mascots/' + id + '/normal'); return u ? '<img src="' + u + '" alt="">' : S.jellySVG(ch, 'normal'); })() }; }),
     currentMascot:() => currentMascotId(),
     buyMascot:async ch => buyMascot(ch),
@@ -681,6 +681,7 @@ async function openPage(pg, tab) {
   closeSheets();
   if (pg === pageShop) {
     if (!products.length) { try { products = (await S.Assets.json('config/products.json')).products || []; } catch (e) { products = []; } }
+    if (!catalog) { try { catalog = await S.Assets.json('config/catalog.json'); } catch (e) { catalog = null; } }
     renderShop(tab);
   } else renderAchPage();
   pg.classList.add('open');

@@ -135,7 +135,7 @@ window.So2048 = window.So2048 || {};
     function setExpr(e) {
       if (!EXPRS.includes(e)) e = 'normal';
       if (e === expr) return;
-      if (isCalm()) { expr = e; crossfade(); return; }   // 半身角色：交叉淡化换表情
+      if (isCalm()) { expr = e; crossfade(); kick(.5, 90); return; }   // 半身角色：换图 + 统一的轻微落定（进入、返回都一样）
       kick(.18, 0);
       setTimeout(() => { expr = e; render(); }, 60); // 在压扁的瞬间换图，视觉上无缝
     }
@@ -209,7 +209,7 @@ window.So2048 = window.So2048 || {};
       if (vars) for (const k in vars) line = line.split('{' + k + '}').join(vars[k]);
       const ex = (ch.expressions && ch.expressions[ev]) || EXPR[ev] || 'normal';
       setExpr(ex);
-      const mv = MOVE[ev]; if (mv) setTimeout(() => kick(mv[0], mv[1]), 70);
+      const mv = MOVE[ev]; if (mv && (!isCalm() || ev === 'tap')) setTimeout(() => kick(mv[0], mv[1]), 70);   // 半身角色只保留“被戳”的延迟反应
       let dur = 2200;
       if (textOn && line) { lastText = line; lastLine = now; dur = say(line, THINK[ev]); }
       current = { pri, until: now + dur };

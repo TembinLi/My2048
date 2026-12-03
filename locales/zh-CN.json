@@ -91,5 +91,12 @@
   "appearance": "外观",
   "schemeAuto": "自动",
   "schemeLight": "浅色",
-  "schemeDark": "深色"
+  "schemeDark": "深色",
+  "perUnit": "{price}⭐ / 位",
+  "freeTag": "免费",
+  "owned": "已拥有",
+  "comingSeries": "即将推出",
+  "bundles": "套装",
+  "saveStars": "省 {n}⭐",
+  "premiumSkins": "系列皮肤"
 }

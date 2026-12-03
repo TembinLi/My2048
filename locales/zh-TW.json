@@ -91,5 +91,12 @@
   "appearance": "外觀",
   "schemeAuto": "自動",
   "schemeLight": "淺色",
-  "schemeDark": "深色"
+  "schemeDark": "深色",
+  "perUnit": "{price}⭐ / 位",
+  "freeTag": "免費",
+  "owned": "已擁有",
+  "comingSeries": "即將推出",
+  "bundles": "套裝",
+  "saveStars": "省 {n}⭐",
+  "premiumSkins": "系列皮膚"
 }

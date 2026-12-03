@@ -380,3 +380,19 @@ body[data-scheme=dark] .dock[data-frame=bust] .m-img,body[data-skin=neon] .dock[
 .fxc{position:absolute;left:0;top:0;pointer-events:none}
 .m-holder{position:relative}
 .m-holder .m-fadein{position:absolute;left:0;top:0}
+
+/* 商店：系列标题 */
+.series-head{margin:16px 2px 8px;padding:10px 12px;border-radius:14px;background:rgba(127,127,127,.08);border-left:4px solid var(--tc,#9aa1ab)}
+.series-head .sh-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.series-head .sh-icon{font-size:20px}
+.series-head b{font-size:16px;color:var(--title)}
+.series-head .sh-price{margin-left:auto;font-size:13px;font-weight:800;color:var(--tc,var(--hint))}
+.series-head small{display:block;margin-top:3px;font-size:12px;opacity:.7}
+.series-head .tierchip{background:var(--tc,#9aa1ab);color:#fff}
+.tier-original{--tc:#8a9aa8}.tier-deluxe{--tc:#ff6f9f}.tier-premium{--tc:#d9a400}.tier-collector{--tc:#8b5cf6}
+.shop-card{position:relative}
+.shop-card.paid{background:linear-gradient(160deg,rgba(255,201,51,.16),rgba(127,127,127,.08))}
+.card-tag{position:absolute;top:8px;right:8px;font-size:10px;font-weight:900;padding:2px 7px;border-radius:8px;background:var(--accent-solid);color:#fff}
+.teaser{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;font-size:34px;background:rgba(127,127,127,.14)}
+.shop-icon.art{width:100%;height:118px;display:block}
+.shop-icon.art img{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%}

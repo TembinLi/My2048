@@ -54,7 +54,7 @@ window.So2048 = window.So2048 || {};
     meta.textContent = ctx.t('progress', { a: got, b: total });
   };
 
-  /* ---------- 商店页 ---------- */
+  /* ---------- 商店页（等级 + 系列） ---------- */
   const TABS = ['items', 'characters', 'skinsTab', 'support'];
   S.renderShopPage = function (tabsEl, body, meta, ctx, tab) {
     tab = TABS.includes(tab) ? tab : 'items';
@@ -67,19 +67,36 @@ window.So2048 = window.So2048 || {};
     meta.textContent = '🎫 ' + ctx.t('inventory', { n: ctx.inv.undo });
     body.innerHTML = '';
     if (ctx.testMode) body.appendChild(el('p', 'test-banner', '🧪 ' + ctx.t('testNote')));
-    const grid = el('div', 'shop-grid');
-    body.appendChild(grid);
+    const cat = ctx.catalog || { tiers: {}, series: [], skins: [], bundles: [] };
+    const rerender = () => S.renderShopPage(tabsEl, body, meta, ctx, tab);
+    const priceOf = id => { const p = ctx.products.find(x => x.id === id); return p ? p.price : null; };
+    let grid;
+    const newGrid = () => { grid = el('div', 'shop-grid'); body.appendChild(grid); };
+    // 系列标题：图标 · 名称 · 等级 · 价格 · 简介
+    const header = (icon, name, tierId, priceText, desc) => {
+      const h = el('div', 'series-head tier-' + (tierId || 'original'));
+      const top = el('div', 'sh-top');
+      top.append(el('span', 'sh-icon', icon || '✦'), el('b', null, name));
+      if (tierId) top.appendChild(el('span', 'chip tierchip', ctx.L(cat.tiers[tierId] && cat.tiers[tierId].name)));
+      if (priceText) top.appendChild(el('span', 'sh-price', priceText));
+      h.appendChild(top);
+      if (desc) h.appendChild(el('small', null, desc));
+      body.appendChild(h);
+      newGrid();
+    };
     const card = (iconHTML, name, sub, btnText, onClick, opts = {}) => {
       const c = el('div', 'shop-card' + (opts.cls ? ' ' + opts.cls : ''));
-      const ic = el('div', 'shop-icon'); ic.innerHTML = iconHTML;
+      const ic = el('div', 'shop-icon' + (/^<img/.test(iconHTML) ? ' art' : '')); ic.innerHTML = iconHTML;
       const b = el('button', 'btn ' + (opts.accent ? 'accent' : ''), btnText);
       if (onClick) b.onclick = onClick; else b.disabled = true;
       c.append(ic, el('b', null, name), el('small', null, sub || ''), b);
+      if (opts.tag) c.appendChild(el('span', 'card-tag', opts.tag));
       grid.appendChild(c);
     };
-    const rerender = () => S.renderShopPage(tabsEl, body, meta, ctx, tab);
+    const tierPrice = tierId => { const tr = cat.tiers[tierId]; return !tr || tr.price == null ? '' : tr.price === 0 ? ctx.t('freeTag') : ctx.t('perUnit', { price: tr.price }); };
 
     if (tab === 'items') {
+      newGrid();
       for (const p of ctx.products.filter(p => p.type === 'item')) {
         const name = ctx.t('undoItem', { n: p.qty });
         card(UNDO_ICON(p.qty), name, '', '⭐ ' + p.price, async () => {
@@ -91,23 +108,61 @@ window.So2048 = window.So2048 || {};
         }, { accent: true });
       }
     } else if (tab === 'characters') {
-      for (const m of ctx.mascots()) {
-        const cur = m.id === ctx.currentMascot();
-        if (!m.unlocked && m.price) {
-          card(m.preview, ctx.L(m.name), ctx.L(m.type), '⭐ ' + m.price,
-            async () => { if (await ctx.buyMascot(m.ch)) { await ctx.useMascot(m.id); rerender(); } }, { accent: true, cls: 'locked' });
-          continue;
+      const all = ctx.mascots();
+      for (const se of cat.series.filter(x => x.status === 'live')) {
+        const list = all.filter(m => m.series === se.id);
+        if (!list.length) continue;
+        header(se.icon, ctx.L(se.name), se.tier, tierPrice(se.tier), ctx.L(se.desc));
+        for (const m of list) {
+          const cur = m.id === ctx.currentMascot();
+          if (!m.unlocked && m.price) {
+            card(m.preview, ctx.L(m.name), ctx.L(m.type), '⭐ ' + m.price,
+              async () => { if (await ctx.buyMascot(m.ch)) { await ctx.useMascot(m.id); rerender(); } }, { accent: true, cls: 'paid' });
+            continue;
+          }
+          const sub = m.price ? '✓ ' + ctx.t('owned') : ctx.L(m.type);
+          card(m.preview, ctx.L(m.name), sub, cur ? ctx.t('inUse') : m.unlocked ? ctx.t('use') : '🔒',
+            cur || !m.unlocked ? null : async () => { await ctx.useMascot(m.id); rerender(); }, { cls: cur ? 'active' : '' });
         }
-        card(m.preview, ctx.L(m.name), cur ? ctx.t('inUse') : m.unlocked ? ctx.t('free') : '🏆 ' + ctx.t('lockAch'), cur ? ctx.t('inUse') : m.unlocked ? ctx.t('use') : '🔒',
-          cur || !m.unlocked ? null : async () => { await ctx.useMascot(m.id); rerender(); }, { cls: cur ? 'active' : '' });
+      }
+      const soon = cat.series.filter(x => x.status === 'soon');
+      if (soon.length) {
+        header('✨', ctx.t('comingSeries'), null, '', '');
+        for (const se of soon) card('<div class="teaser">' + (se.icon || '✦') + '</div>', ctx.L(se.name), ctx.L(se.desc),
+          tierPrice(se.tier) + ' · ' + ctx.t('soon'), null, { cls: 'soon', tag: ctx.L(cat.tiers[se.tier] && cat.tiers[se.tier].name) });
       }
     } else if (tab === 'skinsTab') {
+      header('🎨', ctx.L(cat.tiers.original && cat.tiers.original.name), 'original', ctx.t('freeTag'), '');
       for (const s of ctx.skins()) {
         const cur = s.id === ctx.currentSkin();
         card(s.preview, s.name, ctx.t('free'), cur ? ctx.t('inUse') : ctx.t('use'),
           cur ? null : () => { ctx.useSkin(s.id); rerender(); }, { cls: cur ? 'active' : '' });
       }
+      const prem = cat.skins.filter(x => x.tier !== 'original');
+      if (prem.length) {
+        header('✨', ctx.t('premiumSkins'), null, '', '');
+        for (const s of prem) {
+          const pr = priceOf(s.product);
+          card('<div class="teaser">' + (s.icon || '🎨') + '</div>', ctx.L(s.name), ctx.L(s.desc),
+            (pr ? '⭐ ' + pr : '') + (s.status === 'soon' ? ' · ' + ctx.t('soon') : ''), null, { cls: 'soon', tag: ctx.L(cat.tiers[s.tier] && cat.tiers[s.tier].name) });
+        }
+      }
+      if (cat.bundles.length) {
+        header('🎁', ctx.t('bundles'), null, '', '');
+        for (const b of cat.bundles) {
+          const pr = priceOf(b.id);
+          const full = b.items.reduce((sum, it) => {
+            const [type, id] = it.split(':');
+            const pid = type === 'mascot' ? (ctx.mascots().find(m => m.id === id) || {}).productId : (cat.skins.find(x => x.id === id) || {}).product;
+            return sum + (priceOf(pid) || 0);
+          }, 0);
+          card('<div class="teaser">' + (b.icon || '🎁') + '</div>', ctx.L(b.name), ctx.L(b.desc),
+            (pr ? '⭐ ' + pr : '') + (b.status === 'soon' ? ' · ' + ctx.t('soon') : ''), null,
+            { cls: 'soon', tag: full > pr ? ctx.t('saveStars', { n: full - pr }) : '' });
+        }
+      }
     } else {
+      newGrid();
       for (const p of ctx.products.filter(p => p.type === 'support')) {
         const tier = p.id.split('.')[1];
         card(S.Achievements.trophySVG(tier === 'diamond' ? 'platinum' : tier, '💝'), ctx.t('support.' + tier), ctx.t('supportDesc'),

@@ -91,5 +91,12 @@
   "appearance": "外観",
   "schemeAuto": "自動",
   "schemeLight": "ライト",
-  "schemeDark": "ダーク"
+  "schemeDark": "ダーク",
+  "perUnit": "{price}⭐ / 体",
+  "freeTag": "無料",
+  "owned": "所持",
+  "comingSeries": "近日公開",
+  "bundles": "セット",
+  "saveStars": "{n}⭐ お得",
+  "premiumSkins": "シリーズスキン"
 }

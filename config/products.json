@@ -168,6 +168,48 @@
       "type": "support",
       "price": 1000,
       "status": "planned"
+    },
+    {
+      "id": "skin.heisei",
+      "type": "skin",
+      "price": 79,
+      "status": "planned",
+      "note": "平成旧梦皮肤"
+    },
+    {
+      "id": "bundle.heisei",
+      "type": "bundle",
+      "price": 149,
+      "status": "planned",
+      "note": "黑泽 + 平成旧梦皮肤（原价 178）"
+    },
+    {
+      "id": "mascot.masterpiece.1",
+      "type": "mascot",
+      "price": 99,
+      "status": "reserved",
+      "note": "预留：名画之境系列（公有领域名画）"
+    },
+    {
+      "id": "mascot.masterpiece.2",
+      "type": "mascot",
+      "price": 99,
+      "status": "reserved",
+      "note": "预留：名画之境系列（公有领域名画）"
+    },
+    {
+      "id": "mascot.masterpiece.3",
+      "type": "mascot",
+      "price": 99,
+      "status": "reserved",
+      "note": "预留：名画之境系列（公有领域名画）"
+    },
+    {
+      "id": "mascot.masterpiece.4",
+      "type": "mascot",
+      "price": 99,
+      "status": "reserved",
+      "note": "预留：名画之境系列（公有领域名画）"
     }
   ]
 }

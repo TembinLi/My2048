@@ -1,0 +1,252 @@
+{
+  "_readme": "商店目录：等级决定价格，系列决定画风。角色在 character.json 里用 series 字段归入系列；价格以 products.json 为准。status: live 上架 / soon 敬请期待。",
+  "tiers": {
+    "original": {
+      "name": {
+        "en": "Original",
+        "zh-CN": "普通",
+        "zh-TW": "普通",
+        "ja": "オリジナル",
+        "es": "Original",
+        "ru": "Оригинал"
+      },
+      "price": 0
+    },
+    "deluxe": {
+      "name": {
+        "en": "Deluxe",
+        "zh-CN": "进阶",
+        "zh-TW": "進階",
+        "ja": "デラックス",
+        "es": "Deluxe",
+        "ru": "Делюкс"
+      },
+      "price": 49
+    },
+    "premium": {
+      "name": {
+        "en": "Premium",
+        "zh-CN": "高级",
+        "zh-TW": "高階",
+        "ja": "プレミアム",
+        "es": "Premium",
+        "ru": "Премиум"
+      },
+      "price": 99
+    },
+    "collector": {
+      "name": {
+        "en": "Collector's",
+        "zh-CN": "典藏",
+        "zh-TW": "典藏",
+        "ja": "コレクターズ",
+        "es": "Coleccionista",
+        "ru": "Коллекционное"
+      },
+      "price": null
+    }
+  },
+  "series": [
+    {
+      "id": "jelly",
+      "tier": "original",
+      "status": "live",
+      "icon": "🍮",
+      "name": {
+        "en": "Jelly Friends",
+        "zh-CN": "果冻伙伴",
+        "zh-TW": "果凍夥伴",
+        "ja": "ゼリーフレンズ",
+        "es": "Amigos Gelatina",
+        "ru": "Желейные друзья"
+      },
+      "desc": {
+        "en": "Bouncy little buddies. Free forever.",
+        "zh-CN": "Q 弹的小伙伴，永久免费",
+        "zh-TW": "Q 彈的小夥伴，永久免費",
+        "ja": "ぷるぷるの仲間たち。ずっと無料",
+        "es": "Pequeños amigos saltarines. Gratis para siempre.",
+        "ru": "Прыгучие малыши. Бесплатно навсегда."
+      }
+    },
+    {
+      "id": "littledays",
+      "tier": "deluxe",
+      "status": "live",
+      "icon": "🎀",
+      "name": {
+        "en": "Little Days",
+        "zh-CN": "小小日常",
+        "zh-TW": "小小日常",
+        "ja": "リトルデイズ",
+        "es": "Pequeños días",
+        "ru": "Маленькие будни"
+      },
+      "desc": {
+        "en": "Chibi slice-of-life, six expressions each",
+        "zh-CN": "Q 版日常，每位六种表情",
+        "zh-TW": "Q 版日常，每位六種表情",
+        "ja": "ちびキャラの日常。各6表情",
+        "es": "Vida cotidiana chibi, seis expresiones cada uno",
+        "ru": "Чиби-повседневность, по шесть эмоций"
+      }
+    },
+    {
+      "id": "heisei",
+      "tier": "premium",
+      "status": "live",
+      "icon": "📼",
+      "name": {
+        "en": "Heisei Memories",
+        "zh-CN": "平成旧梦",
+        "zh-TW": "平成舊夢",
+        "ja": "平成メモリーズ",
+        "es": "Recuerdos Heisei",
+        "ru": "Воспоминания Хэйсэй"
+      },
+      "desc": {
+        "en": "Inspired by early-1990s Japanese cel animation",
+        "zh-CN": "灵感来自 1990 年代初的日本赛璐珞动画",
+        "zh-TW": "靈感來自 1990 年代初的日本賽璐珞動畫",
+        "ja": "1990年代初頭のセルアニメにインスパイア",
+        "es": "Inspirado en la animación cel japonesa de principios de los 90",
+        "ru": "По мотивам японской целлулоидной анимации начала 90-х"
+      }
+    },
+    {
+      "id": "masterpieces",
+      "tier": "premium",
+      "status": "soon",
+      "icon": "🖼️",
+      "name": {
+        "en": "Masterpieces",
+        "zh-CN": "名画之境",
+        "zh-TW": "名畫之境",
+        "ja": "名画の世界",
+        "es": "Obras maestras",
+        "ru": "Шедевры"
+      },
+      "desc": {
+        "en": "Characters born from public-domain masterpieces",
+        "zh-CN": "从公有领域名画中走出来的角色",
+        "zh-TW": "從公有領域名畫中走出來的角色",
+        "ja": "パブリックドメインの名画から生まれたキャラクター",
+        "es": "Personajes nacidos de obras maestras de dominio público",
+        "ru": "Персонажи из шедевров общественного достояния"
+      }
+    },
+    {
+      "id": "inksilk",
+      "tier": "premium",
+      "status": "soon",
+      "icon": "🖌️",
+      "name": {
+        "en": "Ink & Silk",
+        "zh-CN": "墨韵丹青",
+        "zh-TW": "墨韻丹青",
+        "ja": "墨韻丹青",
+        "es": "Tinta y seda",
+        "ru": "Тушь и шёлк"
+      },
+      "desc": {
+        "en": "Chinese ink-wash and traditional painting",
+        "zh-CN": "中国水墨与传统美术",
+        "zh-TW": "中國水墨與傳統美術",
+        "ja": "中国の水墨画と伝統美術",
+        "es": "Tinta china y pintura tradicional",
+        "ru": "Китайская тушь и традиционная живопись"
+      }
+    },
+    {
+      "id": "showa",
+      "tier": "premium",
+      "status": "soon",
+      "icon": "🌃",
+      "name": {
+        "en": "Showa Nights",
+        "zh-CN": "昭和之夜",
+        "zh-TW": "昭和之夜",
+        "ja": "昭和ナイト",
+        "es": "Noches Showa",
+        "ru": "Ночи Сёва"
+      },
+      "desc": {
+        "en": "1980s city-pop anime glamour",
+        "zh-CN": "1980 年代都市动画的浓烈色彩",
+        "zh-TW": "1980 年代都市動畫的濃烈色彩",
+        "ja": "80年代シティポップ・アニメの輝き",
+        "es": "El glamour del anime urbano de los 80",
+        "ru": "Блеск городского аниме 80-х"
+      }
+    }
+  ],
+  "skins": [
+    {
+      "id": "classic",
+      "tier": "original",
+      "status": "live"
+    },
+    {
+      "id": "glass",
+      "tier": "original",
+      "status": "live"
+    },
+    {
+      "id": "neon",
+      "tier": "original",
+      "status": "live"
+    },
+    {
+      "id": "heisei",
+      "series": "heisei",
+      "tier": "premium",
+      "status": "soon",
+      "product": "skin.heisei",
+      "icon": "📼",
+      "name": {
+        "en": "Heisei Memories",
+        "zh-CN": "平成旧梦",
+        "zh-TW": "平成舊夢",
+        "ja": "平成メモリーズ",
+        "es": "Recuerdos Heisei",
+        "ru": "Воспоминания Хэйсэй"
+      },
+      "desc": {
+        "en": "Faded film colors, CRT scanlines, sakura petals",
+        "zh-CN": "褪色胶片配色、CRT 扫描线、樱花瓣粒子",
+        "zh-TW": "褪色膠片配色、CRT 掃描線、櫻花瓣粒子",
+        "ja": "色あせたフィルム、CRT走査線、桜の花びら",
+        "es": "Colores de película desgastada, líneas CRT, pétalos de sakura",
+        "ru": "Выцветшая плёнка, CRT-развёртка, лепестки сакуры"
+      }
+    }
+  ],
+  "bundles": [
+    {
+      "id": "bundle.heisei",
+      "series": "heisei",
+      "status": "soon",
+      "items": [
+        "mascot:kurosawa",
+        "skin:heisei"
+      ],
+      "icon": "🎁",
+      "name": {
+        "en": "Heisei Set",
+        "zh-CN": "平成套装",
+        "zh-TW": "平成套裝",
+        "ja": "平成セット",
+        "es": "Set Heisei",
+        "ru": "Набор Хэйсэй"
+      },
+      "desc": {
+        "en": "Kurosawa + Heisei Memories skin",
+        "zh-CN": "黑泽 + 平成旧梦皮肤",
+        "zh-TW": "黑澤 + 平成舊夢皮膚",
+        "ja": "黒沢 + 平成メモリーズスキン",
+        "es": "Kurosawa + tema Recuerdos Heisei",
+        "ru": "Куросава + скин «Воспоминания Хэйсэй»"
+      }
+    }
+  ]
+}

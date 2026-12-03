@@ -91,5 +91,12 @@
   "appearance": "Apariencia",
   "schemeAuto": "Auto",
   "schemeLight": "Claro",
-  "schemeDark": "Oscuro"
+  "schemeDark": "Oscuro",
+  "perUnit": "{price}⭐ / c.u.",
+  "freeTag": "GRATIS",
+  "owned": "Obtenido",
+  "comingSeries": "Próximamente",
+  "bundles": "Packs",
+  "saveStars": "Ahorra {n}⭐",
+  "premiumSkins": "Temas de serie"
 }

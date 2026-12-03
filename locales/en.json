@@ -91,5 +91,12 @@
   "appearance": "Appearance",
   "schemeAuto": "Auto",
   "schemeLight": "Light",
-  "schemeDark": "Dark"
+  "schemeDark": "Dark",
+  "perUnit": "{price}⭐ / each",
+  "freeTag": "FREE",
+  "owned": "Owned",
+  "comingSeries": "Coming soon",
+  "bundles": "Bundles",
+  "saveStars": "Save {n}⭐",
+  "premiumSkins": "Series skins"
 }
