@@ -377,3 +377,4 @@ body[data-skin=neon] .page{background-color:#07060f}
 @keyframes sway{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-1.5px) rotate(.5deg) scale(1.006)}}
 @media (min-width:980px) and (min-aspect-ratio:4/3){.dock[data-frame=bust]{--dock-h:min(40vh,300px)}.m-bubble{min-width:150px}}
 @media (max-height:720px){.dock[data-frame=bust]{--dock-h:clamp(110px,22vh,200px)}}
+body[data-scheme=dark] .dock[data-frame=bust] .m-img,body[data-skin=neon] .dock[data-frame=bust] .m-img,body[data-skin=glass] .dock[data-frame=bust] .m-img{filter:drop-shadow(0 0 1px rgba(255,255,255,.45)) drop-shadow(0 0 12px rgba(170,150,255,.28))}
