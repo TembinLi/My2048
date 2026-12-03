@@ -83,5 +83,9 @@
   "support.silver": "シルバーサポーター",
   "support.gold": "ゴールドサポーター",
   "support.diamond": "ダイヤモンドサポーター",
-  "supportDesc": "感謝のバッジ（見た目のみ）"
+  "supportDesc": "感謝のバッジ（見た目のみ）",
+  "girls": "看板娘",
+  "boys": "看板男子",
+  "showGirl": "看板娘を表示",
+  "showBoy": "看板男子を表示"
 }

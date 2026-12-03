@@ -20,8 +20,7 @@
   "accent": "#e0453a",
   "accessory": "horns",
   "unlock": {
-    "type": "stars",
-    "price": 50
+    "type": "free"
   },
   "rarity": "epic",
   "motion": {
@@ -31,5 +30,7 @@
     "over": "smug",
     "danger": "smug",
     "bigMerge": "surprised"
-  }
+  },
+  "gender": "f",
+  "style": "jelly"
 }

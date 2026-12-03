@@ -1,0 +1,28 @@
+{
+  "id": "bobo",
+  "name": {
+    "en": "Bobo",
+    "zh-CN": "啵啵",
+    "zh-TW": "啵啵",
+    "ja": "ボボ",
+    "es": "Bobo",
+    "ru": "Бобо"
+  },
+  "type": {
+    "en": "Gentle",
+    "zh-CN": "温柔型",
+    "zh-TW": "溫柔型",
+    "ja": "やさしい",
+    "es": "Dulce",
+    "ru": "Нежная"
+  },
+  "color": "#ffc2d4",
+  "accent": "#ff7aa2",
+  "accessory": "bow",
+  "unlock": {
+    "type": "free"
+  },
+  "rarity": "common",
+  "gender": "f",
+  "style": "jelly"
+}

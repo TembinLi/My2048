@@ -20,7 +20,10 @@
   "accent": "#ff7aa2",
   "accessory": "bow",
   "unlock": {
-    "type": "free"
+    "type": "stars",
+    "product": "mascot.nono"
   },
-  "rarity": "common"
+  "rarity": "common",
+  "gender": "f",
+  "style": "art"
 }

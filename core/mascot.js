@@ -205,7 +205,7 @@ window.So2048 = window.So2048 || {};
       try { dlg = await S.Assets.json(dir + 'dialogue.json'); } catch (e) { dlg = {}; }
       const myDir = dir;
       expr = 'normal'; render();
-      EXPRS.forEach(e => {
+      if (ch.style !== 'jelly') EXPRS.forEach(e => {
         S.Assets.want(myDir + e, () => { if (dir === myDir && (e === expr || e === 'normal')) render(); });
         if (ch.layers && ch.layers.blink) S.Assets.want(myDir + e + '_blink');
         if (ch.layers && ch.layers.talk) S.Assets.want(myDir + e + '_talk');

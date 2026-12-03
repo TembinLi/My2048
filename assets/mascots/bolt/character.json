@@ -22,5 +22,7 @@
   "unlock": {
     "type": "free"
   },
-  "rarity": "common"
+  "rarity": "common",
+  "gender": "m",
+  "style": "jelly"
 }

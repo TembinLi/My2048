@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 const S = window.So2048;
-const VERSION = '0.4.1';
+const VERSION = '0.4.2';
 
 /* ====== 配置：以后主要改这里 ====== */
 const CONFIG = {
@@ -155,7 +155,7 @@ function haptic(kind, style) {
 
 /* ====== 状态 ====== */
 let theme = null, game = null, world = WORLDS[0];
-let settings = { lang:'', skin:'classic', haptics:true, sound:true, world:'classic', mascot:'nono', mascotOn:true, mascotText:true, motion:1 };
+let settings = { lang:'', skin:'classic', haptics:true, sound:true, world:'classic', mascotF:'bobo', mascotM:'rin', mascotSide:'f', mascotText:true, motion:1 };
 let ach = new Set(), seen = {}, rewarded = new Set(), inv = { undo:0 }, stats = { games:0 }, daily = {};
 const tileEls = new Map();
 let busy = false, pending = null, M = { board:0, gap:0, cell:0 };
@@ -512,50 +512,89 @@ function renderSkins() {
 const mascot = S.createMascot($('dock'), { L, onTap:() => haptic('impact', 'light') });
 const characters = {};
 let mascotIds = [];
-const owned = new Set(loadJSON('so2048_owned') || []);   // 商店预留：已购买的商品 ID
+const KEY_OWNED = 'so2048_owned';
+const owned = new Set(loadJSON(KEY_OWNED) || []);   // 已购买的商品，如 mascot:<id>
 function isUnlocked(ch) {
   const u = ch && ch.unlock;
-  if (CONFIG.SHOP_TEST_MODE || !u || u.type === 'free' || owned.has('mascot:' + ch.id)) return true;
+  if (!u || u.type === 'free' || owned.has('mascot:' + ch.id)) return true;
   return u.type === 'achievement' && ach.has(u.id);
 }
+const genderOf = id => ((characters[id] && characters[id].gender) === 'm' ? 'm' : 'f');
+const currentMascotId = () => (settings.mascotSide === 'm' ? settings.mascotM : settings.mascotSide === 'f' ? settings.mascotF : null);
+const priceOf = ch => { const u = ch && ch.unlock; if (!u || u.type !== 'stars') return null; const pr = products.find(p => p.id === u.product); return pr ? pr.price : u.price || null; };
 async function loadCharacters() {
   try { mascotIds = await S.Assets.json('assets/mascots/index.json'); } catch (e) { mascotIds = ['nono']; }
   await Promise.all(mascotIds.map(async id => {
     try { characters[id] = await S.Assets.json('assets/mascots/' + id + '/character.json'); } catch (e) { characters[id] = { id, name:id }; }
+    if (characters[id].style !== 'jelly') {   // 立绘角色：预加载预览图，加载完刷新卡片
+      const dir = 'assets/mascots/' + id + '/', refresh = () => { if (sheets[1].classList.contains('open')) renderMascots(); if (pageShop.classList.contains('open')) renderShop(); };
+      S.Assets.want(dir + 'preview', refresh); S.Assets.want(dir + 'normal', refresh);
+    }
   }));
 }
+let loadedMascot = null;
+// 显示某个角色：记到对应性别的槽位，并切换到该性别
 async function useMascot(id) {
-  if (!characters[id] || !isUnlocked(characters[id])) id = mascotIds.find(x => characters[x] && isUnlocked(characters[x])) || 'nono';
-  settings.mascot = id;
-  await mascot.load(id);
+  const ok = x => characters[x] && isUnlocked(characters[x]);
+  if (!ok(id)) id = mascotIds.find(x => ok(x) && genderOf(x) === genderOf(id)) || 'bobo';
+  if (genderOf(id) === 'm') settings.mascotM = id; else settings.mascotF = id;
+  settings.mascotSide = genderOf(id);
+  await applyMascot();
+}
+// 按当前开关（看板娘 / 看板郎 / 都不显示）刷新
+async function applyMascot() {
+  const id = currentMascotId();
+  mascot.setEnabled(!!id);
+  if (id && id !== loadedMascot) { loadedMascot = id; await mascot.load(id); }
+  requestAnimationFrame(fit);
+}
+async function buyMascot(ch) {
+  const price = priceOf(ch);
+  const ok = await modal.ask({ title:t('buyTitle', { name:L(ch.name) }), text:t('price', { price }),
+    note:CONFIG.SHOP_TEST_MODE ? t('testNote') : '', ok:t('buy'), cancel:t('cancel') });
+  if (!ok || !CONFIG.SHOP_TEST_MODE) return false;   // 接入 Stars 后：服务器开发票 → 支付成功 → 服务器发货
+  owned.add('mascot:' + ch.id); saveJSON(KEY_OWNED, [...owned]);
+  Sound.play('coin'); haptic('notify', 'success'); toast('✅ ' + t('bought'), L(ch.name));
+  return true;
 }
 function renderMascots() {
-  const box = $('mascots');
-  box.innerHTML = '';
-  for (const id of mascotIds) {
-    const ch = characters[id] || { id }, open = isUnlocked(ch), u = ch.unlock || {};
-    const card = document.createElement('button'), mp = document.createElement('div'), b = document.createElement('b'), s = document.createElement('small');
-    card.className = 'mcard' + (id === settings.mascot ? ' active' : '') + (open ? '' : ' locked');
-    mp.className = 'mp';
-    const pv = S.Assets.url('assets/mascots/' + id + '/preview') || S.Assets.url('assets/mascots/' + id + '/normal');
-    if (pv) { const im = new Image(); im.src = pv; im.alt = ''; mp.appendChild(im); } else mp.innerHTML = S.jellySVG(ch, 'normal');
-    b.textContent = L(ch.name); s.textContent = L(ch.type);
-    card.append(mp, b, s);
-    if (u.type === 'stars' || u.type === 'achievement') {
-      const tag = document.createElement('span');
-      tag.className = 'lock';
-      tag.textContent = u.type === 'stars' ? '⭐' + u.price : '🏆';
-      tag.title = u.type === 'stars' ? (CONFIG.SHOP_TEST_MODE ? t('testFree') : '') : t('lockAch');
-      card.appendChild(tag);
+  for (const g of ['f', 'm']) {
+    const box = $(g === 'f' ? 'mascotsF' : 'mascotsM');
+    box.innerHTML = '';
+    for (const id of mascotIds.filter(x => genderOf(x) === g)) {
+      const ch = characters[id] || { id }, open = isUnlocked(ch), u = ch.unlock || {};
+      const card = document.createElement('button'), mp = document.createElement('div'), b = document.createElement('b'), sm = document.createElement('small');
+      const active = id === (g === 'f' ? settings.mascotF : settings.mascotM);
+      card.className = 'mcard' + (active ? ' active' : '') + (active && settings.mascotSide === g ? ' on' : '') + (open ? '' : u.type === 'stars' ? ' paid' : ' locked');
+      mp.className = 'mp';
+      const pv = ch.style === 'jelly' ? null : S.Assets.url('assets/mascots/' + id + '/preview') || S.Assets.url('assets/mascots/' + id + '/normal');
+      if (pv) { const im = new Image(); im.src = pv; im.alt = ''; mp.appendChild(im); } else mp.innerHTML = S.jellySVG(ch, 'normal');
+      b.textContent = L(ch.name); sm.textContent = L(ch.type);
+      card.append(mp, b, sm);
+      if (!open) {
+        const tag = document.createElement('span');
+        tag.className = 'lock';
+        tag.textContent = u.type === 'stars' ? '⭐' + (priceOf(ch) || '') : '🏆';
+        card.appendChild(tag);
+      }
+      card.onclick = async () => {
+        if (!open) {
+          if (u.type === 'stars' && await buyMascot(ch)) { await useMascot(id); saveSettings(); renderMascots(); mascot.emit('enter'); }
+          else if (u.type !== 'stars') { haptic('notify', 'warning'); toast('🔒 ' + t('lockAch')); }
+          return;
+        }
+        haptic('select');
+        await useMascot(id); saveSettings(); renderMascots(); renderMascotSwitches();
+        mascot.emit('enter');
+      };
+      box.appendChild(card);
     }
-    card.onclick = async () => {
-      if (!open) { haptic('notify', 'warning'); return; }
-      haptic('select');
-      await useMascot(id); saveSettings(); renderMascots();
-      mascot.emit('enter');
-    };
-    box.appendChild(card);
   }
+  renderMascotSwitches();
+}
+function renderMascotSwitches() {
+  $('optGirl').checked = settings.mascotSide === 'f';
+  $('optBoy').checked = settings.mascotSide === 'm';
 }
 function renderLang() {
   const sel = $('optLang');
@@ -585,7 +624,7 @@ function openSheet(el) {
   else {
     renderSkins(); renderMascots(); renderMotion(); renderLang();
     $('optHaptics').checked = settings.haptics; $('optSound').checked = settings.sound;
-    $('optMascot').checked = settings.mascotOn; $('optMascotText').checked = settings.mascotText;
+    $('optMascotText').checked = settings.mascotText;
   }
   sheets.forEach(s => s.classList.toggle('open', s === el));
   backdrop.hidden = false;
@@ -615,9 +654,10 @@ function renderShop(tab) {
       Sound.play('coin'); haptic('notify', 'success'); toast('✅ ' + t('bought'), t('inventory', { n:inv.undo })); updateUI();
       return true;
     },
-    mascots:() => mascotIds.map(id => { const ch = characters[id] || { id }; return { id, name:ch.name, type:ch.type, unlocked:isUnlocked(ch),
-      preview:(() => { const u = S.Assets.url('assets/mascots/' + id + '/preview') || S.Assets.url('assets/mascots/' + id + '/normal'); return u ? '<img src="' + u + '" alt="">' : S.jellySVG(ch, 'normal'); })() }; }),
-    currentMascot:() => settings.mascot,
+    mascots:() => mascotIds.map(id => { const ch = characters[id] || { id }; return { id, name:ch.name, type:ch.type, unlocked:isUnlocked(ch), price:priceOf(ch), ch,
+      preview:(() => { const u = ch.style === 'jelly' ? null : S.Assets.url('assets/mascots/' + id + '/preview') || S.Assets.url('assets/mascots/' + id + '/normal'); return u ? '<img src="' + u + '" alt="">' : S.jellySVG(ch, 'normal'); })() }; }),
+    currentMascot:() => currentMascotId(),
+    buyMascot:async ch => buyMascot(ch),
     useMascot:async id => { await useMascot(id); saveSettings(); haptic('select'); mascot.emit('enter'); },
     skins:() => Object.keys(SKINS).map(k => ({ id:k, name:t('skin.' + k),
       preview:'<div class="swatch" style="background:' + (typeof SKINS[k].preview === 'string' ? SKINS[k].preview : SKINS[k].preview[scheme()]) + '">' +
@@ -797,7 +837,15 @@ $('optLang').onchange = async e => {
   if (!overlay.hidden) showOverlay(game.over ? 'over' : 'win');
   mascot.emit('enter');
 };
-$('optMascot').onchange = e => { settings.mascotOn = e.target.checked; mascot.setEnabled(settings.mascotOn); saveSettings(); requestAnimationFrame(fit); };
+// 看板娘 / 看板郎：只能开一个，开一个自动关另一个；两个都关 = 不显示
+for (const [elId, g] of [['optGirl', 'f'], ['optBoy', 'm']]) {
+  $(elId).onchange = async e => {
+    settings.mascotSide = e.target.checked ? g : '';
+    renderMascotSwitches(); renderMascots(); saveSettings(); haptic('select');
+    await applyMascot();
+    if (settings.mascotSide) mascot.emit('enter');
+  };
+}
 $('optMascotText').onchange = e => { settings.mascotText = e.target.checked; mascot.setText(settings.mascotText); saveSettings(); };
 $('optSound').onchange = e => { settings.sound = e.target.checked; Sound.on = settings.sound; saveSettings(); Sound.unlock(); Sound.play('pop'); };
 
@@ -808,6 +856,21 @@ if (CONFIG.DONATE_URL && !isIOS) {
     try { if (tg && tg.openLink) return tg.openLink(CONFIG.DONATE_URL); } catch (e) {}
     window.open(CONFIG.DONATE_URL, '_blank', 'noopener');
   };
+}
+
+/* 旧设置（v0.4.1 及以前：mascot + mascotOn）→ 新设置（看板娘/看板郎两个槽位） */
+function migrateMascotSettings() {
+  if (settings.mascot) {
+    const id = settings.mascot, g = genderOf(id);
+    if (g === 'm') settings.mascotM = id; else settings.mascotF = id;
+    settings.mascotSide = settings.mascotOn === false ? '' : g;
+    delete settings.mascot; delete settings.mascotOn;
+  }
+  for (const [k, g] of [['mascotF', 'f'], ['mascotM', 'm']]) {
+    const id = settings[k];
+    if (!characters[id] || !isUnlocked(characters[id]) || genderOf(id) !== g) settings[k] = mascotIds.find(x => genderOf(x) === g && isUnlocked(characters[x])) || '';
+  }
+  saveSettings();
 }
 
 /* ====== 背包：每日免费、购买上限 ====== */
@@ -874,16 +937,17 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if
 
 mascot.setMotion(settings.motion);
 mascot.setText(settings.mascotText);
-mascot.setEnabled(settings.mascotOn);
 (async () => {
   const tgLang = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code;
   await I18N.use(CONFIG.AUTO_DETECT_LANG ? I18N.detect(settings.lang, tgLang) : (I18N.normalize(settings.lang) || CONFIG.DEFAULT_LANG));
   applyStatic();
   await activateWorld(settings.world || 'classic', true);
   grantGifts();
+  try { products = (await S.Assets.json('config/products.json')).products || []; } catch (e) {}
   await loadCharacters();
-  await useMascot(settings.mascot);
-  setTimeout(() => mascot.emit('enter'), 400);
+  migrateMascotSettings();
+  await applyMascot();
+  if (settings.mascotSide) setTimeout(() => mascot.emit('enter'), 400);
 })();
 cloudSyncGlobal(!!localSet);
 })();

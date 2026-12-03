@@ -93,7 +93,12 @@ window.So2048 = window.So2048 || {};
     } else if (tab === 'characters') {
       for (const m of ctx.mascots()) {
         const cur = m.id === ctx.currentMascot();
-        card(m.preview, ctx.L(m.name), ctx.L(m.type), cur ? ctx.t('inUse') : m.unlocked ? ctx.t('use') : '🔒',
+        if (!m.unlocked && m.price) {
+          card(m.preview, ctx.L(m.name), ctx.L(m.type), '⭐ ' + m.price,
+            async () => { if (await ctx.buyMascot(m.ch)) { await ctx.useMascot(m.id); rerender(); } }, { accent: true, cls: 'locked' });
+          continue;
+        }
+        card(m.preview, ctx.L(m.name), cur ? ctx.t('inUse') : m.unlocked ? ctx.t('free') : '🏆 ' + ctx.t('lockAch'), cur ? ctx.t('inUse') : m.unlocked ? ctx.t('use') : '🔒',
           cur || !m.unlocked ? null : async () => { await ctx.useMascot(m.id); rerender(); }, { cls: cur ? 'active' : '' });
       }
     } else if (tab === 'skinsTab') {

@@ -83,5 +83,9 @@
   "support.silver": "Silver Supporter",
   "support.gold": "Gold Supporter",
   "support.diamond": "Diamond Supporter",
-  "supportDesc": "A thank-you badge. Purely cosmetic."
+  "supportDesc": "A thank-you badge. Purely cosmetic.",
+  "girls": "Girl companions",
+  "boys": "Boy companions",
+  "showGirl": "Show girl companion",
+  "showBoy": "Show boy companion"
 }

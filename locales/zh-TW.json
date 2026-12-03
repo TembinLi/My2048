@@ -83,5 +83,9 @@
   "support.silver": "銀級支持者",
   "support.gold": "金級支持者",
   "support.diamond": "鑽石支持者",
-  "supportDesc": "感謝徽章，純裝飾"
+  "supportDesc": "感謝徽章，純裝飾",
+  "girls": "看板娘",
+  "boys": "看板郎",
+  "showGirl": "顯示看板娘",
+  "showBoy": "顯示看板郎"
 }

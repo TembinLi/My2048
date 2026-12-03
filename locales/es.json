@@ -83,5 +83,9 @@
   "support.silver": "Apoyo de plata",
   "support.gold": "Apoyo de oro",
   "support.diamond": "Apoyo de diamante",
-  "supportDesc": "Insignia de agradecimiento, solo estética"
+  "supportDesc": "Insignia de agradecimiento, solo estética",
+  "girls": "Compañeras",
+  "boys": "Compañeros",
+  "showGirl": "Mostrar compañera",
+  "showBoy": "Mostrar compañero"
 }

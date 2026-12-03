@@ -21,13 +21,20 @@
       "neon"
     ],
     "mascots": [
-      "nono",
+      "bobo",
       "rin",
       "pepper",
       "bolt"
     ]
   },
   "products": [
+    {
+      "id": "mascot.nono",
+      "type": "mascot",
+      "price": 49,
+      "status": "planned",
+      "note": "糯糯（正式立绘）"
+    },
     {
       "id": "mascot.tier.common",
       "type": "mascot",
