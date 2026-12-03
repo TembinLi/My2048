@@ -1,25 +1,25 @@
 {
-  "_readme": "商店目录：等级决定价格，系列决定画风。角色在 character.json 里用 series 字段归入系列；价格以 products.json 为准。status: live 上架 / soon 敬请期待。",
+  "_readme": "商店目录：等级（基础/标准/高级/典藏）决定价格，系列决定画风。角色的每套外观（looks）在 character.json 里用 series 字段归入系列；价格以 products.json 为准。外观可加 badges: [\"limited\",\"new\"]，限定可加 until: \"YYYY-MM-DD\"。",
   "tiers": {
-    "original": {
+    "basic": {
       "name": {
-        "en": "Original",
-        "zh-CN": "普通",
-        "zh-TW": "普通",
-        "ja": "オリジナル",
-        "es": "Original",
-        "ru": "Оригинал"
+        "en": "Basic",
+        "zh-CN": "基础",
+        "zh-TW": "基礎",
+        "ja": "ベーシック",
+        "es": "Básico",
+        "ru": "Базовый"
       },
       "price": 0
     },
-    "deluxe": {
+    "standard": {
       "name": {
-        "en": "Deluxe",
-        "zh-CN": "进阶",
-        "zh-TW": "進階",
-        "ja": "デラックス",
-        "es": "Deluxe",
-        "ru": "Делюкс"
+        "en": "Standard",
+        "zh-CN": "标准",
+        "zh-TW": "標準",
+        "ja": "スタンダード",
+        "es": "Estándar",
+        "ru": "Стандарт"
       },
       "price": 49
     },
@@ -41,7 +41,7 @@
         "zh-TW": "典藏",
         "ja": "コレクターズ",
         "es": "Coleccionista",
-        "ru": "Коллекционное"
+        "ru": "Коллекционный"
       },
       "price": null
     }
@@ -49,7 +49,7 @@
   "series": [
     {
       "id": "jelly",
-      "tier": "original",
+      "tier": "basic",
       "status": "live",
       "icon": "🍮",
       "name": {
@@ -71,7 +71,7 @@
     },
     {
       "id": "littledays",
-      "tier": "deluxe",
+      "tier": "standard",
       "status": "live",
       "icon": "🎀",
       "name": {
@@ -183,17 +183,17 @@
   "skins": [
     {
       "id": "classic",
-      "tier": "original",
+      "tier": "basic",
       "status": "live"
     },
     {
       "id": "glass",
-      "tier": "original",
+      "tier": "basic",
       "status": "live"
     },
     {
       "id": "neon",
-      "tier": "original",
+      "tier": "basic",
       "status": "live"
     },
     {

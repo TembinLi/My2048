@@ -19,18 +19,25 @@
   "color": "#bfe3ff",
   "accent": "#5aa9e6",
   "accessory": "ice",
-  "unlock": {
-    "type": "free"
-  },
-  "rarity": "rare",
-  "motion": {
-    "bounce": 0.6
-  },
   "expressions": {
     "tap": "smug",
     "bigMerge": "normal"
   },
   "gender": "m",
-  "style": "jelly",
-  "series": "jelly"
+  "looks": [
+    {
+      "id": "default",
+      "dir": "",
+      "series": "jelly",
+      "style": "jelly",
+      "motion": {
+        "bounce": 0.6
+      },
+      "unlock": {
+        "type": "free"
+      },
+      "rarity": "rare",
+      "badges": []
+    }
+  ]
 }

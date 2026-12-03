@@ -98,5 +98,8 @@
   "comingSeries": "Próximamente",
   "bundles": "Packs",
   "saveStars": "Ahorra {n}⭐",
-  "premiumSkins": "Temas de serie"
+  "premiumSkins": "Temas de serie",
+  "badge.limited": "Limitado",
+  "badge.new": "NUEVO",
+  "daysLeft": "Quedan {n} d"
 }

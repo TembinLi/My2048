@@ -98,5 +98,8 @@
   "comingSeries": "Скоро",
   "bundles": "Наборы",
   "saveStars": "Экономия {n}⭐",
-  "premiumSkins": "Скины серий"
+  "premiumSkins": "Скины серий",
+  "badge.limited": "Лимит",
+  "badge.new": "НОВОЕ",
+  "daysLeft": "Осталось {n} дн."
 }

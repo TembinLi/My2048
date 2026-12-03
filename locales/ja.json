@@ -98,5 +98,8 @@
   "comingSeries": "近日公開",
   "bundles": "セット",
   "saveStars": "{n}⭐ お得",
-  "premiumSkins": "シリーズスキン"
+  "premiumSkins": "シリーズスキン",
+  "badge.limited": "限定",
+  "badge.new": "NEW",
+  "daysLeft": "残り{n}日"
 }

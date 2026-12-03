@@ -19,12 +19,19 @@
   "color": "#ffc2d4",
   "accent": "#ff7aa2",
   "accessory": "bow",
-  "unlock": {
-    "type": "stars",
-    "product": "mascot.nono"
-  },
-  "rarity": "common",
   "gender": "f",
-  "style": "art",
-  "series": "littledays"
+  "looks": [
+    {
+      "id": "default",
+      "dir": "",
+      "series": "littledays",
+      "style": "art",
+      "unlock": {
+        "type": "stars",
+        "product": "mascot.nono"
+      },
+      "rarity": "common",
+      "badges": []
+    }
+  ]
 }

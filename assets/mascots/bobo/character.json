@@ -19,11 +19,18 @@
   "color": "#ffc2d4",
   "accent": "#ff7aa2",
   "accessory": "bow",
-  "unlock": {
-    "type": "free"
-  },
-  "rarity": "common",
   "gender": "f",
-  "style": "jelly",
-  "series": "jelly"
+  "looks": [
+    {
+      "id": "default",
+      "dir": "",
+      "series": "jelly",
+      "style": "jelly",
+      "unlock": {
+        "type": "free"
+      },
+      "rarity": "common",
+      "badges": []
+    }
+  ]
 }

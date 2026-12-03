@@ -225,10 +225,23 @@ window.So2048 = window.So2048 || {};
     bodyEl.addEventListener('click', () => { kick(.35, 260); emit('tap'); if (opts.onTap) opts.onTap(); });
 
     async function load(id) {
-      dir = 'assets/mascots/' + id + '/';
-      try { ch = await S.Assets.json(dir + 'character.json'); } catch (e) { ch = { id, name: id }; }
+      // id 形如 角色/外观：台词等来自角色本体，图片、画风、动画来自外观
+      const [charId, lookId] = id.split('/');
+      const base = 'assets/mascots/' + charId + '/';
+      let person;
+      try { person = await S.Assets.json(base + 'character.json'); } catch (e) { person = { id: charId, name: charId }; }
+      const looks = person.looks && person.looks.length ? person.looks : [{ id: 'default', dir: '' }];
+      const look = looks.find(l => l.id === lookId) || looks[0];
+      ch = Object.assign({}, person, look, { name: person.name });
+      dir = base + (look.dir ? look.dir + '/' : '');
       dock.dataset.frame = ch.frame === 'bust' ? 'bust' : 'full';   // bust = 腰部以上半身像
-      try { dlg = await S.Assets.json(dir + 'dialogue.json'); } catch (e) { dlg = {}; }
+      try { dlg = await S.Assets.json(base + 'dialogue.json'); } catch (e) { dlg = {}; }
+      if (look.dialogue) {   // 外观专属台词：覆盖到角色台词之上
+        try {
+          const extra = await S.Assets.json(dir + look.dialogue);
+          for (const w in extra) dlg[w] = Object.assign({}, dlg[w] || {}, extra[w]);
+        } catch (e) {}
+      }
       const myDir = dir;
       expr = 'normal'; render();
       if (ch.style !== 'jelly') EXPRS.forEach(e => {

@@ -1,10 +1,6 @@
 {
   "id": "kurosawa",
-  "style": "art",
-  "frame": "bust",
   "gender": "f",
-  "rarity": "rare",
-  "series": "heisei",
   "name": {
     "en": "Kurosawa",
     "zh-CN": "黑泽",
@@ -23,12 +19,31 @@
   },
   "color": "#c9a98a",
   "accent": "#7a2f3f",
-  "unlock": {
-    "type": "stars",
-    "product": "mascot.kurosawa"
-  },
-  "motion": {
-    "style": "calm",
-    "fade": 0
-  }
+  "looks": [
+    {
+      "id": "heisei",
+      "dir": "",
+      "series": "heisei",
+      "style": "art",
+      "frame": "bust",
+      "motion": {
+        "style": "calm",
+        "fade": 0
+      },
+      "unlock": {
+        "type": "stars",
+        "product": "mascot.kurosawa"
+      },
+      "rarity": "rare",
+      "name": {
+        "en": "Heisei Uniform",
+        "zh-CN": "平成制服",
+        "zh-TW": "平成制服",
+        "ja": "平成の制服",
+        "es": "Uniforme Heisei",
+        "ru": "Форма Хэйсэй"
+      },
+      "badges": []
+    }
+  ]
 }

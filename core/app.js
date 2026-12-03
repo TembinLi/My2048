@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 const S = window.So2048;
-const VERSION = '0.4.7';
+const VERSION = '0.4.8';
 
 /* ====== 配置：以后主要改这里 ====== */
 const CONFIG = {
@@ -157,7 +157,7 @@ function haptic(kind, style) {
 
 /* ====== 状态 ====== */
 let theme = null, game = null, world = WORLDS[0];
-let settings = { lang:'', skin:'classic', scheme:'auto', haptics:true, sound:true, world:'classic', mascotF:'bobo', mascotM:'rin', mascotSide:'f', mascotText:true, motion:1 };
+let settings = { lang:'', skin:'classic', scheme:'auto', haptics:true, sound:true, world:'classic', mascotF:'bobo/default', mascotM:'rin/default', mascotSide:'f', mascotText:true, motion:1 };
 let ach = new Set(), seen = {}, rewarded = new Set(), inv = { undo:0 }, stats = { games:0 }, daily = {};
 const tileEls = new Map();
 let busy = false, pending = null, M = { board:0, gap:0, cell:0 };
@@ -515,29 +515,44 @@ const characters = {};
 let mascotIds = [];
 const KEY_OWNED = 'so2048_owned';
 const owned = new Set(loadJSON(KEY_OWNED) || []);   // 已购买的商品，如 mascot:<id>
+/* 角色本体（名字/性格/台词）与外观（画风/图片/价格）分离：
+ * 可选择的单位是“外观”，ID 为 角色/外观，如 kurosawa/heisei；
+ * characters[ID] = 角色本体 + 该外观的合并数据。 */
 function isUnlocked(ch) {
   const u = ch && ch.unlock;
-  if (!u || u.type === 'free' || owned.has('mascot:' + ch.id)) return true;
+  if (!u || u.type === 'free' || owned.has(u.product)) return true;
   return u.type === 'achievement' && ach.has(u.id);
 }
 const genderOf = id => ((characters[id] && characters[id].gender) === 'm' ? 'm' : 'f');
 const currentMascotId = () => (settings.mascotSide === 'm' ? settings.mascotM : settings.mascotSide === 'f' ? settings.mascotF : null);
 const priceOf = ch => { const u = ch && ch.unlock; if (!u || u.type !== 'stars') return null; const pr = products.find(p => p.id === u.product); return pr ? pr.price : u.price || null; };
 async function loadCharacters() {
-  try { mascotIds = await S.Assets.json('assets/mascots/index.json'); } catch (e) { mascotIds = ['nono']; }
-  await Promise.all(mascotIds.map(async id => {
-    try { characters[id] = await S.Assets.json('assets/mascots/' + id + '/character.json'); } catch (e) { characters[id] = { id, name:id }; }
-    if (characters[id].style !== 'jelly') {   // 立绘角色：预加载预览图，加载完刷新卡片
-      const dir = 'assets/mascots/' + id + '/', refresh = () => { if (sheets[1].classList.contains('open')) renderMascots(); if (pageShop.classList.contains('open')) renderShop(); };
+  let charIds = [];
+  try { charIds = await S.Assets.json('assets/mascots/index.json'); } catch (e) { charIds = ['bobo']; }
+  const persons = await Promise.all(charIds.map(id => S.Assets.json('assets/mascots/' + id + '/character.json').catch(() => ({ id, name:id }))));
+  mascotIds = [];
+  persons.forEach((p, i) => {
+    const charId = charIds[i], looks = p.looks && p.looks.length ? p.looks : [{ id:'default', dir:'' }];
+    for (const lk of looks) {
+      const key = charId + '/' + lk.id, merged = Object.assign({}, p, lk);
+      merged.id = key; merged.charId = charId; merged.lookId = lk.id; merged.lookName = lk.name || null;
+      merged.name = p.name; merged.dir = 'assets/mascots/' + charId + '/' + (lk.dir ? lk.dir + '/' : '');
+      delete merged.looks;
+      characters[key] = merged; mascotIds.push(key);
+    }
+  });
+  for (const id of mascotIds) {
+    if (characters[id].style !== 'jelly') {   // 立绘外观：预加载预览图，加载完刷新卡片
+      const dir = characters[id].dir, refresh = () => { if (sheets[1].classList.contains('open')) renderMascots(); if (pageShop.classList.contains('open')) renderShop(); };
       S.Assets.want(dir + 'preview', refresh); S.Assets.want(dir + 'normal', refresh);
     }
-  }));
+  }
 }
 let loadedMascot = null;
 // 显示某个角色：记到对应性别的槽位，并切换到该性别
 async function useMascot(id) {
   const ok = x => characters[x] && isUnlocked(characters[x]);
-  if (!ok(id)) id = mascotIds.find(x => ok(x) && genderOf(x) === genderOf(id)) || 'bobo';
+  if (!ok(id)) id = mascotIds.find(x => ok(x) && genderOf(x) === genderOf(id)) || 'bobo/default';
   if (genderOf(id) === 'm') settings.mascotM = id; else settings.mascotF = id;
   settings.mascotSide = genderOf(id);
   await applyMascot();
@@ -554,9 +569,27 @@ async function buyMascot(ch) {
   const ok = await modal.ask({ title:t('buyTitle', { name:L(ch.name) }), text:t('price', { price }),
     note:CONFIG.SHOP_TEST_MODE ? t('testNote') : '', ok:t('buy'), cancel:t('cancel') });
   if (!ok || !CONFIG.SHOP_TEST_MODE) return false;   // 接入 Stars 后：服务器开发票 → 支付成功 → 服务器发货
-  owned.add('mascot:' + ch.id); saveJSON(KEY_OWNED, [...owned]);
+  owned.add(ch.unlock.product); saveJSON(KEY_OWNED, [...owned]);
   Sound.play('coin'); haptic('notify', 'success'); toast('✅ ' + t('bought'), L(ch.name));
   return true;
+}
+/* 卡片角标：限定（可带截止日期 until）、NEW */
+function badgeList(ch) {
+  const out = [];
+  for (const b of ch.badges || []) {
+    if (b === 'limited' && ch.until) {
+      const days = Math.ceil((new Date(ch.until + 'T23:59:59') - Date.now()) / 864e5);
+      out.push({ cls:'limited', text:t('badge.limited') + (days >= 0 ? ' · ' + t('daysLeft', { n:days }) : '') });
+    } else out.push({ cls:b, text:t('badge.' + b) });
+  }
+  return out;
+}
+function addBadges(card, ch) {
+  const list = badgeList(ch);
+  if (!list.length) return;
+  const box = document.createElement('div'); box.className = 'badges';
+  for (const b of list) { const s = document.createElement('span'); s.className = 'badge-' + b.cls; s.textContent = b.text; box.appendChild(s); }
+  card.appendChild(box);
 }
 function renderMascots() {
   for (const g of ['f', 'm']) {
@@ -568,10 +601,11 @@ function renderMascots() {
       const active = id === (g === 'f' ? settings.mascotF : settings.mascotM);
       card.className = 'mcard' + (active ? ' active' : '') + (active && settings.mascotSide === g ? ' on' : '') + (open ? '' : u.type === 'stars' ? ' paid' : ' locked');
       mp.className = 'mp';
-      const pv = ch.style === 'jelly' ? null : S.Assets.url('assets/mascots/' + id + '/preview') || S.Assets.url('assets/mascots/' + id + '/normal');
+      const pv = ch.style === 'jelly' ? null : S.Assets.url(ch.dir + 'preview') || S.Assets.url(ch.dir + 'normal');
       if (pv) { const im = new Image(); im.src = pv; im.alt = ''; mp.appendChild(im); } else mp.innerHTML = S.jellySVG(ch, 'normal');
-      b.textContent = L(ch.name); sm.textContent = L(ch.type);
+      b.textContent = L(ch.name); sm.textContent = ch.lookName ? L(ch.lookName) : L(ch.type);
       card.append(mp, b, sm);
+      addBadges(card, ch);
       if (!open) {
         const tag = document.createElement('span');
         tag.className = 'lock';
@@ -665,8 +699,8 @@ function renderShop(tab) {
       Sound.play('coin'); haptic('notify', 'success'); toast('✅ ' + t('bought'), t('inventory', { n:inv.undo })); updateUI();
       return true;
     },
-    mascots:() => mascotIds.map(id => { const ch = characters[id] || { id }; return { id, name:ch.name, type:ch.type, series:ch.series || 'jelly', productId:ch.unlock && ch.unlock.product, unlocked:isUnlocked(ch), price:priceOf(ch), ch,
-      preview:(() => { const u = ch.style === 'jelly' ? null : S.Assets.url('assets/mascots/' + id + '/preview') || S.Assets.url('assets/mascots/' + id + '/normal'); return u ? '<img src="' + u + '" alt="">' : S.jellySVG(ch, 'normal'); })() }; }),
+    mascots:() => mascotIds.map(id => { const ch = characters[id] || { id }; return { id, name:ch.name, type:ch.lookName || ch.type, badges:badgeList(ch), series:ch.series || 'jelly', productId:ch.unlock && ch.unlock.product, unlocked:isUnlocked(ch), price:priceOf(ch), ch,
+      preview:(() => { const u = ch.style === 'jelly' ? null : S.Assets.url(ch.dir + 'preview') || S.Assets.url(ch.dir + 'normal'); return u ? '<img src="' + u + '" alt="">' : S.jellySVG(ch, 'normal'); })() }; }),
     currentMascot:() => currentMascotId(),
     buyMascot:async ch => buyMascot(ch),
     useMascot:async id => { await useMascot(id); saveSettings(); haptic('select'); mascot.emit('enter'); },
@@ -880,6 +914,19 @@ if (CONFIG.DONATE_URL && !isIOS) {
 
 /* 旧设置（v0.4.1 及以前：mascot + mascotOn）→ 新设置（看板娘/看板郎两个槽位） */
 function migrateMascotSettings() {
+  // 旧格式“角色 ID” → 新格式“角色/外观”
+  const toKey = v => (!v || v.includes('/') ? v : mascotIds.find(k => k.startsWith(v + '/')) || v);
+  // 旧购买记录 mascot:<角色> → 该角色第一套外观的商品 ID（以后新增的外观需要另外购买）
+  let ownedChanged = false;
+  for (const o of [...owned]) {
+    if (!o.startsWith('mascot:')) continue;
+    const k = toKey(o.slice(7)), ch = characters[k];
+    owned.delete(o); ownedChanged = true;
+    if (ch && ch.unlock && ch.unlock.product) owned.add(ch.unlock.product);
+  }
+  if (ownedChanged) saveJSON(KEY_OWNED, [...owned]);
+  if (settings.mascot) settings.mascot = toKey(settings.mascot);
+  settings.mascotF = toKey(settings.mascotF); settings.mascotM = toKey(settings.mascotM);
   if (settings.mascot) {
     const id = settings.mascot, g = genderOf(id);
     if (g === 'm') settings.mascotM = id; else settings.mascotF = id;

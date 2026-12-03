@@ -98,5 +98,8 @@
   "comingSeries": "即将推出",
   "bundles": "套装",
   "saveStars": "省 {n}⭐",
-  "premiumSkins": "系列皮肤"
+  "premiumSkins": "系列皮肤",
+  "badge.limited": "限定",
+  "badge.new": "新",
+  "daysLeft": "剩 {n} 天"
 }

@@ -19,19 +19,26 @@
   "color": "#ff9a8a",
   "accent": "#e0453a",
   "accessory": "horns",
-  "unlock": {
-    "type": "free"
-  },
-  "rarity": "epic",
-  "motion": {
-    "bounce": 1.2
-  },
   "expressions": {
     "over": "smug",
     "danger": "smug",
     "bigMerge": "surprised"
   },
   "gender": "f",
-  "style": "jelly",
-  "series": "jelly"
+  "looks": [
+    {
+      "id": "default",
+      "dir": "",
+      "series": "jelly",
+      "style": "jelly",
+      "motion": {
+        "bounce": 1.2
+      },
+      "unlock": {
+        "type": "free"
+      },
+      "rarity": "epic",
+      "badges": []
+    }
+  ]
 }

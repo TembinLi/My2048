@@ -98,3 +98,36 @@
 | `assets/backgrounds/` | 背景图 |
 | `assets/achievements/` | 成就图标 |
 | `assets/items/` | 商店道具图标 |
+
+
+---
+
+## 四、角色与外观（v0.4.8 起）
+
+角色本体（名字、性格、台词）和外观（画风、立绘、价格）是分开的。一个角色可以有多套外观，**商店卖的是外观**。
+
+```
+assets/mascots/kurosawa/
+├─ character.json      ← 角色本体 + looks 外观列表
+├─ dialogue.json       ← 角色台词（所有外观共用）
+├─ normal.webp …       ← 第一套外观的图（dir 为空 = 放在角色根目录）
+└─ showa/              ← 新外观：放在子文件夹
+   ├─ normal.webp …
+   └─ dialogue.json    ← 可选：这套外观的专属台词（覆盖同名事件）
+```
+
+`character.json` 里的 looks 示例：
+
+```json
+"looks": [
+  { "id": "heisei", "dir": "", "series": "heisei", "frame": "bust", "style": "art",
+    "unlock": { "type": "stars", "product": "mascot.kurosawa" }, "badges": [] },
+  { "id": "showa", "dir": "showa", "series": "showa", "frame": "bust", "style": "art",
+    "name": { "en": "Showa Detective", "zh-CN": "昭和便衣" },
+    "unlock": { "type": "stars", "product": "mascot.kurosawa.showa" },
+    "badges": ["limited"], "until": "2027-02-28", "dialogue": "dialogue.json" }
+]
+```
+
+- `badges`：`"limited"` 显示「限定」角标，配合 `until` 自动显示剩余天数；`"new"` 显示 NEW
+- 新外观要在 `config/products.json` 加一个商品 ID，并确认 `config/catalog.json` 里有对应的系列

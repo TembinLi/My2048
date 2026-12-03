@@ -74,7 +74,7 @@ window.So2048 = window.So2048 || {};
     const newGrid = () => { grid = el('div', 'shop-grid'); body.appendChild(grid); };
     // 系列标题：图标 · 名称 · 等级 · 价格 · 简介
     const header = (icon, name, tierId, priceText, desc) => {
-      const h = el('div', 'series-head tier-' + (tierId || 'original'));
+      const h = el('div', 'series-head tier-' + (tierId || 'basic'));
       const top = el('div', 'sh-top');
       top.append(el('span', 'sh-icon', icon || '✦'), el('b', null, name));
       if (tierId) top.appendChild(el('span', 'chip tierchip', ctx.L(cat.tiers[tierId] && cat.tiers[tierId].name)));
@@ -91,6 +91,11 @@ window.So2048 = window.So2048 || {};
       if (onClick) b.onclick = onClick; else b.disabled = true;
       c.append(ic, el('b', null, name), el('small', null, sub || ''), b);
       if (opts.tag) c.appendChild(el('span', 'card-tag', opts.tag));
+      if (opts.badges && opts.badges.length) {
+        const bx = el('div', 'badges');
+        for (const bd of opts.badges) bx.appendChild(el('span', 'badge-' + bd.cls, bd.text));
+        c.appendChild(bx);
+      }
       grid.appendChild(c);
     };
     const tierPrice = tierId => { const tr = cat.tiers[tierId]; return !tr || tr.price == null ? '' : tr.price === 0 ? ctx.t('freeTag') : ctx.t('perUnit', { price: tr.price }); };
@@ -117,12 +122,12 @@ window.So2048 = window.So2048 || {};
           const cur = m.id === ctx.currentMascot();
           if (!m.unlocked && m.price) {
             card(m.preview, ctx.L(m.name), ctx.L(m.type), '⭐ ' + m.price,
-              async () => { if (await ctx.buyMascot(m.ch)) { await ctx.useMascot(m.id); rerender(); } }, { accent: true, cls: 'paid' });
+              async () => { if (await ctx.buyMascot(m.ch)) { await ctx.useMascot(m.id); rerender(); } }, { accent: true, cls: 'paid', badges: m.badges });
             continue;
           }
           const sub = m.price ? '✓ ' + ctx.t('owned') : ctx.L(m.type);
           card(m.preview, ctx.L(m.name), sub, cur ? ctx.t('inUse') : m.unlocked ? ctx.t('use') : '🔒',
-            cur || !m.unlocked ? null : async () => { await ctx.useMascot(m.id); rerender(); }, { cls: cur ? 'active' : '' });
+            cur || !m.unlocked ? null : async () => { await ctx.useMascot(m.id); rerender(); }, { cls: cur ? 'active' : '', badges: m.badges });
         }
       }
       const soon = cat.series.filter(x => x.status === 'soon');
@@ -132,13 +137,13 @@ window.So2048 = window.So2048 || {};
           tierPrice(se.tier) + ' · ' + ctx.t('soon'), null, { cls: 'soon', tag: ctx.L(cat.tiers[se.tier] && cat.tiers[se.tier].name) });
       }
     } else if (tab === 'skinsTab') {
-      header('🎨', ctx.L(cat.tiers.original && cat.tiers.original.name), 'original', ctx.t('freeTag'), '');
+      header('🎨', ctx.L(cat.tiers.basic && cat.tiers.basic.name), 'basic', ctx.t('freeTag'), '');
       for (const s of ctx.skins()) {
         const cur = s.id === ctx.currentSkin();
         card(s.preview, s.name, ctx.t('free'), cur ? ctx.t('inUse') : ctx.t('use'),
           cur ? null : () => { ctx.useSkin(s.id); rerender(); }, { cls: cur ? 'active' : '' });
       }
-      const prem = cat.skins.filter(x => x.tier !== 'original');
+      const prem = cat.skins.filter(x => x.tier !== 'basic');
       if (prem.length) {
         header('✨', ctx.t('premiumSkins'), null, '', '');
         for (const s of prem) {

@@ -389,10 +389,16 @@ body[data-scheme=dark] .dock[data-frame=bust] .m-img,body[data-skin=neon] .dock[
 .series-head .sh-price{margin-left:auto;font-size:13px;font-weight:800;color:var(--tc,var(--hint))}
 .series-head small{display:block;margin-top:3px;font-size:12px;opacity:.7}
 .series-head .tierchip{background:var(--tc,#9aa1ab);color:#fff}
-.tier-original{--tc:#8a9aa8}.tier-deluxe{--tc:#ff6f9f}.tier-premium{--tc:#d9a400}.tier-collector{--tc:#8b5cf6}
+.tier-basic{--tc:#8a9aa8}.tier-standard{--tc:#ff6f9f}.tier-premium{--tc:#d9a400}.tier-collector{--tc:#8b5cf6}
 .shop-card{position:relative}
 .shop-card.paid{background:linear-gradient(160deg,rgba(255,201,51,.16),rgba(127,127,127,.08))}
 .card-tag{position:absolute;top:8px;right:8px;font-size:10px;font-weight:900;padding:2px 7px;border-radius:8px;background:var(--accent-solid);color:#fff}
 .teaser{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;font-size:34px;background:rgba(127,127,127,.14)}
 .shop-icon.art{width:100%;height:118px;display:block}
 .shop-icon.art img{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+/* 角标：限定 / NEW */
+.badges{position:absolute;top:6px;left:6px;display:flex;flex-direction:column;gap:3px;align-items:flex-start;pointer-events:none}
+.badges span{font-size:9px;font-weight:900;padding:2px 6px;border-radius:7px;letter-spacing:.03em;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.badge-limited{background:linear-gradient(135deg,#ff3d6e,#ff9a3d)}
+.badge-new{background:#22c55e}
+.mcard{position:relative}

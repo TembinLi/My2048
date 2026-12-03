@@ -19,11 +19,18 @@
   "color": "#ffe08a",
   "accent": "#e0a000",
   "accessory": "helmet",
-  "unlock": {
-    "type": "free"
-  },
-  "rarity": "common",
   "gender": "m",
-  "style": "jelly",
-  "series": "jelly"
+  "looks": [
+    {
+      "id": "default",
+      "dir": "",
+      "series": "jelly",
+      "style": "jelly",
+      "unlock": {
+        "type": "free"
+      },
+      "rarity": "common",
+      "badges": []
+    }
+  ]
 }
