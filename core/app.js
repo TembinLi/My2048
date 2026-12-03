@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 const S = window.So2048;
-const VERSION = '0.4.2';
+const VERSION = '0.4.5';
 
 /* ====== 配置：以后主要改这里 ====== */
 const CONFIG = {
@@ -73,6 +73,8 @@ const scoreEl = $('score'), bestEl = $('best'), scoreBox = $('scoreBox');
 const btnUndo = $('btnUndo'), undoLeft = $('undoLeft'), overlay = $('overlay');
 const sheets = [$('sheetWorlds'), $('sheetSettings')], backdrop = $('backdrop');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const particles = S.createParticles(fxLayer);
+const motionK = () => (reduced ? 0 : settings.motion == null ? 1 : settings.motion);   // 动画强度：0 / 0.5 / 1
 
 /* ====== 音效（WebAudio 合成，无需音频文件） ====== */
 const Sound = (() => {
@@ -155,7 +157,7 @@ function haptic(kind, style) {
 
 /* ====== 状态 ====== */
 let theme = null, game = null, world = WORLDS[0];
-let settings = { lang:'', skin:'classic', haptics:true, sound:true, world:'classic', mascotF:'bobo', mascotM:'rin', mascotSide:'f', mascotText:true, motion:1 };
+let settings = { lang:'', skin:'classic', scheme:'auto', haptics:true, sound:true, world:'classic', mascotF:'bobo', mascotM:'rin', mascotSide:'f', mascotText:true, motion:1 };
 let ach = new Set(), seen = {}, rewarded = new Set(), inv = { undo:0 }, stats = { games:0 }, daily = {};
 const tileEls = new Map();
 let busy = false, pending = null, M = { board:0, gap:0, cell:0 };
@@ -169,11 +171,13 @@ function fit() {
   root.style.setProperty('--board', b + 'px');
   root.style.setProperty('--gap', gap + 'px');
   root.style.setProperty('--cell', M.cell + 'px');
+  particles.resize(b, b);
 }
 const center = (r, c) => [M.gap + c * (M.cell + M.gap) + M.cell / 2, M.gap + r * (M.cell + M.gap) + M.cell / 2];
 
 /* ====== 外观 ====== */
 function scheme() {
+  if (settings.scheme === 'light' || settings.scheme === 'dark') return settings.scheme;   // 玩家手动指定
   if (tg && tg.colorScheme) return tg.colorScheme;
   return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
@@ -181,6 +185,7 @@ function applySkin() {
   if (!SKINS[settings.skin]) settings.skin = 'classic';
   body.dataset.skin = settings.skin;
   body.dataset.scheme = scheme();
+  particles.glow = scheme() === 'dark' || settings.skin !== 'classic';
   const h = SKINS[settings.skin].header, color = typeof h === 'string' ? h : h[scheme()];
   document.querySelector('meta[name=theme-color]').content = color;
   if (ver('6.1')) { try { tg.setHeaderColor(color); tg.setBackgroundColor(color); } catch (e) {} }
@@ -227,17 +232,9 @@ function renderAll(cls) { clearTiles(); game.each((r, c, x) => x && createTile(x
 /* ====== 特效接口（主题可调用） ====== */
 const fx = {
   burst(r, c, color, n = 12, spread = 1) {
-    if (reduced) return;
+    const k = motionK(); if (!k) return;
     const [x, y] = center(r, c);
-    for (let k = 0; k < n; k++) {
-      const p = document.createElement('span');
-      const a = Math.random() * Math.PI * 2, d = M.cell * (.55 + Math.random() * .6) * spread;
-      p.className = 'p';
-      p.style.cssText = `left:${x}px;top:${y}px;--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d}px;` +
-                        `--s:${3 + Math.random() * 4}px;--d:${450 + Math.random() * 350}ms;--pc:${color}`;
-      fxLayer.appendChild(p);
-      setTimeout(() => p.remove(), 850);
-    }
+    particles.burst(x, y, { n:Math.round(n * k), colors:color, speed:M.cell * 2.6 * spread, size:M.cell * .07 });
   },
   ring(r, c, color, o = {}) {
     if (reduced) return;
@@ -278,9 +275,13 @@ const fx = {
   toast: (title, sub) => toast(title, sub),
   color: lv => tileStyle(settings.skin, lv).solid,
   defaultMerge(ev) {
-    const color = tileStyle(settings.skin, ev.level).solid;
-    if (ev.level >= 3) fx.burst(ev.r, ev.c, color, Math.min(6 + (ev.level - 3) * 2, 22));
-    if (ev.level >= 6) fx.ring(ev.r, ev.c, color);
+    const k = motionK();
+    if (k) {   // 合成越大：粒子越多、飞得越远；5 级以上加星星，7 级（128）以上加冲击波
+      const [x, y] = center(ev.r, ev.c), lv = ev.level, solid = tileStyle(settings.skin, lv).solid;
+      particles.burst(x, y, { n:Math.round(Math.min(14 + lv * 4, 70) * k), colors:[solid, solid, ...particles.RAINBOW],
+        speed:M.cell * (2.2 + lv * .2), size:M.cell * (.06 + lv * .004), stars:lv >= 5 ? Math.round(Math.min(lv - 3, 8) * k) : 0, shapes:[0, 1, 1] });
+      if (lv >= 7) particles.wave(x, y, { r0:M.cell * .3, r1:M.cell * (1.1 + (lv - 7) * .18), color:solid, width:M.cell * .08 });
+    }
     fx.sound(snd('merge'));
   },
 };
@@ -607,6 +608,16 @@ function applyStatic() {
   if (world) $('worldLabel').textContent = worldName(world);
   $('hint').textContent = (theme && L(theme.hint)) || t('hint');
 }
+function renderScheme() {
+  const box = $('optScheme');
+  box.innerHTML = '';
+  [['auto', 'schemeAuto'], ['light', 'schemeLight'], ['dark', 'schemeDark']].forEach(([v, k]) => {
+    const b = document.createElement('button');
+    b.textContent = t(k); b.className = (settings.scheme || 'auto') === v ? 'on' : '';
+    b.onclick = () => { settings.scheme = v; applySkin(); saveSettings(); renderScheme(); renderSkins(); haptic('select'); };
+    box.appendChild(b);
+  });
+}
 function renderMotion() {
   const box = $('optMotion');
   box.innerHTML = '';
@@ -622,7 +633,7 @@ const sheetOpen = () => sheets.some(s => s.classList.contains('open')) || pages.
 function openSheet(el) {
   if (el.id === 'sheetWorlds') renderWorlds();
   else {
-    renderSkins(); renderMascots(); renderMotion(); renderLang();
+    renderSkins(); renderMascots(); renderMotion(); renderScheme(); renderLang();
     $('optHaptics').checked = settings.haptics; $('optSound').checked = settings.sound;
     $('optMascotText').checked = settings.mascotText;
   }
@@ -806,6 +817,14 @@ addEventListener('keydown', e => {
 });
 let sx = 0, sy = 0, tracking = false;
 stage.addEventListener('pointerdown', e => { tracking = true; sx = e.clientX; sy = e.clientY; });
+// 手指滑过一定距离就立刻触发，不用等抬手（更跟手）
+stage.addEventListener('pointermove', e => {
+  if (!tracking) return;
+  const dx = e.clientX - sx, dy = e.clientY - sy;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 28) return;
+  tracking = false;
+  doMove(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0));
+});
 stage.addEventListener('pointerup', e => {
   if (!tracking) return;
   tracking = false;
@@ -831,7 +850,7 @@ $('optHaptics').onchange = e => { settings.haptics = e.target.checked; saveSetti
 $('optLang').onchange = async e => {
   settings.lang = e.target.value; saveSettings();
   await I18N.use(settings.lang);
-  applyStatic(); renderSkins(); renderMascots(); renderMotion();
+  applyStatic(); renderSkins(); renderMascots(); renderMotion(); renderScheme();
   if (pageAch.classList.contains('open')) renderAchPage();
   if (pageShop.classList.contains('open')) renderShop();
   if (!overlay.hidden) showOverlay(game.over ? 'over' : 'win');

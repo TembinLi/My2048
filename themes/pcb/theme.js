@@ -135,7 +135,7 @@
 
     onMove(fx) { fx.traces('pulse'); fx.sound('click'); },
     onMerge(ev, fx) {
-      fx.burst(ev.r, ev.c, SPARK, 6 + ev.level, .8);          // 电火花
+      fx.burst(ev.r, ev.c, [SPARK, SPARK, '#fff3b0', '#ffb648', CURRENT], 18 + ev.level * 3, .9 + ev.level * .03);   // 电火花（密集）
       fx.ring(ev.r, ev.c, CURRENT);                            // 电流脉冲
       if (ev.k === 16)        { fx.flash(ev.r, ev.c, '#ff3b3b'); fx.sound('beep'); }               // LED 亮红灯
       else if (ev.k === 128)  { fx.flash(ev.r, ev.c, '#7fffb0'); fx.sound('boot'); }               // MCU 启动

@@ -87,5 +87,9 @@
   "girls": "Girl companions",
   "boys": "Boy companions",
   "showGirl": "Show girl companion",
-  "showBoy": "Show boy companion"
+  "showBoy": "Show boy companion",
+  "appearance": "Appearance",
+  "schemeAuto": "Auto",
+  "schemeLight": "Light",
+  "schemeDark": "Dark"
 }

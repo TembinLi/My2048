@@ -87,5 +87,9 @@
   "girls": "看板娘",
   "boys": "看板男子",
   "showGirl": "看板娘を表示",
-  "showBoy": "看板男子を表示"
+  "showBoy": "看板男子を表示",
+  "appearance": "外観",
+  "schemeAuto": "自動",
+  "schemeLight": "ライト",
+  "schemeDark": "ダーク"
 }

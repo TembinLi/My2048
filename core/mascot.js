@@ -101,6 +101,8 @@ window.So2048 = window.So2048 || {};
       // 缺少某个表情图时，用 normal 图代替，避免和果冻占位图混用
       const url = S.Assets.url(imgBase(expr)) || S.Assets.url(imgBase('normal'));
       if (url) {
+        const all = holder.querySelectorAll('img');
+        all.forEach((x, i) => { if (i < all.length - 1) x.remove(); });
         let im = holder.querySelector('img');
         if (!im) { holder.innerHTML = ''; im = new Image(); im.className = 'm-img'; im.alt = ''; im.draggable = false; holder.appendChild(im); }
         im.src = url;
@@ -110,14 +112,30 @@ window.So2048 = window.So2048 || {};
         holder.classList.add('jelly');
       }
     }
+    // 交叉淡化：新图叠在旧图上淡入，没有“变暗”的过程
+    // 时长由 character.json 的 motion.fade 控制（毫秒），0 = 直接切换
+    function crossfade() {
+      const url = S.Assets.url(imgBase(expr)) || S.Assets.url(imgBase('normal'));
+      const imgs = holder.querySelectorAll('img'), old = imgs[imgs.length - 1];
+      const ms = ch && ch.motion && ch.motion.fade != null ? ch.motion.fade : 110;
+      if (!url || !old || ms <= 0 || motion <= 0) return render();
+      if (old.src === url) return;
+      imgs.forEach(x => { if (x !== old) x.remove(); });
+      const im = new Image();
+      im.className = 'm-img m-fadein'; im.alt = ''; im.draggable = false;
+      im.style.opacity = '0'; im.style.transition = 'opacity ' + ms + 'ms linear';
+      im.src = url;
+      holder.appendChild(im);
+      const go = () => requestAnimationFrame(() => {
+        im.style.opacity = '1';
+        setTimeout(() => { if (old.parentNode) old.remove(); im.classList.remove('m-fadein'); im.style.transition = ''; }, ms + 40);
+      });
+      if (im.complete) go(); else { im.onload = go; im.onerror = go; }
+    }
     function setExpr(e) {
       if (!EXPRS.includes(e)) e = 'normal';
       if (e === expr) return;
-      if (isCalm()) {   // 半身角色：淡出淡入换表情
-        holder.style.opacity = '.3';
-        setTimeout(() => { expr = e; render(); holder.style.opacity = ''; }, 130);
-        return;
-      }
+      if (isCalm()) { expr = e; crossfade(); return; }   // 半身角色：交叉淡化换表情
       kick(.18, 0);
       setTimeout(() => { expr = e; render(); }, 60); // 在压扁的瞬间换图，视觉上无缝
     }

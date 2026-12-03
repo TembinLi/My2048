@@ -87,5 +87,9 @@
   "girls": "看板娘",
   "boys": "看板郎",
   "showGirl": "顯示看板娘",
-  "showBoy": "顯示看板郎"
+  "showBoy": "顯示看板郎",
+  "appearance": "外觀",
+  "schemeAuto": "自動",
+  "schemeLight": "淺色",
+  "schemeDark": "深色"
 }
