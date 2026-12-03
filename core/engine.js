@@ -67,6 +67,7 @@ window.So2048 = window.So2048 || {};
       this.log = '';
       this.assisted = false;
       this.gameId = newId();
+      this.meta = { t0: Date.now() }; // 界面层的附加数据（如开局时间），不影响重放
     }
     // 开新局：生成两个初始方块，返回它们（给界面做动画）
     start(seed) {
@@ -175,7 +176,7 @@ window.So2048 = window.So2048 || {};
 
     serialize() {
       return { v: 3, engine: ENGINE_VERSION, theme: this.theme.id, gameId: this.gameId, seed: this.seed, rng: this.rng,
-               log: this.log, assisted: this.assisted, g: this.keys(), score: this.score, best: this.best, won: this.won,
+               log: this.log, assisted: this.assisted, meta: this.meta, g: this.keys(), score: this.score, best: this.best, won: this.won,
                keep: this.keep, over: this.over, undos: this.undos, prev: this.prev, at: Date.now() };
     }
 
@@ -196,6 +197,7 @@ window.So2048 = window.So2048 || {};
         } else {
           this.seed = newSeed(); this.rng = this.seed; this.log = ''; this.assisted = true; this.gameId = newId();
         }
+        this.meta = d.meta || { t0: Date.now() };
         if (this.prev && this.prev.rng == null) this.prev = null; // 旧版撤销点没有随机状态，丢弃
         return d.at || 1;
       } catch (e) { return 0; }

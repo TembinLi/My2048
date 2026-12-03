@@ -2,13 +2,18 @@
 (() => {
 'use strict';
 const S = window.So2048;
-const VERSION = '0.4.0';
+const VERSION = '0.4.1';
 
 /* ====== 配置：以后主要改这里 ====== */
 const CONFIG = {
   DONATE_URL: '',   // 填捐赠页网址，例如 'https://tembinli.github.io/donate/'；留空则不显示按钮
   MAX_UNDOS_PER_GAME: 3, // 每局最多撤销次数（免费与付费共用）
-  SHOP_TEST_MODE: true, // 测试模式：所有角色/商品直接可用（接入 Stars 支付前保持 true）
+  SHOP_TEST_MODE: true, // 测试模式：所有角色/商品直接可用，购买不扣真实 Stars（接入支付前保持 true）
+  DEFAULT_LANG: 'en',       // 默认语言
+  AUTO_DETECT_LANG: false,  // true = 按 Telegram/浏览器语言自动选择；false = 默认英语，玩家手动切换
+  WELCOME_UNDOS: 3,         // 新玩家见面礼
+  FREE_UNDOS_PER_DAY: 1,    // 每日免费撤销
+  UNDO_BUY_LIMIT_PER_DAY: 20,
 };
 
 /* 世界列表：新增主题时在这里加一行，soon:true 表示“即将推出” */
@@ -95,8 +100,13 @@ const Sound = (() => {
     const len = Math.ceil(a.sampleRate * d), buf = a.createBuffer(1, len, a.sampleRate), data = buf.getChannelData(0);
     for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
     const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
-    src.buffer = buf; f.type = 'highpass'; f.frequency.value = o.hp || 2500; g.gain.value = o.v || .05;
-    src.connect(f).connect(g).connect(a.destination); src.start();
+    src.buffer = buf; f.type = 'highpass'; f.frequency.value = o.hp || 2500;
+    let node = src.connect(f);
+    if (o.lp) { const f2 = a.createBiquadFilter(); f2.type = 'lowpass'; f2.frequency.value = o.lp; node = node.connect(f2); }
+    const t0 = a.currentTime + (o.at || 0);
+    if (o.attack) { g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(o.v || .05, t0 + o.attack); }
+    else g.gain.value = o.v || .05;
+    node.connect(g).connect(a.destination); src.start(t0);
   }
   const P = {
     pop:    () => tone(520, .09, { to:780, v:.05 }),
@@ -111,6 +121,13 @@ const Sound = (() => {
     power:  () => { tone(110, .6, { type:'sawtooth', v:.025, to:440 }); [523, 784, 1047].forEach((f, i) => tone(f, .4, { v:.04, at:.3 + i * .08 })); },
     halt:   () => tone(440, .5, { type:'square', v:.025, to:110 }),
     reboot: () => tone(220, .35, { type:'square', v:.02, to:880 }),
+    coin:   () => { tone(1319, .08, { type:'square', v:.025 }); tone(1976, .25, { type:'square', v:.025, at:.07 }); },
+    cheer:  () => {   // 号角 + 人群欢呼（滤波噪声模拟）
+      [523, 659, 784].forEach((f, i) => tone(f, .14, { type:'triangle', v:.06, at:i * .1 }));
+      [523, 659, 784, 1047].forEach(f => tone(f, .9, { type:'triangle', v:.035, at:.32 }));
+      noise(1.6, { v:.06, hp:700, lp:4200, attack:.35, at:.1 });
+      [0, .12, .2, .33, .41, .55].forEach(t0 => noise(.05, { v:.05, hp:1800, lp:6000, at:.25 + t0 }));
+    },
   };
   return {
     play(n) {
@@ -139,7 +156,7 @@ function haptic(kind, style) {
 /* ====== 状态 ====== */
 let theme = null, game = null, world = WORLDS[0];
 let settings = { lang:'', skin:'classic', haptics:true, sound:true, world:'classic', mascot:'nono', mascotOn:true, mascotText:true, motion:1 };
-let ach = new Set(), seen = {};
+let ach = new Set(), seen = {}, rewarded = new Set(), inv = { undo:0 }, stats = { games:0 }, daily = {};
 const tileEls = new Map();
 let busy = false, pending = null, M = { board:0, gap:0, cell:0 };
 
@@ -310,7 +327,9 @@ function startNew(manual) {
   bestAtStart = game.best; bestToldThisGame = false;
   clearTiles(); hideOverlay();
   for (const n of game.start()) createTile(n.tile, n.r, n.c, 'new');
+  stats.games = (stats.games || 0) + 1; saveJSON(KEY_STATS, stats);
   updateUI(); save();
+  checkAchievements([]);
   if (manual) {
     haptic('impact', 'light');
     if (theme.onNewGame) theme.onNewGame(fx);
@@ -347,6 +366,7 @@ function doMove(dir) {
   if (res.gained) showGain(res.gained);
   updateUI(); save();
   if (res.events.length) checkProgress(res.events);
+  checkAchievements(res.events);
   mascotReact(res);
 
   setTimeout(() => {
@@ -383,7 +403,11 @@ function checkEnd() {
 }
 
 function undo() {
-  if (!game || busy || !game.undo()) return;
+  if (!game || busy || !game.prev) return;
+  if (game.undos <= 0) return toast(t('gameUndoCap'));
+  if (inv.undo <= 0) { toast(t('noUndoLeft')); return openPage(pageShop, 'items'); }
+  if (!game.undo()) return;
+  inv.undo--; saveJSON(KEY_INV, inv);
   hideOverlay(); renderAll('fade'); updateUI(); save();
   haptic('select');
   mascot.emit('undo');
@@ -402,23 +426,30 @@ function checkProgress(events) {
     }
     if (dirty) saveJSON(KEY_SEEN, seen);
   }
+}
+
+/* 成就：通用成就 + 当前世界成就；奖励每个成就只发一次 */
+function checkAchievements(events) {
+  const c = { events, score:game.score, games:stats.games || 0, assisted:game.assisted,
+              elapsed:(Date.now() - ((game.meta && game.meta.t0) || Date.now())) / 1000 };
   let got = false;
-  for (const a of theme.achievements || []) {
-    if (ach.has(a.id)) continue;
-    const ok = a.on === 'merge' ? events.length > 0 : a.on && a.on.make != null && events.some(e => e.k === a.on.make);
-    if (!ok) continue;
+  for (const a of [...S.Achievements.GLOBAL, ...(theme.achievements || [])]) {
+    if (ach.has(a.id) || !S.Achievements.matches(a, c)) continue;
     ach.add(a.id); got = true;
-    toast('🏆 ' + L(a.name), L(a.desc));
+    const n = a.reward && a.reward.undo;
+    a._granted = 0;
+    if (n && !rewarded.has(a.id)) { rewarded.add(a.id); inv.undo += n; a._granted = n; }
+    celebration.show(a);
     mascot.emit('achievement', { name:L(a.name) });
   }
-  if (got) { saveJSON(KEY_ACH, [...ach]); Sound.play('ach'); haptic('notify', 'success'); }
+  if (got) { saveJSON(KEY_ACH, [...ach]); saveJSON(KEY_REWARDED, [...rewarded]); saveJSON(KEY_INV, inv); updateUI(); }
 }
 
 /* ====== 界面 ====== */
 function updateUI() {
   scoreEl.textContent = game.score;
   bestEl.textContent = game.best;
-  undoLeft.textContent = game.undos;
+  undoLeft.textContent = inv.undo;
   btnUndo.disabled = !game.prev || game.undos <= 0;
 }
 let ovActions = {};
@@ -434,7 +465,7 @@ function showOverlay(mode) {
     $('ovTitle').textContent = L(TT.overTitle) || t('overTitle');
     $('ovText').textContent = (L(TT.overText) || t('overText')).replace('{score}', game.score);
     $('ovPrimary').textContent = L(TT.tryAgain) || t('tryAgain');
-    sec.textContent = t('undo') + ' (' + game.undos + ')';
+    sec.textContent = t('undo') + ' (' + inv.undo + ')';
     sec.hidden = !(game.prev && game.undos > 0);
     ovActions = { p: () => startNew(true), s: undo };
   }
@@ -475,17 +506,6 @@ function renderSkins() {
     card.append(sw, label);
     card.onclick = () => { settings.skin = key; applySkin(); renderSkins(); saveSettings(); haptic('select'); };
     box.appendChild(card);
-  }
-}
-function renderAchs() {
-  const box = $('achs'), list = (theme && theme.achievements) || [];
-  box.innerHTML = '';
-  if (!list.length) { const p = document.createElement('small'); p.style.opacity = .6; p.textContent = t('noAch'); box.appendChild(p); return; }
-  for (const a of list) {
-    const el = document.createElement('div'), i = document.createElement('span'), txt = document.createElement('div'), b = document.createElement('b'), s = document.createElement('small');
-    el.className = 'ach' + (ach.has(a.id) ? '' : ' locked');
-    i.className = 'ai'; i.textContent = a.icon || '🏆'; b.textContent = L(a.name); s.textContent = L(a.desc);
-    txt.append(b, s); el.append(i, txt); box.appendChild(el);
   }
 }
 /* ====== 看板娘 ====== */
@@ -559,11 +579,11 @@ function renderMotion() {
   });
 }
 
-const sheetOpen = () => sheets.some(s => s.classList.contains('open'));
+const sheetOpen = () => sheets.some(s => s.classList.contains('open')) || pages.some(p => p.classList.contains('open')) || modal.open || !$('cele').hidden;
 function openSheet(el) {
   if (el.id === 'sheetWorlds') renderWorlds();
   else {
-    renderSkins(); renderAchs(); renderMascots(); renderMotion(); renderLang();
+    renderSkins(); renderMascots(); renderMotion(); renderLang();
     $('optHaptics').checked = settings.haptics; $('optSound').checked = settings.sound;
     $('optMascot').checked = settings.mascotOn; $('optMascotText').checked = settings.mascotText;
   }
@@ -571,6 +591,57 @@ function openSheet(el) {
   backdrop.hidden = false;
   if (ver('6.1')) tg.BackButton.show();
 }
+/* ====== 全屏页面：成就 / 商店 ====== */
+const pageAch = $('pageAch'), pageShop = $('pageShop'), pages = [pageAch, pageShop];
+const modal = S.createModal($('modal'));
+const celebration = S.Achievements.createCelebration($('cele'), { t, L, haptic, sound:n => Sound.play(n), reduced:() => reduced || settings.motion === 0 });
+let shopTab = 'items', products = [];
+async function renderAchPage() {
+  const sections = [{ title:t('general'), list:S.Achievements.GLOBAL }];
+  for (const w of WORLDS.filter(w => !w.soon)) {
+    try { const th = await loadWorld(w); if (th.achievements && th.achievements.length) sections.push({ title:worldName(w), list:th.achievements }); } catch (e) {}
+  }
+  S.renderAchievementsPage($('achBody'), $('achMeta'), { t, L, has:id => ach.has(id), sections:() => sections });
+}
+function renderShop(tab) {
+  if (tab) shopTab = tab;
+  S.renderShopPage($('shopTabs'), $('shopBody'), $('shopMeta'), {
+    t, L, haptic, toast, inv, products, testMode:CONFIG.SHOP_TEST_MODE,
+    confirm:o => modal.ask(o),
+    canBuy:qty => buysToday() + qty <= CONFIG.UNDO_BUY_LIMIT_PER_DAY,
+    buy:async p => {   // 测试模式：直接发放；接入 Stars 后改为：服务器开发票 → 支付成功 → 服务器发货
+      if (!CONFIG.SHOP_TEST_MODE) return false;
+      inv.undo += p.qty; addBuys(p.qty); saveJSON(KEY_INV, inv);
+      Sound.play('coin'); haptic('notify', 'success'); toast('✅ ' + t('bought'), t('inventory', { n:inv.undo })); updateUI();
+      return true;
+    },
+    mascots:() => mascotIds.map(id => { const ch = characters[id] || { id }; return { id, name:ch.name, type:ch.type, unlocked:isUnlocked(ch),
+      preview:(() => { const u = S.Assets.url('assets/mascots/' + id + '/preview') || S.Assets.url('assets/mascots/' + id + '/normal'); return u ? '<img src="' + u + '" alt="">' : S.jellySVG(ch, 'normal'); })() }; }),
+    currentMascot:() => settings.mascot,
+    useMascot:async id => { await useMascot(id); saveSettings(); haptic('select'); mascot.emit('enter'); },
+    skins:() => Object.keys(SKINS).map(k => ({ id:k, name:t('skin.' + k),
+      preview:'<div class="swatch" style="background:' + (typeof SKINS[k].preview === 'string' ? SKINS[k].preview : SKINS[k].preview[scheme()]) + '">' +
+        [[2, 1], [8, 3], [128, 7]].map(([v, lv]) => { const st = tileStyle(k, lv); return '<b style="background:' + st.bg + ';color:' + st.fg + (k === 'neon' ? ';border:1.5px solid ' + st.glow : '') + '">' + v + '</b>'; }).join('') + '</div>' })),
+    currentSkin:() => settings.skin,
+    useSkin:k => { settings.skin = k; applySkin(); saveSettings(); haptic('select'); },
+  }, shopTab);
+}
+async function openPage(pg, tab) {
+  closeSheets();
+  if (pg === pageShop) {
+    if (!products.length) { try { products = (await S.Assets.json('config/products.json')).products || []; } catch (e) { products = []; } }
+    renderShop(tab);
+  } else renderAchPage();
+  pg.classList.add('open');
+  if (ver('6.1')) tg.BackButton.show();
+  haptic('select');
+}
+function closePages() {
+  pages.forEach(p => p.classList.remove('open'));
+  if (ver('6.1') && !sheets.some(s => s.classList.contains('open'))) tg.BackButton.hide();
+}
+document.querySelectorAll('.page-close').forEach(b => { b.onclick = closePages; });
+
 function closeSheets() {
   sheets.forEach(s => s.classList.remove('open'));
   backdrop.hidden = true;
@@ -579,6 +650,7 @@ function closeSheets() {
 
 /* ====== 存档（按世界隔离 + 云同步 + 兼容第一版） ====== */
 const KEY_SAVE = id => 'so2048_save_' + id, KEY_SET = 'so2048_settings', KEY_ACH = 'so2048_ach', KEY_SEEN = 'so2048_seen';
+const KEY_INV = 'so2048_inv', KEY_DAILY = 'so2048_daily', KEY_STATS = 'so2048_stats', KEY_REWARDED = 'so2048_rewarded';
 const LEGACY_SAVE = 'g2048_classic_v1', LEGACY_SET = 'g2048_settings';
 const timers = {};
 function loadJSON(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
@@ -623,7 +695,7 @@ function cloudSyncWorld(id, localAt) {
 function cloudSyncGlobal(hadLocalSettings) {
   if (!cloudOK()) return;
   try {
-    tg.CloudStorage.getItems([KEY_SET, KEY_ACH, KEY_SEEN], (err, vals) => {
+    tg.CloudStorage.getItems([KEY_SET, KEY_ACH, KEY_SEEN, KEY_REWARDED, KEY_INV, KEY_STATS], (err, vals) => {
       if (err || !vals) return;
       try {
         if (vals[KEY_SET] && !hadLocalSettings) {
@@ -632,6 +704,9 @@ function cloudSyncGlobal(hadLocalSettings) {
           Sound.on = settings.sound; applySkin();
         }
         if (vals[KEY_ACH]) { JSON.parse(vals[KEY_ACH]).forEach(id => ach.add(id)); saveJSON(KEY_ACH, [...ach]); }
+        if (vals[KEY_INV] && firstVisit) { inv = Object.assign({ undo:0 }, JSON.parse(vals[KEY_INV])); saveJSON(KEY_INV, inv); if (game) updateUI(); }
+        if (vals[KEY_STATS]) { const cs = JSON.parse(vals[KEY_STATS]); if ((cs.games || 0) > (stats.games || 0)) { stats = cs; saveJSON(KEY_STATS, stats); } }
+        if (vals[KEY_REWARDED]) { JSON.parse(vals[KEY_REWARDED]).forEach(id => rewarded.add(id)); saveJSON(KEY_REWARDED, [...rewarded]); }
         if (vals[KEY_SEEN]) {
           const cs = JSON.parse(vals[KEY_SEEN]);
           for (const id in cs) seen[id] = [...new Set([...(seen[id] || []), ...cs[id]])];
@@ -685,7 +760,7 @@ async function activateWorld(id, initial) {
 /* ====== 输入 ====== */
 const KEYS = { ArrowUp:0, w:0, W:0, ArrowRight:1, d:1, D:1, ArrowDown:2, s:2, S:2, ArrowLeft:3, a:3, A:3 };
 addEventListener('keydown', e => {
-  if (e.key === 'Escape') return closeSheets();
+  if (e.key === 'Escape') { if (modal.open) return modal.close(); closePages(); return closeSheets(); }
   if ((e.key === 'z' || e.key === 'Z') && (e.ctrlKey || e.metaKey)) { e.preventDefault(); return undo(); }
   if (e.key in KEYS && !e.ctrlKey && !e.metaKey) { e.preventDefault(); doMove(KEYS[e.key]); }
 });
@@ -705,6 +780,8 @@ addEventListener('keydown', () => Sound.unlock(), { once:true });
 
 $('btnNew').onclick = () => game && startNew(true);
 btnUndo.onclick = undo;
+$('btnAch').onclick = () => openPage(pageAch);
+$('btnShop').onclick = () => openPage(pageShop);
 $('btnSettings').onclick = () => openSheet($('sheetSettings'));
 $('btnWorld').onclick = () => openSheet($('sheetWorlds'));
 backdrop.onclick = closeSheets;
@@ -714,7 +791,9 @@ $('optHaptics').onchange = e => { settings.haptics = e.target.checked; saveSetti
 $('optLang').onchange = async e => {
   settings.lang = e.target.value; saveSettings();
   await I18N.use(settings.lang);
-  applyStatic(); renderSkins(); renderAchs(); renderMascots(); renderMotion();
+  applyStatic(); renderSkins(); renderMascots(); renderMotion();
+  if (pageAch.classList.contains('open')) renderAchPage();
+  if (pageShop.classList.contains('open')) renderShop();
   if (!overlay.hidden) showOverlay(game.over ? 'over' : 'win');
   mascot.emit('enter');
 };
@@ -731,6 +810,39 @@ if (CONFIG.DONATE_URL && !isIOS) {
   };
 }
 
+/* ====== 背包：每日免费、购买上限 ====== */
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+const buysToday = () => (daily.buyDate === today() ? daily.buys || 0 : 0);
+function addBuys(n) { if (daily.buyDate !== today()) { daily.buyDate = today(); daily.buys = 0; } daily.buys += n; saveJSON(KEY_DAILY, daily); }
+function grantGifts() {
+  if (firstVisit) { inv.undo += CONFIG.WELCOME_UNDOS; toast(t('welcomeGift', { n:CONFIG.WELCOME_UNDOS })); }
+  if (daily.freeDate !== today()) {
+    daily.freeDate = today(); saveJSON(KEY_DAILY, daily);
+    if (!firstVisit) { inv.undo += CONFIG.FREE_UNDOS_PER_DAY; toast(t('dailyGift', { n:CONFIG.FREE_UNDOS_PER_DAY })); }
+  }
+  saveJSON(KEY_INV, inv);
+  if (game) updateUI();
+}
+
+/* ====== 重置（成就 / 最佳分数） ====== */
+$('btnResetAch').onclick = async () => {
+  if (!await modal.ask({ title:t('resetAch'), text:t('resetAchQ'), ok:t('reset'), cancel:t('cancel'), danger:true })) return;
+  ach.clear(); seen = {};
+  saveJSON(KEY_ACH, []); saveJSON(KEY_SEEN, {});
+  stats.games = 0; saveJSON(KEY_STATS, stats);
+  toast('✅ ' + t('done'));
+};
+$('btnResetBest').onclick = async () => {
+  if (!await modal.ask({ title:t('resetBest'), text:t('resetBestQ'), ok:t('reset'), cancel:t('cancel'), danger:true })) return;
+  for (const w of WORLDS) {
+    const raw = localSave(w.id);
+    if (!raw) continue;
+    try { const d = JSON.parse(raw); d.best = 0; saveJSON(KEY_SAVE(w.id), d); } catch (e) {}
+  }
+  game.best = game.score; bestAtStart = 0; save(); updateUI();
+  toast('✅ ' + t('done'));
+};
+
 /* ====== 启动 ====== */
 $('cells').innerHTML = '<i></i>'.repeat(16);
 $('ver').textContent = 'So 2048! v' + VERSION;
@@ -738,6 +850,11 @@ $('ver').textContent = 'So 2048! v' + VERSION;
 const localSet = loadJSON(KEY_SET) || loadJSON(LEGACY_SET);
 if (localSet) Object.assign(settings, localSet);
 ach = new Set(loadJSON(KEY_ACH) || []);
+rewarded = new Set(loadJSON(KEY_REWARDED) || []);
+stats = loadJSON(KEY_STATS) || { games:0 };
+daily = loadJSON(KEY_DAILY) || {};
+const firstVisit = !loadJSON(KEY_INV);
+inv = Object.assign({ undo:0 }, loadJSON(KEY_INV) || {});
 seen = loadJSON(KEY_SEEN) || {};
 Sound.on = settings.sound;
 fit();
@@ -750,7 +867,7 @@ if (tg) {
     if (ver('7.7')) tg.disableVerticalSwipes();
     tg.onEvent('themeChanged', applySkin);
     tg.onEvent('viewportChanged', fit);
-    if (ver('6.1')) tg.BackButton.onClick(closeSheets);
+    if (ver('6.1')) tg.BackButton.onClick(() => { if (modal.open) modal.close(); else if (pages.some(p => p.classList.contains('open'))) closePages(); else closeSheets(); });
   } catch (e) {}
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (!tg || !tg.colorScheme) applySkin(); });
@@ -760,9 +877,10 @@ mascot.setText(settings.mascotText);
 mascot.setEnabled(settings.mascotOn);
 (async () => {
   const tgLang = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code;
-  await I18N.use(I18N.detect(settings.lang, tgLang));
+  await I18N.use(CONFIG.AUTO_DETECT_LANG ? I18N.detect(settings.lang, tgLang) : (I18N.normalize(settings.lang) || CONFIG.DEFAULT_LANG));
   applyStatic();
   await activateWorld(settings.world || 'classic', true);
+  grantGifts();
   await loadCharacters();
   await useMascot(settings.mascot);
   setTimeout(() => mascot.emit('enter'), 400);

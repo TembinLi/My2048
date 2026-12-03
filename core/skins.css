@@ -271,3 +271,96 @@ body[data-skin=neon] .m-bubble{box-shadow:0 0 14px rgba(255,43,214,.45)}
   background-position:calc(100% - 14px) 52%,calc(100% - 9px) 52%;background-size:5px 5px;background-repeat:no-repeat}
 .select option{color:#222}
 [dir=rtl] .bar,[dir=rtl] .top{direction:rtl}
+
+/* ================= 全屏页面（成就 / 商店） ================= */
+.page{position:fixed;inset:0;z-index:24;display:flex;flex-direction:column;background:var(--page);color:var(--text);
+  transform:translateY(102%);transition:transform .42s cubic-bezier(.2,.9,.2,1);
+  padding:calc(max(env(safe-area-inset-top),var(--tg-safe-area-inset-top,0px)) + var(--tg-content-safe-area-inset-top,0px) + 10px) 16px 0}
+.page.open{transform:none}
+body[data-skin=glass] .page{background:linear-gradient(160deg,#2a1450,#0c1230 60%,#0b2a40)}
+body[data-skin=neon] .page{background-color:#07060f}
+.page-head{display:flex;align-items:center;gap:12px;width:100%;max-width:640px;margin:0 auto 10px}
+.page-head h2{font-size:22px;font-weight:900;color:var(--title);flex:1}
+.page-meta{font-size:13px;font-weight:700;color:var(--hint)}
+.page-body{flex:1;overflow-y:auto;width:100%;max-width:640px;margin:0 auto;padding-bottom:calc(max(env(safe-area-inset-bottom),var(--tg-safe-area-inset-bottom,0px)) + 24px);-webkit-overflow-scrolling:touch}
+.sec-title{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--hint);margin:14px 2px 8px}
+.chip{display:inline-block;font-size:10px;font-weight:800;padding:2px 7px;border-radius:8px;margin-right:4px}
+.chip.tier{background:rgba(127,127,127,.18)}
+.chip.reward{background:var(--accent-solid);color:#fff}
+
+.ach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.ach-card{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:16px;background:rgba(127,127,127,.09);border:1.5px solid transparent;transition:transform .15s}
+.ach-card.done{background:rgba(127,127,127,.13)}
+.ach-card.done.tier-gold{border-color:rgba(255,201,51,.55);box-shadow:0 0 18px rgba(255,201,51,.15)}
+.ach-card.done.tier-platinum{border-color:rgba(155,231,255,.7);box-shadow:0 0 22px rgba(120,170,255,.25)}
+.ach-trophy{width:52px;height:52px;flex:none}
+.ach-trophy svg{width:100%;height:100%;filter:drop-shadow(0 3px 5px rgba(0,0,0,.25))}
+.ach-card.locked .ach-trophy{filter:grayscale(1) brightness(.75);opacity:.45}
+.ach-card.locked .ach-txt b{opacity:.6}
+.ach-txt b{display:block;font-size:14px;color:var(--title)}
+.ach-txt small{display:block;font-size:12px;opacity:.7;margin:1px 0 5px}
+
+.tabs{display:flex;gap:6px;width:100%;max-width:640px;margin:0 auto 6px;overflow-x:auto}
+.tabs button{flex:none;padding:8px 14px;border-radius:12px;font-weight:800;font-size:14px;background:rgba(127,127,127,.12);opacity:.75;transition:transform .15s}
+.tabs button.on{background:var(--accent);color:var(--accent-text);opacity:1}
+.tabs button:active{transform:scale(.94)}
+.test-banner{font-size:12px;font-weight:700;padding:8px 12px;border-radius:12px;background:rgba(255,201,51,.18);margin:6px 0 10px}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.shop-card{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 10px 12px;border-radius:18px;background:rgba(127,127,127,.1);border:2px solid transparent;text-align:center}
+.shop-card.active{border-color:var(--accent-solid)}
+.shop-card.soon{opacity:.6}
+.shop-card b{font-size:14px;color:var(--title)}
+.shop-card small{font-size:11px;opacity:.65;min-height:14px}
+.shop-card .btn{margin-top:6px;height:34px;font-size:13px;width:100%}
+.shop-icon{width:72px;height:72px;display:grid;place-items:center}
+.shop-icon svg,.shop-icon img{width:100%;height:100%;object-fit:contain}
+.undo-ico{position:relative;width:60px;height:60px;border-radius:18px;background:var(--accent);color:var(--accent-text);display:grid;place-items:center;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+.undo-ico svg{width:30px;height:30px}
+.undo-ico span{position:absolute;right:-8px;bottom:-6px;font-size:12px;font-weight:900;padding:2px 6px;border-radius:9px;background:var(--title);color:var(--page)}
+
+.data-btns{display:flex;gap:8px;flex-wrap:wrap}
+.data-btns .btn{flex:1;font-size:13px}
+.btn.danger{background:#e5484d;color:#fff}
+
+/* ================= 确认弹窗 ================= */
+.modal{position:fixed;inset:0;z-index:35;display:grid;place-items:center;padding:24px;background:rgba(0,0,0,0);transition:background .2s}
+.modal.open{background:rgba(0,0,0,.45)}
+.modal-card{width:min(340px,100%);padding:20px;border-radius:22px;background:var(--sheet);color:var(--text);text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35);
+  transform:scale(.8);opacity:0;transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .2s;backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)}
+.modal.open .modal-card{transform:none;opacity:1}
+.m-title{display:block;font-size:17px;color:var(--title)}
+.m-text{margin:8px 0 4px;font-size:15px;font-weight:600}
+.m-note{display:block;font-size:12px;opacity:.65}
+.modal-btns{display:flex;gap:8px;margin-top:16px}
+.modal-btns .btn{flex:1}
+
+/* ================= 成就解锁庆祝 ================= */
+.cele{position:fixed;inset:0;z-index:40;display:grid;place-items:center;overflow:hidden;cursor:pointer;
+  background:radial-gradient(circle at 50% 45%,rgba(0,0,0,.35),rgba(0,0,0,.72));backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.cele.play{animation:fadeIn .25s both}
+.cele.out{animation:toastOut .26s forwards}
+.cele-rays{position:absolute;left:50%;top:44%;width:180vmax;height:180vmax;transform:translate(-50%,-50%);opacity:.35;
+  background:repeating-conic-gradient(from 0deg,var(--ray,#ffc933) 0deg 7deg,transparent 7deg 22deg);
+  -webkit-mask:radial-gradient(circle,#000 0,transparent 42%);mask:radial-gradient(circle,#000 0,transparent 42%)}
+.cele.play .cele-rays{animation:spin 14s linear infinite}
+.cele[data-tier=bronze]{--ray:#ffb27a}.cele[data-tier=silver]{--ray:#e6ecf5}.cele[data-tier=gold]{--ray:#ffd34d}.cele[data-tier=platinum]{--ray:#9be7ff}
+.cele-card{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 24px;color:#fff;max-width:340px}
+.cele-trophy{width:150px;height:150px;filter:drop-shadow(0 10px 30px rgba(0,0,0,.45)) drop-shadow(0 0 24px var(--ray,#ffc933))}
+.cele-trophy svg{width:100%;height:100%}
+.cele.play .cele-trophy{animation:trophyIn .9s cubic-bezier(.3,1.6,.4,1) both}
+.cele-kicker{margin-top:10px;font-size:12px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:var(--ray,#ffc933)}
+.cele-name{margin-top:4px;font-size:26px;font-weight:900;text-shadow:0 2px 12px rgba(0,0,0,.4)}
+.cele-desc{margin-top:4px;font-size:15px;font-weight:600;opacity:.85}
+.cele-reward{margin-top:12px;padding:6px 14px;border-radius:99px;background:var(--ray,#ffc933);color:#2a1d00;font-weight:900;font-size:14px}
+.cele.play .cele-kicker,.cele.play .cele-name,.cele.play .cele-desc,.cele.play .cele-reward{animation:riseIn .5s both}
+.cele.play .cele-kicker{animation-delay:.25s}.cele.play .cele-name{animation-delay:.32s}.cele.play .cele-desc{animation-delay:.4s}.cele.play .cele-reward{animation-delay:.55s}
+.cele-confetti{position:absolute;left:50%;top:42%;width:0;height:0}
+.cele-confetti i{position:absolute;left:0;top:0;opacity:0;animation:confetti var(--d) cubic-bezier(.2,.6,.4,1) var(--delay) forwards}
+@keyframes confetti{
+  0%{opacity:1;transform:translate(0,0) rotate(0)}
+  28%{opacity:1;transform:translate(var(--dx),var(--dy)) rotate(calc(var(--rot) * .3))}
+  100%{opacity:0;transform:translate(calc(var(--dx) + var(--fx)),75vh) rotate(var(--rot))}}
+@keyframes trophyIn{0%{transform:scale(0) rotate(-25deg);opacity:0}60%{transform:scale(1.18) rotate(6deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+@keyframes riseIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.cele-rays{animation:none!important}}
