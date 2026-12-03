@@ -96,7 +96,8 @@ window.So2048 = window.So2048 || {};
     /* 渲染 */
     const imgBase = e => dir + e;
     function render() {
-      const url = S.Assets.url(imgBase(expr));
+      // 缺少某个表情图时，用 normal 图代替，避免和果冻占位图混用
+      const url = S.Assets.url(imgBase(expr)) || S.Assets.url(imgBase('normal'));
       if (url) {
         let im = holder.querySelector('img');
         if (!im) { holder.innerHTML = ''; im = new Image(); im.className = 'm-img'; im.alt = ''; im.draggable = false; holder.appendChild(im); }
@@ -205,7 +206,7 @@ window.So2048 = window.So2048 || {};
       const myDir = dir;
       expr = 'normal'; render();
       EXPRS.forEach(e => {
-        S.Assets.want(myDir + e, () => { if (dir === myDir && e === expr) render(); });
+        S.Assets.want(myDir + e, () => { if (dir === myDir && (e === expr || e === 'normal')) render(); });
         if (ch.layers && ch.layers.blink) S.Assets.want(myDir + e + '_blink');
         if (ch.layers && ch.layers.talk) S.Assets.want(myDir + e + '_talk');
       });

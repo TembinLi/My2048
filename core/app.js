@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 const S = window.So2048;
-const VERSION = '0.3.0';
+const VERSION = '0.3.1';
 
 /* ====== 配置：以后主要改这里 ====== */
 const CONFIG = {

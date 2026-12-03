@@ -7,12 +7,18 @@ window.So2048 = window.So2048 || {};
   const EXTS = ['webp', 'png'];
   const cache = new Map(); // base -> { state: 'pending'|'ok'|'fail', url, cbs }
 
-  function probe(base, i, e) {
+  // 用 no-cache 向服务器确认是否有新版本（没变化只返回 304，几乎不耗流量），
+  // 这样替换图片后玩家马上能看到新图，不会被旧缓存卡住
+  async function probe(base, i, e) {
     if (i >= EXTS.length) { e.state = 'fail'; flush(e); return; }
-    const url = base + '.' + EXTS[i], im = new Image();
-    im.onload = () => { e.state = 'ok'; e.url = url; flush(e); };
-    im.onerror = () => probe(base, i + 1, e);
-    im.src = url;
+    const url = base + '.' + EXTS[i];
+    try {
+      const r = await fetch(url, { cache: 'no-cache' });
+      const type = r.headers.get('content-type') || '';
+      if (!r.ok || !type.startsWith('image/')) throw 0;
+      e.url = URL.createObjectURL(await r.blob());
+      e.state = 'ok'; flush(e);
+    } catch (err) { probe(base, i + 1, e); }
   }
   function flush(e) { const cbs = e.cbs; e.cbs = []; cbs.forEach(f => { try { f(e); } catch (err) {} }); }
 
