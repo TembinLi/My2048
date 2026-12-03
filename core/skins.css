@@ -217,7 +217,7 @@ body[data-skin=glass]{--bubble:rgba(255,255,255,.88);--bubble-text:#1d2148;--bub
 body[data-skin=neon]{--bubble:#100e22;--bubble-text:#d8f9ff;--bubble-line:#ff2bd6}
 body[data-skin=neon] .m-bubble{box-shadow:0 0 14px rgba(255,43,214,.45)}
 
-.dock{--dock-h:clamp(76px,15vh,136px);position:relative;width:100%;max-width:560px;height:var(--dock-h);flex:none;display:flex;align-items:flex-end;gap:12px}
+.dock{--dock-h:clamp(96px,21vh,200px);position:relative;width:100%;max-width:560px;height:var(--dock-h);flex:none;display:flex;align-items:flex-end;gap:12px}
 .m-body{height:100%;aspect-ratio:3/4;flex:none;cursor:pointer;transform-origin:50% 100%;animation:breathe 3.4s ease-in-out infinite}
 .dock[data-motion=soft] .m-body{animation-name:breatheSoft}
 .dock[data-motion=off] .m-body{animation:none}
