@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#faf8ef">
 <title>So 2048!</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<link rel="stylesheet" href="core/skins.css?v=0.3.1">
+<link rel="stylesheet" href="core/skins.css?v=0.4.0">
 </head>
 <body data-skin="classic" data-scheme="light">
 <div class="bg"><i></i><i></i><i></i></div>
@@ -78,6 +78,7 @@
   <label class="row"><span data-i18n="mascotOn"></span><input type="checkbox" id="optMascot" class="switch"></label>
   <label class="row"><span data-i18n="mascotText"></span><input type="checkbox" id="optMascotText" class="switch"></label>
   <div class="row"><span data-i18n="motion"></span><div class="seg" id="optMotion"></div></div>
+  <label class="row"><span data-i18n="language"></span><select id="optLang" class="select"></select></label>
   <label class="row"><span data-i18n="sound"></span><input type="checkbox" id="optSound" class="switch"></label>
   <label class="row"><span data-i18n="haptics"></span><input type="checkbox" id="optHaptics" class="switch"></label>
   <h3 class="mt" data-i18n="achievements"></h3>
@@ -87,9 +88,10 @@
 
 <div class="toasts" id="toasts"></div>
 
-<script src="core/engine.js?v=0.3.1"></script>
-<script src="core/assets.js?v=0.3.1"></script>
-<script src="core/mascot.js?v=0.3.1"></script>
-<script src="core/app.js?v=0.3.1"></script>
+<script src="core/i18n.js?v=0.4.0"></script>
+<script src="core/engine.js?v=0.4.0"></script>
+<script src="core/assets.js?v=0.4.0"></script>
+<script src="core/mascot.js?v=0.4.0"></script>
+<script src="core/app.js?v=0.4.0"></script>
 </body>
 </html>

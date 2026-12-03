@@ -1,146 +1,351 @@
 {
   "default": {
     "enter": {
-      "zh": [
+      "en": [
+        "Oh, back to lose again?"
+      ],
+      "zh-CN": [
         "哟，又来送分了？",
         "今天打算输几局？"
       ],
-      "en": [
-        "Oh, back to lose again?"
+      "zh-TW": [
+        "喲，又來送分了？",
+        "今天打算輸幾局？"
+      ],
+      "ja": [
+        "あら、また負けに来たの？"
+      ],
+      "es": [
+        "Oh, ¿volviste a perder?"
+      ],
+      "ru": [
+        "О, снова пришёл проигрывать?"
       ]
     },
     "newGame": {
-      "zh": [
+      "en": [
+        "Restarting? After that last one, fair."
+      ],
+      "zh-CN": [
         "重开？上一局那么惨，可以理解。",
         "来吧，让我看看你能撑几步。"
       ],
-      "en": [
-        "Restarting? After that last one, fair."
+      "zh-TW": [
+        "重開？上一局那麼慘，可以理解。",
+        "來吧，讓我看看你能撐幾步。"
+      ],
+      "ja": [
+        "リスタート？前回があれじゃ仕方ないね。"
+      ],
+      "es": [
+        "¿Reiniciar? Tras la última, lo entiendo."
+      ],
+      "ru": [
+        "Заново? После прошлой — понимаю."
       ]
     },
     "bigMerge": {
-      "zh": [
+      "en": [
+        "Oh? Even a broken clock is right sometimes."
+      ],
+      "zh-CN": [
         "哟，瞎猫碰上死耗子？",
         "哇哦，终于合了个像样的。"
       ],
-      "en": [
-        "Oh? Even a broken clock is right sometimes."
+      "zh-TW": [
+        "喲，瞎貓碰上死耗子？",
+        "哇哦，終於合了個像樣的。"
+      ],
+      "ja": [
+        "へえ、まぐれ当たり？"
+      ],
+      "es": [
+        "¿Oh? Hasta un reloj roto acierta a veces."
+      ],
+      "ru": [
+        "О? Даже сломанные часы иногда правы."
       ]
     },
     "combo": {
-      "zh": [
-        "连击？你是不是偷偷开挂了？"
-      ],
       "en": [
         "Combo? Are you cheating?"
+      ],
+      "zh-CN": [
+        "连击？你是不是偷偷开挂了？"
+      ],
+      "zh-TW": [
+        "連擊？你是不是偷偷開掛了？"
+      ],
+      "ja": [
+        "コンボ？チートしてない？"
+      ],
+      "es": [
+        "¿Combo? ¿Estás haciendo trampa?"
+      ],
+      "ru": [
+        "Комбо? Ты что, читеришь?"
       ]
     },
     "newBest": {
-      "zh": [
-        "新纪录？……行吧，算你厉害一点点。"
-      ],
       "en": [
         "New record? ...Fine, you're slightly good."
+      ],
+      "zh-CN": [
+        "新纪录？……行吧，算你厉害一点点。"
+      ],
+      "zh-TW": [
+        "新紀錄？……行吧，算你厲害一點點。"
+      ],
+      "ja": [
+        "新記録？……まあ、ちょっとだけ認めてあげる。"
+      ],
+      "es": [
+        "¿Récord? ...Vale, eres un poquito bueno."
+      ],
+      "ru": [
+        "Рекорд? ...Ладно, ты немножко хорош."
       ]
     },
     "danger": {
-      "zh": [
+      "en": [
+        "Almost full~ Nervous yet?"
+      ],
+      "zh-CN": [
         "格子快满咯～慌不慌？",
         "我已经准备好嘲笑你了。"
       ],
-      "en": [
-        "Almost full~ Nervous yet?"
+      "zh-TW": [
+        "格子快滿咯～慌不慌？",
+        "我已經準備好嘲笑你了。"
+      ],
+      "ja": [
+        "マスがいっぱい～焦ってる？"
+      ],
+      "es": [
+        "Casi lleno~ ¿Nervioso?"
+      ],
+      "ru": [
+        "Почти заполнено~ Нервничаешь?"
       ]
     },
     "undo": {
-      "zh": [
-        "哟，又后悔啦？",
-        "撤销键都快被你按秃了。"
-      ],
       "en": [
         "Oh, regretting again?",
         "That undo button is wearing out."
+      ],
+      "zh-CN": [
+        "哟，又后悔啦？",
+        "撤销键都快被你按秃了。"
+      ],
+      "zh-TW": [
+        "喲，又後悔啦？",
+        "撤銷鍵都快被你按禿了。"
+      ],
+      "ja": [
+        "あら、また後悔？"
+      ],
+      "es": [
+        "Oh, ¿arrepentido otra vez?"
+      ],
+      "ru": [
+        "О, опять жалеешь?"
       ]
     },
     "achievement": {
-      "zh": [
-        "「{name}」？居然被你拿到了，没天理。"
-      ],
       "en": [
         "{name}? You? Unbelievable."
+      ],
+      "zh-CN": [
+        "「{name}」？居然被你拿到了，没天理。"
+      ],
+      "zh-TW": [
+        "「{name}」？居然被你拿到了，沒天理。"
+      ],
+      "ja": [
+        "「{name}」？あなたが？信じられない。"
+      ],
+      "es": [
+        "¿{name}? ¿Tú? Increíble."
+      ],
+      "ru": [
+        "«{name}»? Ты? Не верю."
       ]
     },
     "discover": {
-      "zh": [
-        "连{name}都不认识？现在你认识了。"
-      ],
       "en": [
         "Didn't know {name}? Well, now you do."
+      ],
+      "zh-CN": [
+        "连{name}都不认识？现在你认识了。"
+      ],
+      "zh-TW": [
+        "連{name}都不認識？現在你認識了。"
+      ],
+      "ja": [
+        "{name}も知らないの？今知ったね。"
+      ],
+      "es": [
+        "¿No conocías el {name}? Pues ya sí."
+      ],
+      "ru": [
+        "Не знал, что такое {name}? Теперь знаешь."
       ]
     },
     "win": {
-      "zh": [
+      "en": [
+        "2048? ...I'm NOT impressed."
+      ],
+      "zh-CN": [
         "2048？……我才没有被你感动。",
         "哼，偶尔也会有奇迹嘛。"
       ],
-      "en": [
-        "2048? ...I'm NOT impressed."
+      "zh-TW": [
+        "2048？……我才沒有被你感動。",
+        "哼，偶爾也會有奇蹟嘛。"
+      ],
+      "ja": [
+        "2048？……べ、別に感動してないから。"
+      ],
+      "es": [
+        "¿2048? ...NO estoy impresionada."
+      ],
+      "ru": [
+        "2048? ...Я НЕ впечатлена."
       ]
     },
     "over": {
-      "zh": [
-        "就这？",
-        "我奶奶都比你玩得好。"
-      ],
       "en": [
         "That's it?",
         "My grandma plays better."
+      ],
+      "zh-CN": [
+        "就这？",
+        "我奶奶都比你玩得好。"
+      ],
+      "zh-TW": [
+        "就這？",
+        "我奶奶都比你玩得好。"
+      ],
+      "ja": [
+        "それだけ？"
+      ],
+      "es": [
+        "¿Eso es todo?"
+      ],
+      "ru": [
+        "И это всё?"
       ]
     },
     "idle": {
-      "zh": [
+      "en": [
+        "Asleep?"
+      ],
+      "zh-CN": [
         "睡着了？",
         "你在思考人生吗？"
       ],
-      "en": [
-        "Asleep?"
+      "zh-TW": [
+        "睡著了？",
+        "你在思考人生嗎？"
+      ],
+      "ja": [
+        "寝てるの？"
+      ],
+      "es": [
+        "¿Te dormiste?"
+      ],
+      "ru": [
+        "Уснул?"
       ]
     },
     "tap": {
-      "zh": [
-        "手拿开！",
-        "再戳就收费了啊。"
-      ],
       "en": [
         "Hands off!",
         "Next poke costs Stars."
+      ],
+      "zh-CN": [
+        "手拿开！",
+        "再戳就收费了啊。"
+      ],
+      "zh-TW": [
+        "手拿開！",
+        "再戳就收費了啊。"
+      ],
+      "ja": [
+        "触らないで！",
+        "次つついたら有料ね。"
+      ],
+      "es": [
+        "¡Manos fuera!",
+        "El próximo toque cuesta Stars."
+      ],
+      "ru": [
+        "Руки прочь!",
+        "Следующий тычок — платный."
       ]
     }
   },
   "pcb": {
     "enter": {
-      "zh": [
-        "电子工程？你连电阻色环都认不全吧。"
-      ],
       "en": [
         "Electronics? You can't even read resistor bands."
+      ],
+      "zh-CN": [
+        "电子工程？你连电阻色环都认不全吧。"
+      ],
+      "zh-TW": [
+        "電子工程？你連電阻色環都認不全吧。"
+      ],
+      "ja": [
+        "電子工学？抵抗のカラーコードも読めないくせに。"
+      ],
+      "es": [
+        "¿Electrónica? Si ni lees las bandas de una resistencia."
+      ],
+      "ru": [
+        "Электроника? Ты даже цветовую маркировку не читаешь."
       ]
     },
     "over": {
-      "zh": [
+      "en": [
+        "Are you really an engineer?"
+      ],
+      "zh-CN": [
         "你真的是工程师吗？",
         "板子烧了。恭喜。"
       ],
-      "en": [
-        "Are you really an engineer?"
+      "zh-TW": [
+        "你真的是工程師嗎？",
+        "板子燒了。恭喜。"
+      ],
+      "ja": [
+        "本当にエンジニア？"
+      ],
+      "es": [
+        "¿De verdad eres ingeniero?"
+      ],
+      "ru": [
+        "Ты правда инженер?"
       ]
     },
     "undo": {
-      "zh": [
-        "焊错了想拆？哟。"
-      ],
       "en": [
         "Soldered it wrong? Oops."
+      ],
+      "zh-CN": [
+        "焊错了想拆？哟。"
+      ],
+      "zh-TW": [
+        "焊錯了想拆？喲。"
+      ],
+      "ja": [
+        "はんだ付け失敗？あらら。"
+      ],
+      "es": [
+        "¿Soldaste mal? Uy."
+      ],
+      "ru": [
+        "Криво припаял? Ой."
       ]
     }
   }

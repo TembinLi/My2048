@@ -1,153 +1,369 @@
 {
   "default": {
     "enter": {
-      "zh": [
-        "工位已就绪。",
-        "今天的需求是：合到 2048。"
-      ],
       "en": [
         "Workstation ready.",
         "Today's requirement: reach 2048."
+      ],
+      "zh-CN": [
+        "工位已就绪。",
+        "今天的需求是：合到 2048。"
+      ],
+      "zh-TW": [
+        "工位已就緒。",
+        "今天的需求是：合到 2048。"
+      ],
+      "ja": [
+        "作業環境、準備完了。"
+      ],
+      "es": [
+        "Estación de trabajo lista."
+      ],
+      "ru": [
+        "Рабочее место готово."
       ]
     },
     "newGame": {
-      "zh": [
-        "新项目立项。",
-        "重新编译中……"
-      ],
       "en": [
         "New project started.",
         "Recompiling..."
+      ],
+      "zh-CN": [
+        "新项目立项。",
+        "重新编译中……"
+      ],
+      "zh-TW": [
+        "新專案立項。",
+        "重新編譯中……"
+      ],
+      "ja": [
+        "新プロジェクト始動。"
+      ],
+      "es": [
+        "Nuevo proyecto iniciado."
+      ],
+      "ru": [
+        "Новый проект запущен."
       ]
     },
     "bigMerge": {
-      "zh": [
+      "en": [
+        "Feature shipped. Tests passed."
+      ],
+      "zh-CN": [
         "功能上线，测试通过。",
         "这个合并我给满分。"
       ],
-      "en": [
-        "Feature shipped. Tests passed."
+      "zh-TW": [
+        "功能上線，測試透過。",
+        "這個合併我給滿分。"
+      ],
+      "ja": [
+        "機能リリース、テスト通過。"
+      ],
+      "es": [
+        "Función lanzada. Pruebas superadas."
+      ],
+      "ru": [
+        "Фича выпущена. Тесты пройдены."
       ]
     },
     "combo": {
-      "zh": [
-        "批量处理，效率拉满！"
-      ],
       "en": [
         "Batch processed. Max efficiency!"
+      ],
+      "zh-CN": [
+        "批量处理，效率拉满！"
+      ],
+      "zh-TW": [
+        "批次處理，效率拉滿！"
+      ],
+      "ja": [
+        "バッチ処理、効率最大！"
+      ],
+      "es": [
+        "¡Procesado en lote! Máxima eficiencia."
+      ],
+      "ru": [
+        "Пакетная обработка! Максимум эффективности."
       ]
     },
     "newBest": {
-      "zh": [
-        "性能指标创新高！"
-      ],
       "en": [
         "New performance high!"
+      ],
+      "zh-CN": [
+        "性能指标创新高！"
+      ],
+      "zh-TW": [
+        "效能指標創新高！"
+      ],
+      "ja": [
+        "パフォーマンス最高記録！"
+      ],
+      "es": [
+        "¡Nuevo máximo de rendimiento!"
+      ],
+      "ru": [
+        "Новый пик производительности!"
       ]
     },
     "danger": {
-      "zh": [
+      "en": [
+        "Warning: memory almost full."
+      ],
+      "zh-CN": [
         "内存占用过高，建议释放空间。",
         "警告：资源即将耗尽。"
       ],
-      "en": [
-        "Warning: memory almost full."
+      "zh-TW": [
+        "記憶體佔用過高，建議釋放空間。",
+        "警告：資源即將耗盡。"
+      ],
+      "ja": [
+        "警告：メモリ残量わずか。"
+      ],
+      "es": [
+        "Aviso: memoria casi llena."
+      ],
+      "ru": [
+        "Внимание: память почти заполнена."
       ]
     },
     "undo": {
-      "zh": [
+      "en": [
+        "Rolled back to the previous version."
+      ],
+      "zh-CN": [
         "回滚到上一个版本。",
         "git revert 成功。"
       ],
-      "en": [
-        "Rolled back to the previous version."
+      "zh-TW": [
+        "回滾到上一個版本。",
+        "git revert 成功。"
+      ],
+      "ja": [
+        "前のバージョンにロールバック。"
+      ],
+      "es": [
+        "Revertido a la versión anterior."
+      ],
+      "ru": [
+        "Откат к предыдущей версии."
       ]
     },
     "achievement": {
-      "zh": [
-        "里程碑「{name}」已达成，记入周报。"
-      ],
       "en": [
         "Milestone {name} reached. Adding to the weekly report."
+      ],
+      "zh-CN": [
+        "里程碑「{name}」已达成，记入周报。"
+      ],
+      "zh-TW": [
+        "里程碑「{name}」已達成，記入週報。"
+      ],
+      "ja": [
+        "マイルストーン「{name}」達成。週報に書いておく。"
+      ],
+      "es": [
+        "Hito {name} alcanzado. Va al informe semanal."
+      ],
+      "ru": [
+        "Веха «{name}» достигнута. Добавлю в отчёт."
       ]
     },
     "discover": {
-      "zh": [
-        "新器件入库：{name}。"
-      ],
       "en": [
         "New part in stock: {name}."
+      ],
+      "zh-CN": [
+        "新器件入库：{name}。"
+      ],
+      "zh-TW": [
+        "新器件入庫：{name}。"
+      ],
+      "ja": [
+        "新部品入荷：{name}。"
+      ],
+      "es": [
+        "Nueva pieza en stock: {name}."
+      ],
+      "ru": [
+        "Новая деталь на складе: {name}."
       ]
     },
     "win": {
-      "zh": [
-        "项目交付！可以下班了。"
-      ],
       "en": [
         "Project delivered! Time to clock out."
+      ],
+      "zh-CN": [
+        "项目交付！可以下班了。"
+      ],
+      "zh-TW": [
+        "專案交付！可以下班了。"
+      ],
+      "ja": [
+        "プロジェクト納品！定時で帰れる。"
+      ],
+      "es": [
+        "¡Proyecto entregado! Hora de salir."
+      ],
+      "ru": [
+        "Проект сдан! Можно домой."
       ]
     },
     "over": {
-      "zh": [
-        "系统崩溃，正在生成错误日志……"
-      ],
       "en": [
         "System crashed. Generating error log..."
+      ],
+      "zh-CN": [
+        "系统崩溃，正在生成错误日志……"
+      ],
+      "zh-TW": [
+        "系統崩潰，正在生成錯誤日誌……"
+      ],
+      "ja": [
+        "システムクラッシュ。エラーログ生成中……"
+      ],
+      "es": [
+        "El sistema falló. Generando registro de errores..."
+      ],
+      "ru": [
+        "Система упала. Формирую лог ошибок..."
       ]
     },
     "idle": {
-      "zh": [
+      "en": [
+        "Waiting for a build?"
+      ],
+      "zh-CN": [
         "在等编译吗？",
         "摸鱼被我发现了。"
       ],
-      "en": [
-        "Waiting for a build?"
+      "zh-TW": [
+        "在等編譯嗎？",
+        "摸魚被我發現了。"
+      ],
+      "ja": [
+        "ビルド待ち？"
+      ],
+      "es": [
+        "¿Esperando la compilación?"
+      ],
+      "ru": [
+        "Ждёшь сборку?"
       ]
     },
     "tap": {
-      "zh": [
-        "别拧我，我不是真螺丝。",
-        "需求请走工单。"
-      ],
       "en": [
         "Don't twist me.",
         "Please file a ticket."
+      ],
+      "zh-CN": [
+        "别拧我，我不是真螺丝。",
+        "需求请走工单。"
+      ],
+      "zh-TW": [
+        "別擰我，我不是真螺絲。",
+        "需求請走工單。"
+      ],
+      "ja": [
+        "回さないで、本物のボルトじゃない。",
+        "要望はチケットでどうぞ。"
+      ],
+      "es": [
+        "No me gires.",
+        "Abre un ticket, por favor."
+      ],
+      "ru": [
+        "Не крути меня.",
+        "Пожалуйста, создайте тикет."
       ]
     }
   },
   "pcb": {
     "enter": {
-      "zh": [
-        "终于回到我的主场了。"
-      ],
       "en": [
         "Finally, my home turf."
+      ],
+      "zh-CN": [
+        "终于回到我的主场了。"
+      ],
+      "zh-TW": [
+        "終於回到我的主場了。"
+      ],
+      "ja": [
+        "やっとホームグラウンドだ。"
+      ],
+      "es": [
+        "Por fin, mi terreno."
+      ],
+      "ru": [
+        "Наконец-то моя территория."
       ]
     },
     "bigMerge": {
-      "zh": [
+      "en": [
+        "Heads up: the client changed the spec again."
+      ],
+      "zh-CN": [
         "收到通知，客户又改需求了。",
         "这块板子布线不错。"
       ],
-      "en": [
-        "Heads up: the client changed the spec again."
+      "zh-TW": [
+        "收到通知，客戶又改需求了。",
+        "這塊板子佈線不錯。"
+      ],
+      "ja": [
+        "お知らせ：クライアントがまた仕様を変えた。"
+      ],
+      "es": [
+        "Aviso: el cliente cambió los requisitos otra vez."
+      ],
+      "ru": [
+        "Внимание: заказчик снова поменял ТЗ."
       ]
     },
     "over": {
-      "zh": [
+      "en": [
+        "Recommend checking the power supply."
+      ],
+      "zh-CN": [
         "建议检查供电。",
         "短路了，检查一下焊点。"
       ],
-      "en": [
-        "Recommend checking the power supply."
+      "zh-TW": [
+        "建議檢查供電。",
+        "短路了，檢查一下焊點。"
+      ],
+      "ja": [
+        "電源の確認を推奨。"
+      ],
+      "es": [
+        "Recomiendo revisar la fuente de alimentación."
+      ],
+      "ru": [
+        "Рекомендую проверить питание."
       ]
     },
     "win": {
-      "zh": [
-        "SYSTEM ONLINE。完美交付。"
-      ],
       "en": [
         "SYSTEM ONLINE. Flawless delivery."
+      ],
+      "zh-CN": [
+        "SYSTEM ONLINE。完美交付。"
+      ],
+      "zh-TW": [
+        "SYSTEM ONLINE。完美交付。"
+      ],
+      "ja": [
+        "SYSTEM ONLINE。完璧な納品。"
+      ],
+      "es": [
+        "SYSTEM ONLINE. Entrega impecable."
+      ],
+      "ru": [
+        "SYSTEM ONLINE. Безупречная сдача."
       ]
     }
   }

@@ -1,0 +1,131 @@
+{
+  "_readme": "So 2048! 商品配置。价格单位为 Telegram Stars (XTR)。商品ID永久不变；改价只改 price。status: live 上架 / planned 未上架。",
+  "version": 1,
+  "rules": {
+    "undo": {
+      "freePerDay": 1,
+      "buyLimitPerDay": 20,
+      "maxPerGame": 3,
+      "sharedLimit": true
+    },
+    "rankedRequiresNoAssist": true
+  },
+  "free": {
+    "worlds": [
+      "classic",
+      "pcb"
+    ],
+    "skins": [
+      "classic",
+      "glass",
+      "neon"
+    ],
+    "mascots": [
+      "nono",
+      "rin",
+      "pepper",
+      "bolt"
+    ]
+  },
+  "products": [
+    {
+      "id": "mascot.tier.common",
+      "type": "mascot",
+      "price": 49,
+      "status": "planned",
+      "note": "普通角色价位"
+    },
+    {
+      "id": "mascot.tier.rare",
+      "type": "mascot",
+      "price": 99,
+      "status": "planned",
+      "note": "稀有角色价位"
+    },
+    {
+      "id": "mascot.tier.epic",
+      "type": "mascot",
+      "price": 199,
+      "status": "planned",
+      "note": "史诗角色价位"
+    },
+    {
+      "id": "mascot.tier.legendary",
+      "type": "mascot",
+      "price": 399,
+      "status": "planned",
+      "note": "传奇：动态立绘完成后再上架"
+    },
+    {
+      "id": "skin.tier.basic",
+      "type": "skin",
+      "price": 29,
+      "status": "planned"
+    },
+    {
+      "id": "skin.tier.premium",
+      "type": "skin",
+      "price": 79,
+      "status": "planned"
+    },
+    {
+      "id": "pack.pcb.special",
+      "type": "pack",
+      "price": 149,
+      "status": "planned",
+      "note": "PCB 特殊皮肤包"
+    },
+    {
+      "id": "item.undo.1",
+      "type": "item",
+      "price": 3,
+      "qty": 1,
+      "status": "planned"
+    },
+    {
+      "id": "item.undo.5",
+      "type": "item",
+      "price": 12,
+      "qty": 5,
+      "status": "planned"
+    },
+    {
+      "id": "item.undo.10",
+      "type": "item",
+      "price": 22,
+      "qty": 10,
+      "status": "planned"
+    },
+    {
+      "id": "item.undo.20",
+      "type": "item",
+      "price": 39,
+      "qty": 20,
+      "status": "planned"
+    },
+    {
+      "id": "support.bronze",
+      "type": "support",
+      "price": 50,
+      "status": "planned"
+    },
+    {
+      "id": "support.silver",
+      "type": "support",
+      "price": 200,
+      "status": "planned"
+    },
+    {
+      "id": "support.gold",
+      "type": "support",
+      "price": 500,
+      "status": "planned"
+    },
+    {
+      "id": "support.diamond",
+      "type": "support",
+      "price": 1000,
+      "status": "planned"
+    }
+  ]
+}

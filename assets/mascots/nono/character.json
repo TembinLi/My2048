@@ -1,12 +1,20 @@
 {
   "id": "nono",
   "name": {
-    "zh": "糯糯",
-    "en": "Nono"
+    "en": "Nono",
+    "zh-CN": "糯糯",
+    "zh-TW": "糯糯",
+    "ja": "ノノ",
+    "es": "Nono",
+    "ru": "Ноно"
   },
   "type": {
-    "zh": "温柔型",
-    "en": "Gentle"
+    "en": "Gentle",
+    "zh-CN": "温柔型",
+    "zh-TW": "溫柔型",
+    "ja": "やさしい",
+    "es": "Dulce",
+    "ru": "Нежная"
   },
   "color": "#ffc2d4",
   "accent": "#ff7aa2",

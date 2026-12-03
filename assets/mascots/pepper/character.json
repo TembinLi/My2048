@@ -1,12 +1,20 @@
 {
   "id": "pepper",
   "name": {
-    "zh": "辣辣",
-    "en": "Pepper"
+    "en": "Pepper",
+    "zh-CN": "辣辣",
+    "zh-TW": "辣辣",
+    "ja": "ペッパー",
+    "es": "Pepper",
+    "ru": "Пеппер"
   },
   "type": {
-    "zh": "毒舌型",
-    "en": "Sassy"
+    "en": "Sassy",
+    "zh-CN": "毒舌型",
+    "zh-TW": "毒舌型",
+    "ja": "毒舌",
+    "es": "Sarcástica",
+    "ru": "Язвительная"
   },
   "color": "#ff9a8a",
   "accent": "#e0453a",

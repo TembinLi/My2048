@@ -1,12 +1,20 @@
 {
   "id": "bolt",
   "name": {
-    "zh": "螺丝",
-    "en": "Bolt"
+    "en": "Bolt",
+    "zh-CN": "螺丝",
+    "zh-TW": "螺絲",
+    "ja": "ボルト",
+    "es": "Bolt",
+    "ru": "Болт"
   },
   "type": {
-    "zh": "工程师型",
-    "en": "Engineer"
+    "en": "Engineer",
+    "zh-CN": "工程师型",
+    "zh-TW": "工程師型",
+    "ja": "エンジニア",
+    "es": "Ingeniero",
+    "ru": "Инженер"
   },
   "color": "#ffe08a",
   "accent": "#e0a000",

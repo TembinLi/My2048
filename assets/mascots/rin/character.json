@@ -1,12 +1,20 @@
 {
   "id": "rin",
   "name": {
-    "zh": "凛",
-    "en": "Rin"
+    "en": "Rin",
+    "zh-CN": "凛",
+    "zh-TW": "凜",
+    "ja": "凛",
+    "es": "Rin",
+    "ru": "Рин"
   },
   "type": {
-    "zh": "高冷型",
-    "en": "Cool"
+    "en": "Cool",
+    "zh-CN": "高冷型",
+    "zh-TW": "高冷型",
+    "ja": "クール",
+    "es": "Frío",
+    "ru": "Холодный"
   },
   "color": "#bfe3ff",
   "accent": "#5aa9e6",

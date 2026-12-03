@@ -1,148 +1,357 @@
 {
   "default": {
     "enter": {
-      "zh": [
+      "en": [
+        "Welcome back~ Let's do our best!"
+      ],
+      "zh-CN": [
         "欢迎回来～今天也一起加油吧！",
         "你来啦！我一直在等你哦～"
       ],
-      "en": [
-        "Welcome back~ Let's do our best!"
+      "zh-TW": [
+        "歡迎回來～今天也一起加油吧！",
+        "你來啦！我一直在等你哦～"
+      ],
+      "ja": [
+        "おかえり～今日も一緒にがんばろうね！"
+      ],
+      "es": [
+        "¡Bienvenido de nuevo~! ¡Demos lo mejor!"
+      ],
+      "ru": [
+        "С возвращением~ Давай постараемся!"
       ]
     },
     "newGame": {
-      "zh": [
+      "en": [
+        "Fresh start~ You've got this!"
+      ],
+      "zh-CN": [
         "新的一局，新的开始～",
         "这次一定没问题的！"
       ],
-      "en": [
-        "Fresh start~ You've got this!"
+      "zh-TW": [
+        "新的一局，新的開始～",
+        "這次一定沒問題的！"
+      ],
+      "ja": [
+        "新しいゲーム、新しいスタート～"
+      ],
+      "es": [
+        "Nuevo comienzo~ ¡Tú puedes!"
+      ],
+      "ru": [
+        "Новое начало~ У тебя получится!"
       ]
     },
     "bigMerge": {
-      "zh": [
+      "en": [
+        "Wow, a {name}! Amazing!"
+      ],
+      "zh-CN": [
         "哇，合成 {name} 了！好棒！",
         "越来越厉害了呢～"
       ],
-      "en": [
-        "Wow, a {name}! Amazing!"
+      "zh-TW": [
+        "哇，合成 {name} 了！好棒！",
+        "越來越厲害了呢～"
+      ],
+      "ja": [
+        "わぁ、{name} ができた！すごい！"
+      ],
+      "es": [
+        "¡Guau, un {name}! ¡Increíble!"
+      ],
+      "ru": [
+        "Ух ты, {name}! Здорово!"
       ]
     },
     "combo": {
-      "zh": [
+      "en": [
+        "Combo! So cool!"
+      ],
+      "zh-CN": [
         "连续合并！好帅！",
         "一口气合了好多呀～"
       ],
-      "en": [
-        "Combo! So cool!"
+      "zh-TW": [
+        "連續合併！好帥！",
+        "一口氣合了好多呀～"
+      ],
+      "ja": [
+        "連続合体！かっこいい！"
+      ],
+      "es": [
+        "¡Combo! ¡Qué genial!"
+      ],
+      "ru": [
+        "Комбо! Как круто!"
       ]
     },
     "newBest": {
-      "zh": [
+      "en": [
+        "New record! I knew you could!"
+      ],
+      "zh-CN": [
         "新纪录！我就知道你可以！",
         "刷新最高分啦，好厉害～"
       ],
-      "en": [
-        "New record! I knew you could!"
+      "zh-TW": [
+        "新紀錄！我就知道你可以！",
+        "重新整理最高分啦，好厲害～"
+      ],
+      "ja": [
+        "新記録！あなたならできると思ってた！"
+      ],
+      "es": [
+        "¡Nuevo récord! ¡Sabía que podías!"
+      ],
+      "ru": [
+        "Новый рекорд! Я знала, что ты сможешь!"
       ]
     },
     "danger": {
-      "zh": [
+      "en": [
+        "Almost full... take it slow~"
+      ],
+      "zh-CN": [
         "格子快满了…慢慢来，别着急哦",
         "深呼吸，我们一起想办法～"
       ],
-      "en": [
-        "Almost full... take it slow~"
+      "zh-TW": [
+        "格子快滿了…慢慢來，彆著急哦",
+        "深呼吸，我們一起想辦法～"
+      ],
+      "ja": [
+        "マスがいっぱい…ゆっくりでいいよ"
+      ],
+      "es": [
+        "Casi lleno... con calma~"
+      ],
+      "ru": [
+        "Почти заполнено... не спеши~"
       ]
     },
     "undo": {
-      "zh": [
+      "en": [
+        "It's okay, take another look~"
+      ],
+      "zh-CN": [
         "没关系，退一步海阔天空～",
         "嗯嗯，再想想也很好哦"
       ],
-      "en": [
-        "It's okay, take another look~"
+      "zh-TW": [
+        "沒關係，退一步海闊天空～",
+        "嗯嗯，再想想也很好哦"
+      ],
+      "ja": [
+        "大丈夫、もう一度考えよう～"
+      ],
+      "es": [
+        "Tranquilo, míralo otra vez~"
+      ],
+      "ru": [
+        "Ничего, подумай ещё раз~"
       ]
     },
     "achievement": {
-      "zh": [
+      "en": [
+        "{name}! So proud of you~"
+      ],
+      "zh-CN": [
         "成就「{name}」达成！为你骄傲～",
         "恭喜！「{name}」到手啦！"
       ],
-      "en": [
-        "{name}! So proud of you~"
+      "zh-TW": [
+        "成就「{name}」達成！為你驕傲～",
+        "恭喜！「{name}」到手啦！"
+      ],
+      "ja": [
+        "実績「{name}」達成！誇らしいよ～"
+      ],
+      "es": [
+        "¡{name}! ¡Qué orgullo~!"
+      ],
+      "ru": [
+        "«{name}»! Я так горжусь тобой~"
       ]
     },
     "discover": {
-      "zh": [
-        "这是…{name}？好新奇！"
-      ],
       "en": [
         "Ooh, a {name}?"
+      ],
+      "zh-CN": [
+        "这是…{name}？好新奇！"
+      ],
+      "zh-TW": [
+        "這是…{name}？好新奇！"
+      ],
+      "ja": [
+        "これは…{name}？おもしろい！"
+      ],
+      "es": [
+        "¿Y esto? ¿Un {name}?"
+      ],
+      "ru": [
+        "Ой, это {name}?"
       ]
     },
     "win": {
-      "zh": [
+      "en": [
+        "Amazing! I knew you could do it!"
+      ],
+      "zh-CN": [
         "好厉害！我就知道你可以！",
         "你是最棒的～"
       ],
-      "en": [
-        "Amazing! I knew you could do it!"
+      "zh-TW": [
+        "好厲害！我就知道你可以！",
+        "你是最棒的～"
+      ],
+      "ja": [
+        "すごい！やっぱりできると思ってた！"
+      ],
+      "es": [
+        "¡Increíble! ¡Sabía que lo lograrías!"
+      ],
+      "ru": [
+        "Потрясающе! Я знала, что ты справишься!"
       ]
     },
     "over": {
-      "zh": [
+      "en": [
+        "It's okay, let's try again!"
+      ],
+      "zh-CN": [
         "没关系哦，我们再试一次吧！",
         "辛苦啦，休息一下再来～"
       ],
-      "en": [
-        "It's okay, let's try again!"
+      "zh-TW": [
+        "沒關係哦，我們再試一次吧！",
+        "辛苦啦，休息一下再來～"
+      ],
+      "ja": [
+        "大丈夫、もう一回やってみよう！"
+      ],
+      "es": [
+        "No pasa nada, ¡intentémoslo otra vez!"
+      ],
+      "ru": [
+        "Ничего страшного, попробуем ещё раз!"
       ]
     },
     "idle": {
-      "zh": [
+      "en": [
+        "What are you thinking about?"
+      ],
+      "zh-CN": [
         "在想什么呢？",
         "嗯…下一步往哪边呢…"
       ],
-      "en": [
-        "What are you thinking about?"
+      "zh-TW": [
+        "在想什麼呢？",
+        "嗯…下一步往哪邊呢…"
+      ],
+      "ja": [
+        "何を考えてるの？"
+      ],
+      "es": [
+        "¿En qué piensas?"
+      ],
+      "ru": [
+        "О чём задумался?"
       ]
     },
     "tap": {
-      "zh": [
+      "en": [
+        "Hehe~",
+        "Hey, that tickles!"
+      ],
+      "zh-CN": [
         "诶嘿～",
         "戳我干嘛呀～",
         "好痒！"
       ],
-      "en": [
-        "Hehe~",
-        "Hey, that tickles!"
+      "zh-TW": [
+        "誒嘿～",
+        "戳我幹嘛呀～",
+        "好癢！"
+      ],
+      "ja": [
+        "えへへ～",
+        "くすぐったい！"
+      ],
+      "es": [
+        "¡Jeje~!",
+        "¡Oye, eso hace cosquillas!"
+      ],
+      "ru": [
+        "Хи-хи~",
+        "Щекотно!"
       ]
     }
   },
   "pcb": {
     "enter": {
-      "zh": [
+      "en": [
+        "So many tiny parts!"
+      ],
+      "zh-CN": [
         "哇，好多小零件！",
         "今天要一起焊电路吗？"
       ],
-      "en": [
-        "So many tiny parts!"
+      "zh-TW": [
+        "哇，好多小零件！",
+        "今天要一起焊電路嗎？"
+      ],
+      "ja": [
+        "わぁ、小さな部品がいっぱい！"
+      ],
+      "es": [
+        "¡Cuántas piezas pequeñas!"
+      ],
+      "ru": [
+        "Сколько маленьких деталей!"
       ]
     },
     "over": {
-      "zh": [
-        "电路断掉了…没关系，重新接上就好！"
-      ],
       "en": [
         "The circuit broke... let's reconnect it!"
+      ],
+      "zh-CN": [
+        "电路断掉了…没关系，重新接上就好！"
+      ],
+      "zh-TW": [
+        "電路斷掉了…沒關係，重新接上就好！"
+      ],
+      "ja": [
+        "回路が切れちゃった…つなぎ直せば大丈夫！"
+      ],
+      "es": [
+        "El circuito se rompió... ¡lo reconectamos!"
+      ],
+      "ru": [
+        "Цепь разорвалась... давай соединим заново!"
       ]
     },
     "win": {
-      "zh": [
-        "电脑亮起来了！你好厉害！"
-      ],
       "en": [
         "The computer lit up! You're amazing!"
+      ],
+      "zh-CN": [
+        "电脑亮起来了！你好厉害！"
+      ],
+      "zh-TW": [
+        "電腦亮起來了！你好厲害！"
+      ],
+      "ja": [
+        "コンピューターが光った！すごい！"
+      ],
+      "es": [
+        "¡La computadora se encendió! ¡Eres increíble!"
+      ],
+      "ru": [
+        "Компьютер загорелся! Ты молодец!"
       ]
     }
   }

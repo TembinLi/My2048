@@ -66,7 +66,7 @@ window.So2048 = window.So2048 || {};
   S.createMascot = function (dock, opts) {
     const bodyEl = dock.querySelector('.m-body'), spring = dock.querySelector('.m-spring'), holder = dock.querySelector('.m-holder');
     const bubble = dock.querySelector('.m-bubble'), shown = dock.querySelector('.m-shown'), rest = dock.querySelector('.m-rest');
-    const L = o => (!o ? '' : typeof o === 'string' ? o : o[opts.lang()] || o.en || '');
+    const L = opts.L;
 
     let ch = null, dlg = {}, dir = '', world = 'classic', expr = 'normal';
     let enabled = true, textOn = true, motion = 1;
@@ -163,7 +163,7 @@ window.So2048 = window.So2048 || {};
     function pickLine(ev) {
       const src = (dlg[world] && dlg[world][ev]) || (dlg.default && dlg.default[ev]);
       if (!src) return '';
-      const arr = src[opts.lang()] || src.en || src.zh || [];
+      const arr = L(src) || [];
       if (!arr.length) return '';
       let line = arr[Math.random() * arr.length | 0];
       if (arr.length > 1 && line === lastText) line = arr[(arr.indexOf(line) + 1) % arr.length];

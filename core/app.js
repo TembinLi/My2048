@@ -2,25 +2,25 @@
 (() => {
 'use strict';
 const S = window.So2048;
-const VERSION = '0.3.1';
+const VERSION = '0.4.0';
 
 /* ====== 配置：以后主要改这里 ====== */
 const CONFIG = {
   DONATE_URL: '',   // 填捐赠页网址，例如 'https://tembinli.github.io/donate/'；留空则不显示按钮
-  FREE_UNDOS: 3,    // 每局免费撤销次数
+  MAX_UNDOS_PER_GAME: 3, // 每局最多撤销次数（免费与付费共用）
   SHOP_TEST_MODE: true, // 测试模式：所有角色/商品直接可用（接入 Stars 支付前保持 true）
 };
 
 /* 世界列表：新增主题时在这里加一行，soon:true 表示“即将推出” */
 const WORLDS = [
-  { id:'classic', src:'themes/classic.js',   icon:'🔢', name:{zh:'经典',en:'Classic'},      tag:{zh:'原汁原味的 2048',en:'The original'} },
-  { id:'pcb',     src:'themes/pcb/theme.js', icon:'🔌', name:{zh:'PCB 世界',en:'PCB World'}, tag:{zh:'从电阻到计算机',en:'Resistor to computer'} },
-  { id:'history',  soon:true, icon:'📜', name:{zh:'世界历史',en:'World History'} },
-  { id:'language', soon:true, icon:'🌍', name:{zh:'语言',en:'Languages'} },
-  { id:'food',     soon:true, icon:'🍜', name:{zh:'美食',en:'Food'} },
-  { id:'animals',  soon:true, icon:'🐼', name:{zh:'保护动物',en:'Wildlife'} },
-  { id:'art',      soon:true, icon:'🖼️', name:{zh:'名画',en:'Masterpieces'} },
-  { id:'anime',    soon:true, icon:'✨', name:{zh:'二次元',en:'Anime'} },
+  { id:'classic', src:'themes/classic.js',   icon:'🔢' },
+  { id:'pcb',     src:'themes/pcb/theme.js', icon:'🔌' },
+  { id:'history',  soon:true, icon:'📜' },
+  { id:'language', soon:true, icon:'🌍' },
+  { id:'food',     soon:true, icon:'🍜' },
+  { id:'animals',  soon:true, icon:'🐼' },
+  { id:'art',      soon:true, icon:'🖼️' },
+  { id:'anime',    soon:true, icon:'✨' },
 ];
 
 /* ====== Telegram ====== */
@@ -29,33 +29,17 @@ const ver = v => { try { return !!(tg && tg.isVersionAtLeast(v)); } catch (e) { 
 const isIOS = !!(tg && tg.platform === 'ios');
 const cloudOK = () => ver('6.9') && !!tg.CloudStorage;
 
-/* ====== 多语言 ====== */
-const LANG = (() => {
-  const code = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code) || navigator.language || 'en';
-  return /^zh/i.test(code) ? 'zh' : 'en';
-})();
-const TEXT = {
-  zh: { score:'分数', best:'最佳', newGame:'新游戏', undo:'撤销', donate:'☕ 支持作者', skins:'皮肤', haptics:'触感反馈', sound:'音效',
-        worlds:'选择世界', achievements:'成就', soon:'即将推出', hint:'滑动或方向键 · 相同方块相撞即合并',
-        winTitle:'2048！', winText:'太强了，你合成了 2048 🎉', keepGoing:'继续挑战', overTitle:'无路可走', overText:'本局得分 {score}',
-        tryAgain:'再来一局', loading:'加载中…', loadFail:'加载失败，请检查网络', noAch:'这个世界暂无成就',
-        mascots:'看板娘', mascotOn:'显示看板娘', mascotText:'显示台词', motion:'动画强度', motionOff:'关', motionLow:'低', motionFull:'正常',
-        testFree:'测试免费', lockAch:'成就解锁' },
-  en: { score:'Score', best:'Best', newGame:'New', undo:'Undo', donate:'☕ Support', skins:'Skins', haptics:'Haptics', sound:'Sound',
-        worlds:'Choose a world', achievements:'Achievements', soon:'Coming soon', hint:'Swipe or use arrow keys · equal tiles merge',
-        winTitle:'2048!', winText:'You made 2048 🎉', keepGoing:'Keep going', overTitle:'Game over', overText:'Score {score}',
-        tryAgain:'Try again', loading:'Loading…', loadFail:'Failed to load, check your network', noAch:'No achievements here yet',
-        mascots:'Companions', mascotOn:'Show companion', mascotText:'Show dialogue', motion:'Animation', motionOff:'Off', motionLow:'Low', motionFull:'Full',
-        testFree:'Free (test)', lockAch:'Achievement' },
-};
-const t = k => TEXT[LANG][k] || TEXT.en[k] || k;
-const L = o => (!o ? '' : typeof o === 'string' ? o : o[LANG] || o.en || '');
+/* ====== 多语言（见 core/i18n.js 与 locales/） ====== */
+const I18N = S.I18n;
+const t = (k, v) => I18N.t(k, v);
+const L = o => I18N.L(o);
+const worldName = w => t('world.' + w.id);
 
 /* ====== 皮肤（按等级配色，与主题无关） ====== */
 const SKINS = {
-  classic: { name:{zh:'经典',en:'Classic'}, header:{light:'#faf8ef',dark:'#16151b'}, preview:{light:'#bbada0',dark:'#2a2733'} },
-  glass:   { name:{zh:'晶透',en:'Crystal'}, header:'#0c1230', preview:'linear-gradient(135deg,#ff4fa3,#5a6cff 55%,#2fd3ff)' },
-  neon:    { name:{zh:'霓虹',en:'Neon'},    header:'#07060f', preview:'#0c0a1d' },
+  classic: { header:{light:'#faf8ef',dark:'#16151b'}, preview:{light:'#bbada0',dark:'#2a2733'} },
+  glass:   { header:'#0c1230', preview:'linear-gradient(135deg,#ff4fa3,#5a6cff 55%,#2fd3ff)' },
+  neon:    {    header:'#07060f', preview:'#0c0a1d' },
 };
 const CLASSIC = ['#eee4da','#ede0c8','#f2b179','#f59563','#f67c5f','#f65e3b','#edcf72','#edcc61','#edc850','#edc53f','#edc22e'];
 const NEON_HUES = [190,165,135,95,55,30,0,330,300,270,240];
@@ -154,7 +138,7 @@ function haptic(kind, style) {
 
 /* ====== 状态 ====== */
 let theme = null, game = null, world = WORLDS[0];
-let settings = { skin:'classic', haptics:true, sound:true, world:'classic', mascot:'nono', mascotOn:true, mascotText:true, motion:1 };
+let settings = { lang:'', skin:'classic', haptics:true, sound:true, world:'classic', mascot:'nono', mascotOn:true, mascotText:true, motion:1 };
 let ach = new Set(), seen = {};
 const tileEls = new Map();
 let busy = false, pending = null, M = { board:0, gap:0, cell:0 };
@@ -322,10 +306,10 @@ function nextToast() {
 let bestAtStart = 0, bestToldThisGame = false;
 const nameOf = k => { const i = theme.info && theme.info(k); return i ? L(i.name) : String(k); };
 function startNew(manual) {
-  game.reset(); busy = false; pending = null;
+  busy = false; pending = null;
   bestAtStart = game.best; bestToldThisGame = false;
   clearTiles(); hideOverlay();
-  for (let k = 0; k < 2; k++) { const n = game.spawn(); createTile(n.tile, n.r, n.c, 'new'); }
+  for (const n of game.start()) createTile(n.tile, n.r, n.c, 'new');
   updateUI(); save();
   if (manual) {
     haptic('impact', 'light');
@@ -465,7 +449,7 @@ function renderWorlds() {
     const el = document.createElement('button');
     el.className = 'world' + (w.id === world.id ? ' active' : '') + (w.soon ? ' soon' : '');
     const i = document.createElement('span'), txt = document.createElement('span'), b = document.createElement('b'), s = document.createElement('small');
-    i.className = 'wi'; i.textContent = w.icon; b.textContent = L(w.name); s.textContent = w.soon ? t('soon') : L(w.tag);
+    i.className = 'wi'; i.textContent = w.icon; b.textContent = worldName(w); s.textContent = w.soon ? t('soon') : t('world.' + w.id + '.tag');
     txt.append(b, s); el.append(i, txt);
     if (!w.soon) el.onclick = () => { closeSheets(); haptic('select'); if (w.id !== world.id) activateWorld(w.id); };
     box.appendChild(el);
@@ -487,7 +471,7 @@ function renderSkins() {
       sw.appendChild(b);
     });
     const label = document.createElement('span');
-    label.textContent = L(sk.name);
+    label.textContent = t('skin.' + key);
     card.append(sw, label);
     card.onclick = () => { settings.skin = key; applySkin(); renderSkins(); saveSettings(); haptic('select'); };
     box.appendChild(card);
@@ -505,7 +489,7 @@ function renderAchs() {
   }
 }
 /* ====== 看板娘 ====== */
-const mascot = S.createMascot($('dock'), { lang:() => LANG, onTap:() => haptic('impact', 'light') });
+const mascot = S.createMascot($('dock'), { L, onTap:() => haptic('impact', 'light') });
 const characters = {};
 let mascotIds = [];
 const owned = new Set(loadJSON('so2048_owned') || []);   // 商店预留：已购买的商品 ID
@@ -553,6 +537,17 @@ function renderMascots() {
     box.appendChild(card);
   }
 }
+function renderLang() {
+  const sel = $('optLang');
+  sel.innerHTML = '';
+  for (const l of I18N.LANGS) { const o = document.createElement('option'); o.value = l.code; o.textContent = l.name; sel.appendChild(o); }
+  sel.value = I18N.lang;
+}
+function applyStatic() {
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  if (world) $('worldLabel').textContent = worldName(world);
+  $('hint').textContent = (theme && L(theme.hint)) || t('hint');
+}
 function renderMotion() {
   const box = $('optMotion');
   box.innerHTML = '';
@@ -568,7 +563,7 @@ const sheetOpen = () => sheets.some(s => s.classList.contains('open'));
 function openSheet(el) {
   if (el.id === 'sheetWorlds') renderWorlds();
   else {
-    renderSkins(); renderAchs(); renderMascots(); renderMotion();
+    renderSkins(); renderAchs(); renderMascots(); renderMotion(); renderLang();
     $('optHaptics').checked = settings.haptics; $('optSound').checked = settings.sound;
     $('optMascot').checked = settings.mascotOn; $('optMascotText').checked = settings.mascotText;
   }
@@ -667,13 +662,14 @@ async function activateWorld(id, initial) {
   catch (e) {
     toast('⚠️ ' + t('loadFail'));
     if (!game && w.id !== 'classic') return activateWorld('classic', true);
-    $('worldLabel').textContent = L(world.name);
+    $('worldLabel').textContent = worldName(world);
     return;
   }
-  theme = th; world = w; game = new S.Game(th, CONFIG.FREE_UNDOS);
+  theme = th; world = w; game = new S.Game(th, { maxUndos:CONFIG.MAX_UNDOS_PER_GAME });
   settings.world = w.id; saveSettings();
-  $('worldLabel').textContent = L(w.name);
+  $('worldLabel').textContent = worldName(w);
   $('hint').textContent = L(th.hint) || t('hint');
+  bestAtStart = game.best;
   decor.className = 'decor';
   decor.innerHTML = th.decor || '';
   busy = false; pending = null; hideOverlay();
@@ -715,6 +711,13 @@ backdrop.onclick = closeSheets;
 $('ovPrimary').onclick = () => ovActions.p && ovActions.p();
 $('ovSecondary').onclick = () => ovActions.s && ovActions.s();
 $('optHaptics').onchange = e => { settings.haptics = e.target.checked; saveSettings(); haptic('select'); };
+$('optLang').onchange = async e => {
+  settings.lang = e.target.value; saveSettings();
+  await I18N.use(settings.lang);
+  applyStatic(); renderSkins(); renderAchs(); renderMascots(); renderMotion();
+  if (!overlay.hidden) showOverlay(game.over ? 'over' : 'win');
+  mascot.emit('enter');
+};
 $('optMascot').onchange = e => { settings.mascotOn = e.target.checked; mascot.setEnabled(settings.mascotOn); saveSettings(); requestAnimationFrame(fit); };
 $('optMascotText').onchange = e => { settings.mascotText = e.target.checked; mascot.setText(settings.mascotText); saveSettings(); };
 $('optSound').onchange = e => { settings.sound = e.target.checked; Sound.on = settings.sound; saveSettings(); Sound.unlock(); Sound.play('pop'); };
@@ -729,8 +732,6 @@ if (CONFIG.DONATE_URL && !isIOS) {
 }
 
 /* ====== 启动 ====== */
-document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
-root.lang = LANG === 'zh' ? 'zh-CN' : 'en';
 $('cells').innerHTML = '<i></i>'.repeat(16);
 $('ver').textContent = 'So 2048! v' + VERSION;
 
@@ -757,10 +758,14 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if
 mascot.setMotion(settings.motion);
 mascot.setText(settings.mascotText);
 mascot.setEnabled(settings.mascotOn);
-activateWorld(settings.world || 'classic', true).then(async () => {
+(async () => {
+  const tgLang = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code;
+  await I18N.use(I18N.detect(settings.lang, tgLang));
+  applyStatic();
+  await activateWorld(settings.world || 'classic', true);
   await loadCharacters();
   await useMascot(settings.mascot);
   setTimeout(() => mascot.emit('enter'), 400);
-});
+})();
 cloudSyncGlobal(!!localSet);
 })();

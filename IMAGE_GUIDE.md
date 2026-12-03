@@ -81,6 +81,7 @@
 
 - `character.json`：名字、性格类型、占位颜色、解锁方式、动画强度
 - `dialogue.json`：台词。`default` 是通用台词，`pcb` 等是对应世界的专属台词（没写的就用通用的）
+- 所有文字都按语言分开写：`en`、`zh-CN`、`zh-TW`、`ja`、`es`、`ru`。缺少的语言自动用英语（繁中缺少时先用简中）
 
 新增角色后，记得把角色 ID 加进 `assets/mascots/index.json`。
 
