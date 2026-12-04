@@ -103,5 +103,14 @@
   "badge.new": "新",
   "daysLeft": "剩 {n} 天",
   "expiredMsg": "該商品已停止銷售",
-  "serverError": "伺服器繁忙，請稍後再試"
+  "serverError": "伺服器繁忙，請稍後再試",
+  "payCancelled": "已取消付款",
+  "payFailed": "付款失敗",
+  "payProcessing": "正在確認付款…",
+  "payPending": "已付款但尚未確認，請稍後重新開啟遊戲，或聯絡 /paysupport",
+  "termsAgree": "購買即表示你已閱讀並同意使用者協議。",
+  "termsLink": "檢視使用者協議",
+  "testerOnly": "支付測試",
+  "supportIntro": "So 2048! 由一位獨立開發者和兩個 AI 共同打造。支援徽章純屬裝飾，不影響任何遊戲內容。謝謝你！💖",
+  "thanks": "謝謝支援"
 }

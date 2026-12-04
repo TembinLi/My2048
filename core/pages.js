@@ -14,10 +14,12 @@ window.So2048 = window.So2048 || {};
     $('.m-cancel').onclick = () => close(false);
     root.addEventListener('click', e => { if (e.target === root) close(false); });
     return {
-      ask({ title, text, note, ok, cancel, danger }) {
+      ask({ title, text, note, ok, cancel, danger, link }) {
         $('.m-title').textContent = title || '';
         $('.m-text').textContent = text || '';
         $('.m-note').textContent = note || ''; $('.m-note').hidden = !note;
+        const lk = $('.m-link');
+        if (lk) { lk.hidden = !link; if (link) { lk.textContent = link.text; lk.onclick = e => { e.preventDefault(); link.onClick(); }; } }
         $('.m-ok').textContent = ok; $('.m-cancel').textContent = cancel;
         $('.m-ok').classList.toggle('danger', !!danger);
         root.hidden = false; void root.offsetWidth; root.classList.add('open');
@@ -102,14 +104,12 @@ window.So2048 = window.So2048 || {};
 
     if (tab === 'items') {
       newGrid();
-      for (const p of ctx.products.filter(p => p.type === 'item')) {
+      for (const p of ctx.products.filter(p => p.type === 'item' && (p.status !== 'tester' || ctx.isTester))) {
         const name = ctx.t('undoItem', { n: p.qty });
-        card(UNDO_ICON(p.qty), name, '', '⭐ ' + p.price, async () => {
+        card(UNDO_ICON(p.qty), name, p.status === 'tester' ? '🧪 ' + ctx.t('testerOnly') : '', '⭐ ' + p.price, async () => {
           if (!ctx.canBuy(p.qty)) return ctx.toast(ctx.t('limitReached'));
-          const ok = await ctx.confirm({ title: ctx.t('buyTitle', { name }), text: ctx.t('price', { price: p.price }),
-            note: ctx.testMode ? ctx.t('testNote') : '', ok: ctx.t('buy'), cancel: ctx.t('cancel') });
-          if (!ok) return;
-          if (await ctx.buy(p)) rerender();
+          if (!await ctx.confirmBuy(name, p.price)) return;
+          if (await ctx.buy(p, name)) rerender();
         }, { accent: true });
       }
     } else if (tab === 'characters') {
@@ -168,10 +168,14 @@ window.So2048 = window.So2048 || {};
       }
     } else {
       newGrid();
+      body.appendChild(el('p', 'support-note', '💝 ' + ctx.t('supportIntro')));
+      newGrid();
       for (const p of ctx.products.filter(p => p.type === 'support')) {
-        const tier = p.id.split('.')[1];
-        card(S.Achievements.trophySVG(tier === 'diamond' ? 'platinum' : tier, '💝'), ctx.t('support.' + tier), ctx.t('supportDesc'),
-          '⭐ ' + p.price + ' · ' + ctx.t('soon'), null, { cls: 'soon' });
+        const tier = p.id.split('.')[1], name = ctx.t('support.' + tier), has = ctx.owned(p.id);
+        card(S.Achievements.trophySVG(tier === 'diamond' ? 'platinum' : tier, '💝'), name, has ? '✓ ' + ctx.t('owned') : ctx.t('supportDesc'),
+          has ? '💖 ' + ctx.t('thanks') : '⭐ ' + p.price,
+          has ? null : async () => { if (!await ctx.confirmBuy(name, p.price)) return; if (await ctx.buy(p, name)) rerender(); },
+          { accent: !has, cls: has ? 'active' : '' });
       }
     }
   };

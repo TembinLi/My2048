@@ -103,5 +103,14 @@
   "badge.new": "NUEVO",
   "daysLeft": "Quedan {n} d",
   "expiredMsg": "Este artículo ya no está a la venta",
-  "serverError": "Servidor ocupado, inténtalo de nuevo"
+  "serverError": "Servidor ocupado, inténtalo de nuevo",
+  "payCancelled": "Pago cancelado",
+  "payFailed": "El pago falló",
+  "payProcessing": "Confirmando el pago…",
+  "payPending": "Pago recibido pero aún sin confirmar. Vuelve a abrir el juego en un momento o contacta /paysupport.",
+  "termsAgree": "Al comprar, aceptas los Términos del servicio.",
+  "termsLink": "Leer los términos",
+  "testerOnly": "Prueba de pago",
+  "supportIntro": "So 2048! lo hacen un desarrollador independiente y dos IA. Las insignias son solo estéticas y no afectan al juego. ¡Gracias! 💖",
+  "thanks": "Gracias"
 }

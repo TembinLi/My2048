@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>So 2048! · 管理后台</title>
+<style>
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:#16151b;color:#e8e3dc}
+  main{max-width:960px;margin:0 auto;padding:22px 16px 60px}
+  h1{font-size:22px;margin:0 0 14px}
+  h2{font-size:15px;margin:22px 0 10px;color:#cdb9a4}
+  .card{background:#221f2a;border-radius:14px;padding:14px 16px;margin-bottom:12px}
+  input{font:inherit;padding:9px 12px;border-radius:10px;border:1px solid #3a3546;background:#16151b;color:inherit;min-width:220px}
+  button{font:inherit;font-weight:700;padding:9px 14px;border-radius:10px;border:0;background:#3a3546;color:#fff;cursor:pointer;margin:3px}
+  button.primary{background:#f67c5f}button.danger{background:#e5484d}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+  .stat{background:#2a2733;border-radius:12px;padding:12px}.stat b{display:block;font-size:24px}.stat span{font-size:12px;opacity:.7}
+  table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:7px 6px;border-bottom:1px solid #2f2b39}
+  th{color:#cdb9a4;font-weight:700}
+  .tag{padding:2px 7px;border-radius:7px;font-size:11px;font-weight:800;background:#3a3546}
+  .paid{background:#22c55e;color:#062}.pending{background:#eab308;color:#331}.refunded{background:#e5484d}.test,.purged{background:#555}
+  pre{white-space:pre-wrap;font-size:12px;background:#16151b;padding:10px;border-radius:10px;max-height:240px;overflow:auto}
+  small{opacity:.65}
+</style>
+</head>
+<body>
+<main>
+  <h1>🎮 So 2048! 管理后台</h1>
+
+  <div class="card">
+    <div class="row">
+      <input id="api" placeholder="Worker 地址" value="https://so2048-api.tembinli888.workers.dev">
+      <input id="key" type="password" placeholder="ADMIN_KEY 管理密码">
+      <button class="primary" id="go">登录 / 刷新</button>
+      <button id="forget">退出（清除本机保存的密码）</button>
+    </div>
+    <small>密码只保存在这台设备的浏览器里，通过请求头发送，不会出现在网址中。</small>
+  </div>
+
+  <h2>📊 运营统计</h2>
+  <div class="stats" id="stats"></div>
+
+  <h2>🧾 最近订单（50 条）</h2>
+  <div class="card" style="overflow:auto"><table id="orders"></table></div>
+
+  <h2>⚙️ 操作</h2>
+  <div class="card">
+    <div class="row">
+      <button id="setHook">设置 Telegram 推送（Webhook）+ 指令菜单</button>
+      <button id="hookInfo">查看推送状态</button>
+      <button class="danger" id="purge">清理全部测试资产</button>
+    </div>
+    <small>设置推送由服务器自己完成，Bot Token 不会离开 Cloudflare。清理测试资产：删除测试来源的角色/皮肤、扣回测试购买的撤销、测试订单标记为 purged；成就和真实付款的商品保留。</small>
+    <pre id="out">（操作结果会显示在这里）</pre>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+$('key').value = localStorage.getItem('so2048_admin_key') || '';
+$('api').value = localStorage.getItem('so2048_admin_api') || $('api').value;
+async function call(path, body) {
+  const r = await fetch($('api').value.replace(/\/$/, '') + path, {
+    method: body ? 'POST' : 'GET',
+    headers: { 'Content-Type': 'application/json', 'X-Admin-Key': $('key').value },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  return r.json();
+}
+const show = d => { $('out').textContent = JSON.stringify(d, null, 2); };
+const time = s => new Date(s * 1000).toLocaleString();
+async function refresh() {
+  localStorage.setItem('so2048_admin_key', $('key').value);
+  localStorage.setItem('so2048_admin_api', $('api').value);
+  const s = await call('/api/admin/stats');
+  if (!s.ok) { $('stats').innerHTML = '<div class="stat"><b>🔒</b><span>密码错误或服务器不可用</span></div>'; return; }
+  const stars = (s.orders || []).filter(o => o.source === 'stars' && o.status === 'paid').reduce((a, o) => a + o.stars, 0);
+  $('stats').innerHTML = [['总玩家', s.users], ['今日新增', s.newToday], ['今日活跃 DAU', s.dau], ['7 日活跃 WAU', s.wau], ['今日开局', s.gamesToday], ['真实收入 ⭐', stars]]
+    .map(([k, v]) => `<div class="stat"><b>${v}</b><span>${k}</span></div>`).join('');
+  const o = await call('/api/admin/orders');
+  $('orders').innerHTML = '<tr><th>时间</th><th>玩家</th><th>商品</th><th>⭐</th><th>来源</th><th>状态</th><th></th></tr>' +
+    (o.orders || []).map(r => `<tr><td>${time(r.created_at)}</td><td>${r.first_name || ''} ${r.username ? '@' + r.username : ''}<br><small>${r.user_id}</small></td>
+      <td>${r.product_id}</td><td>${r.price}</td><td><span class="tag ${r.source}">${r.source}</span></td><td><span class="tag ${r.status}">${r.status}</span></td>
+      <td>${r.source === 'stars' && r.status === 'paid' ? `<button class="danger" data-refund="${r.id}">退款</button>` : ''}</td></tr>`).join('');
+  document.querySelectorAll('[data-refund]').forEach(b => b.onclick = async () => {
+    if (!confirm('确定退款？Stars 会退回给玩家，商品会被收回。')) return;
+    show(await call('/api/admin/refund', { orderId: b.dataset.refund })); refresh();
+  });
+}
+$('go').onclick = refresh;
+$('forget').onclick = () => { localStorage.removeItem('so2048_admin_key'); $('key').value = ''; $('stats').innerHTML = ''; $('orders').innerHTML = ''; };
+$('setHook').onclick = async () => show(await call('/api/admin/set-webhook', {}));
+$('hookInfo').onclick = async () => show(await call('/api/admin/webhook-info'));
+$('purge').onclick = async () => { if (confirm('确定清理全部测试资产？这个操作不能撤销。')) { show(await call('/api/admin/purge-test', {})); refresh(); } };
+if ($('key').value) refresh();
+</script>
+</body>
+</html>

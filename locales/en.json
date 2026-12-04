@@ -103,5 +103,14 @@
   "badge.new": "NEW",
   "daysLeft": "{n}d left",
   "expiredMsg": "This item is no longer on sale",
-  "serverError": "Server busy, please try again"
+  "serverError": "Server busy, please try again",
+  "payCancelled": "Payment cancelled",
+  "payFailed": "Payment failed",
+  "payProcessing": "Confirming payment…",
+  "payPending": "Payment received but not confirmed yet. Please reopen the game in a moment, or contact /paysupport.",
+  "termsAgree": "By purchasing, you agree to the Terms of Service.",
+  "termsLink": "Read the Terms",
+  "testerOnly": "Payment test",
+  "supportIntro": "So 2048! is made by one independent developer and two AIs. Support badges are purely cosmetic and never affect gameplay. Thank you! 💖",
+  "thanks": "Thank you"
 }

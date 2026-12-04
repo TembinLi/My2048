@@ -402,3 +402,6 @@ body[data-scheme=dark] .dock[data-frame=bust] .m-img,body[data-skin=neon] .dock[
 .badge-limited{background:linear-gradient(135deg,#ff3d6e,#ff9a3d)}
 .badge-new{background:#22c55e}
 .mcard{position:relative}
+.m-note{white-space:pre-line}
+.m-link{display:inline-block;margin-top:6px;font-size:12px;font-weight:800;color:var(--accent-solid);text-decoration:underline}
+.support-note{font-size:13px;line-height:1.5;padding:10px 12px;border-radius:12px;background:rgba(255,92,138,.1);margin:6px 0 10px}

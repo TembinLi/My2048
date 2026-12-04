@@ -29,6 +29,14 @@
   },
   "products": [
     {
+      "id": "item.undo.test",
+      "type": "item",
+      "price": 1,
+      "qty": 1,
+      "status": "tester",
+      "note": "支付测试：1⭐ 换 1 次撤销，只有 PAY_TESTERS 能看到和购买"
+    },
+    {
       "id": "mascot.nono",
       "type": "mascot",
       "price": 49,
@@ -181,7 +189,11 @@
       "type": "bundle",
       "price": 149,
       "status": "planned",
-      "note": "黑泽 + 平成旧梦皮肤（原价 178）"
+      "note": "黑泽 + 平成旧梦皮肤（原价 178）",
+      "items": [
+        "mascot.kurosawa",
+        "skin.heisei"
+      ]
     },
     {
       "id": "mascot.masterpiece.1",

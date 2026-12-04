@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 const S = window.So2048;
-const VERSION = '0.4.9';
+const VERSION = '0.4.10';
 
 /* ====== 配置：以后主要改这里 ====== */
 const CONFIG = {
@@ -14,7 +14,8 @@ const CONFIG = {
   WELCOME_UNDOS: 3,         // 新玩家见面礼
   FREE_UNDOS_PER_DAY: 1,    // 每日免费撤销
   UNDO_BUY_LIMIT_PER_DAY: 20,
-  API_BASE: 'https://so2048-api.tembinli888.workers.dev',             // 服务端地址，例如 'https://so2048-api.xxx.workers.dev'；留空 = 纯本地模式
+  API_BASE: 'https://so2048-api.tembinli888.workers.dev',
+  TERMS_URL: 'https://tembinli.github.io/My2048/terms.html',             // 服务端地址，例如 'https://so2048-api.xxx.workers.dev'；留空 = 纯本地模式
 };
 
 /* 世界列表：新增主题时在这里加一行，soon:true 表示“即将推出” */
@@ -583,22 +584,64 @@ async function applyMascot() {
   if (id && id !== loadedMascot) { loadedMascot = id; await mascot.load(id); }
   requestAnimationFrame(fit);
 }
-const serverErr = d => t({ limit_reached:'limitReached', expired:'expiredMsg', already_owned:'owned' }[d && d.error] || 'serverError');
-async function buyMascot(ch) {
-  const price = priceOf(ch);
-  const ok = await modal.ask({ title:t('buyTitle', { name:L(ch.name) }), text:t('price', { price }),
-    note:CONFIG.SHOP_TEST_MODE ? t('testNote') : '', ok:t('buy'), cancel:t('cancel') });
-  if (!ok) return false;
-  if (Server.on) {
-    const d = await Server.call('/api/shop/buy', { productId:ch.unlock.product }).catch(() => null);
-    if (!d || !d.ok) { toast('⚠️ ' + serverErr(d)); return false; }
-    applyServerState(d);
-  } else {
-    if (!CONFIG.SHOP_TEST_MODE) return false;   // 接入 Stars 后：服务器开发票 → 支付成功 → 服务器发货
-    owned.add(ch.unlock.product); saveJSON(KEY_OWNED, [...owned]);
+const serverErr = d => t({ limit_reached:'limitReached', expired:'expiredMsg', already_owned:'owned', invoice_failed:'serverError' }[d && d.error] || 'serverError');
+let payMode = 'test', isTester = false;   // 由服务器告知：stars = 真实支付，test = 测试模式
+
+/* 统一购买流程（道具 / 角色外观 / 支持开发）
+ * 服务器模式：服务器建订单 → 真实支付时弹出 Telegram Stars 付款窗口 → 等服务器确认到账 → 同步背包
+ * 本地模式：测试发放 */
+function openInvoice(link) {
+  return new Promise(res => {
+    try { tg.openInvoice(link, status => res(status)); } catch (e) { res('failed'); }
+  });
+}
+async function waitOrderPaid(orderId) {   // 付款窗口关闭后，等待服务器收到 Telegram 的到账通知
+  for (let i = 0; i < 20; i++) {
+    const d = await Server.call('/api/order', { orderId }).catch(() => null);
+    if (d && d.ok && d.status === 'paid') { applyServerState(d); return true; }
+    if (d && d.ok && (d.status === 'failed' || d.status === 'refunded')) return false;
+    await new Promise(r => setTimeout(r, 800));
   }
-  Sound.play('coin'); haptic('notify', 'success'); toast('✅ ' + t('bought'), L(ch.name));
+  return false;
+}
+async function purchase(p, name) {
+  if (!p) return false;
+  if (Server.on) {
+    const d = await Server.call('/api/shop/buy', { productId:p.id, title:name, description:'So 2048! · ' + name }).catch(() => null);
+    if (!d || !d.ok) { toast('⚠️ ' + serverErr(d)); return false; }
+    if (d.mode === 'stars') {
+      const status = await openInvoice(d.link);
+      if (status === 'cancelled') { toast(t('payCancelled')); return false; }
+      if (status === 'failed') { toast('⚠️ ' + t('payFailed')); return false; }
+      toast('⏳ ' + t('payProcessing'));
+      if (!await waitOrderPaid(d.orderId)) { toast('⚠️ ' + t('payPending')); return false; }
+    } else applyServerState(d);
+  } else {
+    if (!CONFIG.SHOP_TEST_MODE) return false;
+    if (p.type === 'item') { inv.undo += p.qty || 1; saveJSON(KEY_INV, inv); }
+    else { owned.add(p.id); (p.items || []).forEach(x => owned.add(x)); saveJSON(KEY_OWNED, [...owned]); }
+  }
+  if (p.type === 'item') addBuys(p.qty || 1);
+  Sound.play('coin'); haptic('notify', 'success');
+  toast('✅ ' + t('bought'), p.type === 'item' ? t('inventory', { n:inv.undo }) : name);
+  updateUI();
   return true;
+}
+// 购买确认弹窗：价格 + 用户协议（Telegram 要求购买前同意条款）
+const confirmBuy = (name, price) => modal.ask({
+  title:t('buyTitle', { name }), text:t('price', { price }),
+  note:(payMode === 'stars' ? '' : t('testNote') + '\n') + t('termsAgree'),
+  link:{ text:t('termsLink'), onClick:() => openExternal(CONFIG.TERMS_URL) },
+  ok:t('buy'), cancel:t('cancel'),
+});
+function openExternal(url) {
+  try { if (tg && tg.openLink) return tg.openLink(url); } catch (e) {}
+  window.open(url, '_blank', 'noopener');
+}
+async function buyMascot(ch) {
+  const price = priceOf(ch), name = L(ch.name) + (ch.lookName ? ' · ' + L(ch.lookName) : '');
+  if (!await confirmBuy(name, price)) return false;
+  return purchase(products.find(x => x.id === ch.unlock.product), name);
 }
 /* 卡片角标：限定（可带截止日期 until）、NEW */
 const NEW_DAYS = 14;   // 上架后自动显示 NEW 的天数
@@ -722,22 +765,11 @@ async function renderAchPage() {
 function renderShop(tab) {
   if (tab) shopTab = tab;
   S.renderShopPage($('shopTabs'), $('shopBody'), $('shopMeta'), {
-    t, L, haptic, toast, inv, products, catalog, testMode:CONFIG.SHOP_TEST_MODE,
+    t, L, haptic, toast, inv, products, catalog, testMode:payMode !== 'stars', isTester, owned:id => owned.has(id),
+    confirmBuy, purchase,
     confirm:o => modal.ask(o),
     canBuy:qty => buysToday() + qty <= CONFIG.UNDO_BUY_LIMIT_PER_DAY,
-    buy:async p => {   // 测试模式：直接发放；接入 Stars 后改为：服务器开发票 → 支付成功 → 服务器发货
-      if (Server.on) {
-        const d = await Server.call('/api/shop/buy', { productId:p.id }).catch(() => null);
-        if (!d || !d.ok) { toast('⚠️ ' + serverErr(d)); return false; }
-        applyServerState(d); addBuys(p.qty);
-        Sound.play('coin'); haptic('notify', 'success'); toast('✅ ' + t('bought'), t('inventory', { n:inv.undo }));
-        return true;
-      }
-      if (!CONFIG.SHOP_TEST_MODE) return false;
-      inv.undo += p.qty; addBuys(p.qty); saveJSON(KEY_INV, inv);
-      Sound.play('coin'); haptic('notify', 'success'); toast('✅ ' + t('bought'), t('inventory', { n:inv.undo })); updateUI();
-      return true;
-    },
+    buy:async (p, name) => purchase(p, name),
     mascots:() => mascotIds.map(id => { const ch = characters[id] || { id }; return { id, name:ch.name, type:ch.lookName || ch.type, badges:badgeList(ch), series:ch.series || 'jelly', productId:ch.unlock && ch.unlock.product, unlocked:isUnlocked(ch), price:priceOf(ch), ch,
       preview:(() => { const u = ch.style === 'jelly' ? null : S.Assets.url(ch.dir + 'preview') || S.Assets.url(ch.dir + 'normal'); return u ? '<img src="' + u + '" alt="">' : S.jellySVG(ch, 'normal'); })() }; }),
     currentMascot:() => currentMascotId(),
@@ -985,6 +1017,7 @@ const buysToday = () => (daily.buyDate === today() ? daily.buys || 0 : 0);
 function addBuys(n) { if (daily.buyDate !== today()) { daily.buyDate = today(); daily.buys = 0; } daily.buys += n; saveJSON(KEY_DAILY, daily); }
 function applyServerState(d) {
   if (!d || !d.ok) return;
+  if (d.payMode) { payMode = d.payMode; isTester = !!d.tester; }
   if (d.inv) { Object.assign(inv, { undo:0 }, d.inv); saveJSON(KEY_INV, inv); }   // 原地更新，页面持有的引用不会过期
   if (d.owned) { owned.clear(); d.owned.forEach(x => owned.add(x)); saveJSON(KEY_OWNED, [...owned]); }
   if (d.rewarded) { d.rewarded.forEach(x => rewarded.add(x)); saveJSON(KEY_REWARDED, [...rewarded]); }
