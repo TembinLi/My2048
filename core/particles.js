@@ -8,6 +8,97 @@ window.So2048 = window.So2048 || {};
   const RAINBOW = ['#ff5c8a', '#ffb648', '#ffe14d', '#62e38b', '#4fd2ff', '#7a8cff', '#c77dff'];
   const TAU = Math.PI * 2;
 
+  /* 额外形状（合成粒子与常驻粒子共用）：3 花瓣 · 4 雪花 · 5 爱心 */
+  function petal(g, x, y, s, rot) {
+    g.save(); g.translate(x, y); g.rotate(rot);
+    g.beginPath(); g.moveTo(0, -s * .55);
+    g.bezierCurveTo(s * .5, -s * .35, s * .45, s * .35, 0, s * .55);
+    g.bezierCurveTo(-s * .45, s * .35, -s * .5, -s * .35, 0, -s * .55);
+    g.fill(); g.restore();
+  }
+  function flake(g, x, y, s, rot) {
+    g.save(); g.translate(x, y); g.rotate(rot);
+    g.strokeStyle = g.fillStyle; g.lineWidth = Math.max(1, s * .12); g.lineCap = 'round';
+    g.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = i * Math.PI / 3, c = Math.cos(a), si = Math.sin(a), r = s * .5;
+      g.moveTo(0, 0); g.lineTo(c * r, si * r);
+      const m = r * .6, b = r * .22;   // 每根枝上的小分叉
+      g.moveTo(c * m, si * m); g.lineTo(c * m + Math.cos(a + .7) * b, si * m + Math.sin(a + .7) * b);
+      g.moveTo(c * m, si * m); g.lineTo(c * m + Math.cos(a - .7) * b, si * m + Math.sin(a - .7) * b);
+    }
+    g.stroke(); g.restore();
+  }
+  function heart(g, x, y, s, rot) {
+    g.save(); g.translate(x, y); g.rotate(rot * .15); g.scale(s / 32, s / 32);
+    g.beginPath(); g.moveTo(0, 10);
+    g.bezierCurveTo(-18, -2, -12, -16, 0, -7);
+    g.bezierCurveTo(12, -16, 18, -2, 0, 10);
+    g.fill(); g.restore();
+  }
+  S.drawShape = function (g, shape, x, y, s, rot) {
+    if (shape === 3) petal(g, x, y, s, rot);
+    else if (shape === 4) flake(g, x, y, s, rot);
+    else if (shape === 5) heart(g, x, y, s, rot);
+    else if (shape === 2) {
+      g.beginPath();
+      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, rr = i % 2 ? s * .19 : s * .5; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+      g.closePath(); g.fill();
+    } else { g.beginPath(); g.arc(x, y, s * .5, 0, TAU); g.fill(); }
+  };
+
+  /* 常驻背景粒子（系列皮肤用）：全屏画布，慢慢飘落/闪烁。
+   * cfg = { shape, colors, n, speed, sway, size, twinkle }；set(null) 关闭。
+   * 低动效 / 页面隐藏时自动停，省电。 */
+  S.createAmbient = function (host) {
+    const cv = document.createElement('canvas');
+    cv.className = 'ambient';
+    host.prepend(cv);
+    const g = cv.getContext('2d');
+    let cfg = null, ps = [], raf = 0, last = 0, W = 0, H = 0, dpr = 1, k = 1;
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = innerWidth; H = innerHeight;
+      cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    }
+    function spawn(p, top) {
+      const c = cfg;
+      p.x = Math.random() * W; p.y = top ? (c.speed < 0 ? H + 20 : -20) : Math.random() * H;
+      p.s = c.size * (.6 + Math.random() * .8); p.v = c.speed * (.6 + Math.random() * .8) * (p.s / c.size);   // 负速度 = 往上飘（爱心）
+      p.ph = Math.random() * TAU; p.rot = Math.random() * TAU; p.vr = (Math.random() - .5) * 1.6;
+      p.color = c.colors[(Math.random() * c.colors.length) | 0]; p.a = .45 + Math.random() * .45;
+      return p;
+    }
+    function tick(now) {
+      raf = 0;
+      if (!cfg || document.hidden) return;
+      const dt = Math.min((now - last) / 1000, .05); last = now;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+      for (const p of ps) {
+        p.ph += dt; p.rot += p.vr * dt;
+        if (cfg.twinkle) { p.a = .25 + .75 * Math.abs(Math.sin(p.ph * 1.3)); p.y += p.v * dt * .15; }
+        else { p.y += p.v * dt; p.x += Math.sin(p.ph * 1.1) * cfg.sway * dt; }
+        if (p.y > H + 20 || p.y < -30) spawn(p, true);
+        g.globalAlpha = p.a * k; g.fillStyle = p.color;
+        S.drawShape(g, cfg.shape, p.x, p.y, p.s, p.rot);
+      }
+      g.globalAlpha = 1;
+      raf = requestAnimationFrame(tick);
+    }
+    function run() { if (!raf && cfg) { last = performance.now(); raf = requestAnimationFrame(tick); } }
+    addEventListener('resize', () => { if (cfg) resize(); });
+    document.addEventListener('visibilitychange', run);
+    return {
+      set(c, motion = 1) {
+        cancelAnimationFrame(raf); raf = 0; cfg = c && motion > 0 ? c : null; k = motion >= 1 ? 1 : .6;
+        if (!cfg) { g.clearRect(0, 0, cv.width, cv.height); cv.hidden = true; ps = []; return; }
+        cv.hidden = false; resize();
+        ps = Array.from({ length: Math.round(cfg.n * (motion >= 1 ? 1 : .5)) }, () => spawn({}, false));
+        run();
+      },
+    };
+  };
+
   S.createParticles = function (host) {
     const cv = document.createElement('canvas');
     cv.className = 'fxc';
@@ -61,7 +152,8 @@ window.So2048 = window.So2048 || {};
         const s = p.size * (p.shape === 2 ? (.6 + .4 * Math.abs(Math.sin(p.t * 14))) : 1 - k * .4);
         if (p.shape === 0) { g.beginPath(); g.arc(p.x, p.y, s * .5, 0, TAU); g.fill(); }
         else if (p.shape === 1) { g.save(); g.translate(p.x, p.y); g.rotate(p.rot); g.fillRect(-s * .5, -s * .3, s, s * .6); g.restore(); }
-        else star(p.x, p.y, s);
+        else if (p.shape === 2) star(p.x, p.y, s);
+        else S.drawShape(g, p.shape, p.x, p.y, s * 1.4, p.rot);
       }
       g.globalAlpha = 1;
       if (ps.length || waves.length) raf = requestAnimationFrame(tick);
@@ -73,7 +165,7 @@ window.So2048 = window.So2048 || {};
       set glow(v) { glow = v; },
       /* 爆开一团粒子
        * o.n 数量 · o.colors 颜色数组或单色 · o.speed 初速度(像素/秒) · o.size 大小
-       * o.grav 重力 · o.stars 星星数量 · o.shapes 允许的形状 [0圆,1纸片,2星] */
+       * o.grav 重力 · o.stars 星星数量 · o.shapes 允许的形状 [0圆,1纸片,2星,3花瓣,4雪花,5爱心] */
       burst(x, y, o = {}) {
         x += pad; y += pad;
         const n = o.n || 20, cols = Array.isArray(o.colors) ? o.colors : [o.colors || RAINBOW[0]];

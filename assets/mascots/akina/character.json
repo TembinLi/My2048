@@ -19,6 +19,7 @@
   "gender": "f",
   "color": "#a0503a",
   "accent": "#2f7f7a",
+  "tapSound": "tap.snap",
   "looks": [
     {
       "id": "default",
@@ -36,7 +37,13 @@
       },
       "rarity": "rare",
       "badges": [],
-      "listedAt": "2026-12-05"
+      "listedAt": "2026-12-05",
+      "layers": {
+        "talk": [
+          "normal",
+          "happy"
+        ]
+      }
     }
   ]
 }

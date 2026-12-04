@@ -24,6 +24,7 @@
     "bigMerge": "normal"
   },
   "gender": "m",
+  "tapSound": "tap.ting",
   "looks": [
     {
       "id": "default",

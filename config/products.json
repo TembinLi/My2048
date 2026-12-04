@@ -128,18 +128,6 @@
       "note": "传奇：动态立绘完成后再上架"
     },
     {
-      "id": "skin.tier.basic",
-      "type": "skin",
-      "price": 29,
-      "status": "planned"
-    },
-    {
-      "id": "skin.tier.premium",
-      "type": "skin",
-      "price": 79,
-      "status": "planned"
-    },
-    {
       "id": "pack.pcb.special",
       "type": "pack",
       "price": 149,
@@ -175,6 +163,97 @@
       "status": "planned"
     },
     {
+      "id": "skin.littledays",
+      "type": "skin",
+      "price": 49,
+      "status": "live",
+      "note": "小小日常皮肤"
+    },
+    {
+      "id": "skin.heisei",
+      "type": "skin",
+      "price": 79,
+      "status": "live",
+      "note": "平成旧梦皮肤"
+    },
+    {
+      "id": "skin.showa",
+      "type": "skin",
+      "price": 79,
+      "status": "live",
+      "note": "昭和之夜皮肤"
+    },
+    {
+      "id": "skin.romance",
+      "type": "skin",
+      "price": 79,
+      "status": "live",
+      "note": "昭和浪漫皮肤"
+    },
+    {
+      "id": "skin.millennium",
+      "type": "skin",
+      "price": 79,
+      "status": "live",
+      "note": "千禧恋曲皮肤"
+    },
+    {
+      "id": "bundle.littledays",
+      "type": "bundle",
+      "price": 119,
+      "status": "live",
+      "note": "糯糯+墨墨+小小日常皮肤（原价 147）",
+      "items": [
+        "mascot.nono",
+        "mascot.momo",
+        "skin.littledays"
+      ]
+    },
+    {
+      "id": "bundle.heisei",
+      "type": "bundle",
+      "price": 149,
+      "status": "live",
+      "note": "黑泽+平成旧梦皮肤（原价 178）",
+      "items": [
+        "mascot.kurosawa",
+        "skin.heisei"
+      ]
+    },
+    {
+      "id": "bundle.showa",
+      "type": "bundle",
+      "price": 149,
+      "status": "live",
+      "note": "秋奈+昭和之夜皮肤（原价 178）",
+      "items": [
+        "mascot.akina",
+        "skin.showa"
+      ]
+    },
+    {
+      "id": "bundle.romance",
+      "type": "bundle",
+      "price": 149,
+      "status": "live",
+      "note": "莱昂+昭和浪漫皮肤（原价 178）",
+      "items": [
+        "mascot.leon",
+        "skin.romance"
+      ]
+    },
+    {
+      "id": "bundle.millennium",
+      "type": "bundle",
+      "price": 149,
+      "status": "live",
+      "note": "小雪+千禧恋曲皮肤（原价 178）",
+      "items": [
+        "mascot.koyuki",
+        "skin.millennium"
+      ]
+    },
+    {
       "id": "support.bronze",
       "type": "support",
       "price": 50,
@@ -197,24 +276,6 @@
       "type": "support",
       "price": 1000,
       "status": "planned"
-    },
-    {
-      "id": "skin.heisei",
-      "type": "skin",
-      "price": 79,
-      "status": "planned",
-      "note": "平成旧梦皮肤"
-    },
-    {
-      "id": "bundle.heisei",
-      "type": "bundle",
-      "price": 149,
-      "status": "planned",
-      "note": "黑泽 + 平成旧梦皮肤（原价 178）",
-      "items": [
-        "mascot.kurosawa",
-        "skin.heisei"
-      ]
     },
     {
       "id": "mascot.masterpiece.1",

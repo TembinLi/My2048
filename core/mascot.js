@@ -155,15 +155,22 @@ window.So2048 = window.So2048 || {};
         blinkLoop();
       }, 2500 + Math.random() * 3500);
     }
+    // 哪些表情有说话口型帧：layers.talk 可以是 true（全部）或表情数组，如 ["normal","happy"]
+    const talkList = () => { const t = ch && ch.layers && ch.layers.talk; return t === true ? EXPRS : Array.isArray(t) ? t : []; };
     // 分层：说话口型
     function talk(on) {
       clearInterval(talkT);
       if (holder.classList.contains('jelly')) { const svg = holder.firstElementChild; if (svg) svg.classList.toggle('talk', on); return; }
-      if (!on || !(ch && ch.layers && ch.layers.talk)) { if (!on) render(); return; }
-      const im = holder.querySelector('img'), a = S.Assets.url(imgBase(expr)), b = S.Assets.url(imgBase(expr + '_talk'));
-      if (!im || !a || !b) return;
+      if (!on) { render(); return; }
+      if (!talkList().length) return;
       let open = false;
-      talkT = setInterval(() => { open = !open; im.src = open ? b : a; }, 140);
+      talkT = setInterval(() => {   // 每次张合都按“当前表情”取图，换表情途中也不会错乱
+        const im = holder.querySelector('img:last-of-type');
+        if (!im || !talkList().includes(expr)) return;
+        const a = S.Assets.url(imgBase(expr)) || S.Assets.url(imgBase('normal')), b = S.Assets.url(imgBase(expr + '_talk'));
+        if (!a || !b) return;
+        open = !open; im.src = open ? b : a;
+      }, 120 + Math.random() * 40);
     }
 
     /* 气泡 */
@@ -247,7 +254,7 @@ window.So2048 = window.So2048 || {};
       if (ch.style !== 'jelly') EXPRS.forEach(e => {
         S.Assets.want(myDir + e, () => { if (dir === myDir && (e === expr || e === 'normal')) render(); });
         if (ch.layers && ch.layers.blink) S.Assets.want(myDir + e + '_blink');
-        if (ch.layers && ch.layers.talk) S.Assets.want(myDir + e + '_talk');
+        if (talkList().includes(e)) S.Assets.want(myDir + e + '_talk');
       });
       current = { pri: -1, until: 0 }; lastBy = {}; lastLine = 0;   // 换角色：清空冷却
       clearInterval(typeT); clearTimeout(hideT); bubble.classList.remove('show');

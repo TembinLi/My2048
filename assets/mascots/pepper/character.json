@@ -25,6 +25,7 @@
     "bigMerge": "surprised"
   },
   "gender": "f",
+  "tapSound": "tap.boing",
   "looks": [
     {
       "id": "default",

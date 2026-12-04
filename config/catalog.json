@@ -239,10 +239,58 @@
       "status": "live"
     },
     {
+      "id": "littledays",
+      "series": "littledays",
+      "tier": "standard",
+      "status": "live",
+      "product": "skin.littledays",
+      "icon": "🎀",
+      "name": {
+        "en": "Little Days",
+        "zh-CN": "小小日常",
+        "zh-TW": "小小日常",
+        "ja": "リトルデイズ",
+        "es": "Pequeños Días",
+        "ru": "Маленькие дни"
+      },
+      "desc": {
+        "en": "Macaron pastels, squishy tiles, floating hearts",
+        "zh-CN": "马卡龙粉彩、软软的方块、飘浮小爱心",
+        "zh-TW": "馬卡龍粉彩、軟軟的方塊、飄浮小愛心",
+        "ja": "マカロンパステル、ぷにぷにタイル、ふわふわハート",
+        "es": "Pasteles macarón, fichas blanditas, corazones flotantes",
+        "ru": "Пастель макарон, мягкие плитки, сердечки"
+      }
+    },
+    {
+      "id": "millennium",
+      "series": "millennium",
+      "tier": "premium",
+      "status": "live",
+      "product": "skin.millennium",
+      "icon": "❄️",
+      "name": {
+        "en": "Millennium Serenade",
+        "zh-CN": "千禧恋曲",
+        "zh-TW": "千禧戀曲",
+        "ja": "ミレニアム・セレナーデ",
+        "es": "Serenata del Milenio",
+        "ru": "Серенада тысячелетия"
+      },
+      "desc": {
+        "en": "Frosted glass, visual-novel dialogue box, falling snow",
+        "zh-CN": "磨砂玻璃、视觉小说对话框、飘雪",
+        "zh-TW": "磨砂玻璃、視覺小說對話框、飄雪",
+        "ja": "すりガラス、ノベルゲーム風ウィンドウ、降る雪",
+        "es": "Vidrio esmerilado, diálogo de novela visual, nieve",
+        "ru": "Матовое стекло, окно визуальной новеллы, снег"
+      }
+    },
+    {
       "id": "heisei",
       "series": "heisei",
       "tier": "premium",
-      "status": "soon",
+      "status": "live",
       "product": "skin.heisei",
       "icon": "📼",
       "name": {
@@ -255,24 +303,125 @@
       },
       "desc": {
         "en": "Faded film colors, CRT scanlines, sakura petals",
-        "zh-CN": "褪色胶片配色、CRT 扫描线、樱花瓣粒子",
-        "zh-TW": "褪色膠片配色、CRT 掃描線、櫻花瓣粒子",
+        "zh-CN": "褪色胶片配色、CRT 扫描线、樱花瓣",
+        "zh-TW": "褪色膠片配色、CRT 掃描線、櫻花瓣",
         "ja": "色あせたフィルム、CRT走査線、桜の花びら",
         "es": "Colores de película desgastada, líneas CRT, pétalos de sakura",
         "ru": "Выцветшая плёнка, CRT-развёртка, лепестки сакуры"
+      }
+    },
+    {
+      "id": "showa",
+      "series": "showa",
+      "tier": "premium",
+      "status": "live",
+      "product": "skin.showa",
+      "icon": "🌃",
+      "name": {
+        "en": "Showa Nights",
+        "zh-CN": "昭和之夜",
+        "zh-TW": "昭和之夜",
+        "ja": "昭和ナイト",
+        "es": "Noches Showa",
+        "ru": "Ночи Сёва"
+      },
+      "desc": {
+        "en": "City-pop neon skyline, glossy tiles, twinkling stars",
+        "zh-CN": "City Pop 霓虹天际线、亮面方块、闪烁星光",
+        "zh-TW": "City Pop 霓虹天際線、亮面方塊、閃爍星光",
+        "ja": "シティポップのネオン、ツヤ感タイル、きらめく星",
+        "es": "Neón city pop, fichas brillantes, estrellas",
+        "ru": "Неон сити-попа, глянцевые плитки, звёзды"
+      }
+    },
+    {
+      "id": "romance",
+      "series": "showa_romance",
+      "tier": "premium",
+      "status": "live",
+      "product": "skin.romance",
+      "icon": "🌹",
+      "name": {
+        "en": "Showa Romance",
+        "zh-CN": "昭和浪漫",
+        "zh-TW": "昭和浪漫",
+        "ja": "昭和ロマン",
+        "es": "Romance Showa",
+        "ru": "Романтика Сёва"
+      },
+      "desc": {
+        "en": "Shōjo-manga screentone, golden lace frame, rose petals",
+        "zh-CN": "少女漫画网点纸、金色花边、玫瑰花瓣",
+        "zh-TW": "少女漫畫網點紙、金色花邊、玫瑰花瓣",
+        "ja": "少女漫画のスクリーントーン、金のレース、薔薇の花びら",
+        "es": "Tramado shōjo, marco de encaje dorado, pétalos de rosa",
+        "ru": "Сёдзё-скринтон, золотое кружево, лепестки роз"
       }
     }
   ],
   "bundles": [
     {
+      "id": "bundle.littledays",
+      "series": "littledays",
+      "status": "live",
+      "items": [
+        "mascot:nono",
+        "mascot:momo",
+        "skin:littledays"
+      ],
+      "icon": "🎀",
+      "name": {
+        "en": "Little Days Set",
+        "zh-CN": "小小日常套装",
+        "zh-TW": "小小日常套裝",
+        "ja": "リトルデイズセット",
+        "es": "Set Pequeños Días",
+        "ru": "Набор «Маленькие дни»"
+      },
+      "desc": {
+        "en": "Nono + Momo + Little Days skin",
+        "zh-CN": "糯糯 + 墨墨 + 小小日常皮肤",
+        "zh-TW": "糯糯 + 墨墨 + 小小日常皮膚",
+        "ja": "ノノ + モモ + リトルデイズスキン",
+        "es": "Nono + Momo + tema Pequeños Días",
+        "ru": "Ноно + Момо + скин «Маленькие дни»"
+      }
+    },
+    {
+      "id": "bundle.millennium",
+      "series": "millennium",
+      "status": "live",
+      "items": [
+        "mascot:koyuki",
+        "skin:millennium"
+      ],
+      "icon": "❄️",
+      "name": {
+        "en": "Millennium Set",
+        "zh-CN": "千禧套装",
+        "zh-TW": "千禧套裝",
+        "ja": "ミレニアムセット",
+        "es": "Set Milenio",
+        "ru": "Набор «Тысячелетие»"
+      },
+      "desc": {
+        "en": "Koyuki + Millennium Serenade skin",
+        "zh-CN": "小雪 + 千禧恋曲皮肤",
+        "zh-TW": "小雪 + 千禧戀曲皮膚",
+        "ja": "小雪 + ミレニアム・セレナーデスキン",
+        "es": "Koyuki + tema Serenata del Milenio",
+        "ru": "Коюки + скин «Серенада тысячелетия»"
+      }
+    },
+    {
       "id": "bundle.heisei",
       "series": "heisei",
-      "status": "soon",
+      "status": "live",
       "items": [
         "mascot:kurosawa",
         "skin:heisei"
       ],
-      "icon": "🎁",
+      "icon": "📼",
       "name": {
         "en": "Heisei Set",
         "zh-CN": "平成套装",
@@ -288,6 +437,58 @@
         "ja": "黒沢 + 平成メモリーズスキン",
         "es": "Kurosawa + tema Recuerdos Heisei",
         "ru": "Куросава + скин «Воспоминания Хэйсэй»"
+      }
+    },
+    {
+      "id": "bundle.showa",
+      "series": "showa",
+      "status": "live",
+      "items": [
+        "mascot:akina",
+        "skin:showa"
+      ],
+      "icon": "🌃",
+      "name": {
+        "en": "Showa Nights Set",
+        "zh-CN": "昭和之夜套装",
+        "zh-TW": "昭和之夜套裝",
+        "ja": "昭和ナイトセット",
+        "es": "Set Noches Showa",
+        "ru": "Набор «Ночи Сёва»"
+      },
+      "desc": {
+        "en": "Akina + Showa Nights skin",
+        "zh-CN": "秋奈 + 昭和之夜皮肤",
+        "zh-TW": "秋奈 + 昭和之夜皮膚",
+        "ja": "秋奈 + 昭和ナイトスキン",
+        "es": "Akina + tema Noches Showa",
+        "ru": "Акина + скин «Ночи Сёва»"
+      }
+    },
+    {
+      "id": "bundle.romance",
+      "series": "showa_romance",
+      "status": "live",
+      "items": [
+        "mascot:leon",
+        "skin:romance"
+      ],
+      "icon": "🌹",
+      "name": {
+        "en": "Showa Romance Set",
+        "zh-CN": "昭和浪漫套装",
+        "zh-TW": "昭和浪漫套裝",
+        "ja": "昭和ロマンセット",
+        "es": "Set Romance Showa",
+        "ru": "Набор «Романтика Сёва»"
+      },
+      "desc": {
+        "en": "Leon + Showa Romance skin",
+        "zh-CN": "莱昂 + 昭和浪漫皮肤",
+        "zh-TW": "萊昂 + 昭和浪漫皮膚",
+        "ja": "レオン + 昭和ロマンスキン",
+        "es": "Leon + tema Romance Showa",
+        "ru": "Леон + скин «Романтика Сёва»"
       }
     }
   ],

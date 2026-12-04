@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 const S = window.So2048;
-const VERSION = '0.4.12';
+const VERSION = '0.4.13';
 
 /* ====== 配置：以后主要改这里 ====== */
 const CONFIG = {
@@ -56,15 +56,44 @@ const L = o => I18N.L(o);
 const worldName = w => t('world.' + w.id);
 
 /* ====== 皮肤（按等级配色，与主题无关） ====== */
+/* 皮肤登记。免费：classic/glass/neon。系列皮肤（付费）多了：
+ *   product 商品 ID · pal 11 级方块配色 · dark 深色底（粒子用发光叠加）
+ *   ambient 常驻背景粒子 · shapes 合成粒子形状 · sound 合成音（替换默认“啵”）
+ * 样式（棋盘/方块/对话框/背景纹理）在 core/skins.css 的 body[data-skin=xxx] 里。 */
 const SKINS = {
   classic: { header:{light:'#faf8ef',dark:'#16151b'}, preview:{light:'#bbada0',dark:'#2a2733'} },
-  glass:   { header:'#0c1230', preview:'linear-gradient(135deg,#ff4fa3,#5a6cff 55%,#2fd3ff)' },
-  neon:    {    header:'#07060f', preview:'#0c0a1d' },
+  glass:   { header:'#0c1230', preview:'linear-gradient(135deg,#ff4fa3,#5a6cff 55%,#2fd3ff)', dark:true },
+  neon:    { header:'#07060f', preview:'#0c0a1d', dark:true },
+  littledays: { product:'skin.littledays', header:'#fff0f5', preview:'#ffd9e6', sound:'squeak', shapes:[5, 5, 0],
+    pal:['#fff6fa','#ffe3ee','#ffd0e1','#ffc2a8','#ffd59e','#fff0a0','#c8f0b8','#b5e6ff','#c9c2ff','#ffb3d1','#ff8fb8'],
+    ambient:{ shape:5, colors:['#ffb3cb','#ffd0df','#ffc78e'], n:12, speed:-16, sway:14, size:13 } },
+  millennium: { product:'skin.millennium', header:'#e4e3f6', preview:'linear-gradient(160deg,#f2f1fc,#c9d4f2)', sound:'chime', shapes:[4, 4, 0], gloss:true,
+    pal:['#ffffff','#f1f2ff','#e2e6ff','#cfd6ff','#bcc5ff','#c3b2ff','#d2a8f4','#e5a5df','#f2a9c6','#9fb4ff','#7d8fff'],
+    ambient:{ shape:4, colors:['#ffffff','#d6dcfb','#bfcaf3'], n:28, speed:20, sway:16, size:10 } },
+  heisei: { product:'skin.heisei', header:'#1f2b33', preview:'#d8ccb4', dark:true, sound:'epiano', shapes:[3, 3, 0],
+    pal:['#f2e8d0','#e8d7a9','#9cc5b8','#6fa8a0','#e0a46a','#c9714f','#b5506a','#7b4f8f','#3f6f9a','#2f4f6f','#e6c35c'],
+    ambient:{ shape:3, colors:['#ffc4d6','#ffd9e4','#f7a8c0'], n:16, speed:30, sway:34, size:10 } },
+  showa: { product:'skin.showa', header:'#0d0b24', preview:'linear-gradient(180deg,#0d0b24,#47215e)', dark:true, sound:'fm', shapes:[2, 0, 1], gloss:true,
+    pal:['#4ff0ff','#36c9ff','#7a8cff','#b26bff','#ff5fb2','#ff7a7a','#ffb347','#ffe14d','#9dff6b','#ff3d8b','#ffffff'],
+    ambient:{ shape:2, colors:['#ffffff','#4ff0ff','#ffb3e0'], n:30, speed:6, sway:0, size:6, twinkle:true } },
+  romance: { product:'skin.romance', header:'#f7efe0', preview:'#fffaf0', sound:'harp', shapes:[3, 3, 5],
+    pal:['#fffaf0','#fbe9e4','#f6d3d8','#efb7c3','#e295aa','#d4708a','#c45f7c','#a8476a','#c9a24a','#b38630','#7a2a3e'],
+    ambient:{ shape:3, colors:['#d4708a','#e8a0b4','#c45f7c'], n:12, speed:24, sway:30, size:12 } },
 };
+const FREE_SKINS = Object.keys(SKINS).filter(k => !SKINS[k].product);
+const skinOwned = k => SKINS[k] && (!SKINS[k].product || owned.has(SKINS[k].product));
+// 方块文字颜色：按底色亮度自动选深/浅
+const lum = hex => { const n = parseInt(hex.slice(1), 16); return (.299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255)) / 255; };
 const CLASSIC = ['#eee4da','#ede0c8','#f2b179','#f59563','#f67c5f','#f65e3b','#edcf72','#edcc61','#edc850','#edc53f','#edc22e'];
 const NEON_HUES = [190,165,135,95,55,30,0,330,300,270,240];
 function tileStyle(skin, lv) {
-  const i = Math.max(1, Math.round(lv));
+  const i = Math.max(1, Math.round(lv)), sk = SKINS[skin];
+  if (sk && sk.pal) {
+    const c = sk.pal[Math.min(i, sk.pal.length) - 1], light = lum(c) > .62;
+    const ink = { littledays:'#8a4f5c', millennium:'#2e3a7a', heisei:'#2a1e1a', showa:'#1a0a2e', romance:'#6b2737' }[skin];
+    return { bg: sk.gloss ? `linear-gradient(170deg,#fff 0%,${c} 38%,${c} 70%,color-mix(in srgb,${c} 80%,#000))` : c,
+             fg: light ? ink : '#fff', glow: i >= 7 ? c + 'aa' : 'transparent', solid: c };
+  }
   if (skin === 'glass') {
     const h = (200 + (i - 1) * 32) % 360;
     return { bg:`linear-gradient(145deg,hsla(${h},95%,74%,.9),hsla(${(h+30)%360},90%,58%,.8))`, fg:'#fff',
@@ -125,8 +154,38 @@ const Sound = (() => {
     else g.gain.value = o.v || .05;
     node.connect(g).connect(a.destination); src.start(t0);
   }
+  // FM 合成（昭和电子琴 / 80 年代合成器的“DX7”音色）
+  function fm(f, d, o = {}) {
+    const a = ctx(); if (!a) return;
+    const t0 = a.currentTime + (o.at || 0), car = a.createOscillator(), mod = a.createOscillator(), mg = a.createGain(), g = a.createGain();
+    car.frequency.value = f; mod.frequency.value = f * (o.ratio || 2);
+    mg.gain.setValueAtTime(f * (o.index || 3), t0); mg.gain.exponentialRampToValueAtTime(f * .05, t0 + d);
+    g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(o.v || .04, t0 + .008); g.gain.exponentialRampToValueAtTime(.0001, t0 + d);
+    mod.connect(mg).connect(car.frequency); car.connect(g).connect(a.destination);
+    car.start(t0); mod.start(t0); car.stop(t0 + d + .02); mod.stop(t0 + d + .02);
+  }
+  // 五声音阶：合成越大音越高，连续合成像在弹一段旋律
+  const PENTA = [0, 2, 4, 7, 9];
+  const note = (base, lv) => { const i = Math.max(0, (lv || 1) - 1); return base * Math.pow(2, (PENTA[i % 5] + 12 * Math.floor(i / 5)) / 12); };
   const P = {
     pop:    () => tone(520, .09, { to:780, v:.05 }),
+    /* —— 系列皮肤的合成音 —— */
+    chime:  lv => { const f = note(784, lv); tone(f, .5, { v:.035 }); tone(f * 2.76, .25, { v:.012 }); },                 // 千禧：玻璃风铃
+    fm:     lv => fm(note(392, lv), .32, { ratio:1, index:2.2, v:.045 }),                                                // 昭和之夜：FM 合成器
+    epiano: lv => { const f = note(330, lv); fm(f, .6, { ratio:14, index:.6, v:.03 }); tone(f, .6, { v:.03 }); },          // 平成：电钢琴
+    harp:   lv => { const f = note(523, lv); [0, 1, 2].forEach(i => tone(f * [1, 1.25, 1.5][i], .55, { type:'triangle', v:.03, at:i * .045 })); }, // 浪漫：竖琴拨弦
+    squeak: lv => tone(note(700, lv), .1, { to:note(700, lv) * 1.6, v:.04, type:'triangle' }),                           // 小小日常：玩具吱吱
+    /* —— 角色点击音（合成，不是配音） —— */
+    'tap.harp':   () => [659, 784, 988, 1319].forEach((f, i) => tone(f, .5, { type:'triangle', v:.025, at:i * .05 })),
+    'tap.snap':   () => { noise(.03, { v:.08, hp:1800 }); noise(.28, { v:.025, hp:400, lp:2400, attack:.12, at:.05 }); },
+    'tap.type':   () => { noise(.018, { v:.07, hp:2000, lp:7000 }); tone(1900, .04, { type:'square', v:.008, at:.012 }); },
+    'tap.chime':  () => [1568, 2093, 1760].forEach((f, i) => tone(f, .7, { v:.018, at:i * .09 })),
+    'tap.squeak': () => tone(900, .12, { to:1500, type:'triangle', v:.04 }),
+    'tap.clink':  () => { tone(2637, .25, { v:.02 }); tone(3520, .18, { v:.012, at:.03 }); },
+    'tap.boing':  () => tone(180, .28, { to:520, type:'triangle', v:.05 }),
+    'tap.clank':  () => { fm(220, .2, { ratio:3.5, index:6, v:.03 }); noise(.04, { v:.03, hp:1200 }); },
+    'tap.ting':   () => tone(2349, .4, { v:.022 }),
+    'tap.bloop':  () => tone(320, .14, { to:160, v:.05 }),
     win:    () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .25, { v:.05, at:i * .09 })),
     down:   () => tone(392, .35, { to:196, v:.04 }),
     ach:    () => { tone(988, .12, { v:.04 }); tone(1319, .22, { v:.04, at:.1 }); },
@@ -147,12 +206,12 @@ const Sound = (() => {
     },
   };
   return {
-    play(n) {
+    play(n, arg) {
       if (!on || !n || !P[n]) return;
       const now = performance.now();
       if (now - (last[n] || 0) < 60) return; // 同一帧多次合并只响一次
       last[n] = now;
-      try { P[n](); } catch (e) {}
+      try { P[n](arg); } catch (e) {}
     },
     set on(v) { on = v; },
     unlock() { if (on) ctx(); },
@@ -196,11 +255,28 @@ function scheme() {
   if (tg && tg.colorScheme) return tg.colorScheme;
   return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
+let ambient = null, previewT = 0, previewFrom = null;
+// 商店里“试穿”：临时换上 6 秒，不保存、不需要购买
+function previewSkin(k) {
+  if (!SKINS[k]) return;
+  clearTimeout(previewT);
+  closePages();
+  toast('👀 ' + t('previewing', { name:t('skin.' + k) }));
+  if (previewFrom == null) previewFrom = settings.skin;
+  body.dataset.skin = k; particles.glow = !!SKINS[k].dark;
+  ambient && ambient.set(SKINS[k].ambient || null, motionK());
+  if (theme) tileEls.forEach(el => fillTile(el, el._k));
+  const realSkin = settings.skin; settings.skin = k;   // 让方块配色与合成音跟着预览
+  previewT = setTimeout(() => { settings.skin = realSkin; previewFrom = null; applySkin(); }, 6000);
+}
 function applySkin() {
-  if (!SKINS[settings.skin]) settings.skin = 'classic';
+  if (!SKINS[settings.skin] || !skinOwned(settings.skin)) settings.skin = 'classic';
+  const sk = SKINS[settings.skin];
   body.dataset.skin = settings.skin;
   body.dataset.scheme = scheme();
-  particles.glow = scheme() === 'dark' || settings.skin !== 'classic';
+  particles.glow = settings.skin === 'classic' ? scheme() === 'dark' : !!sk.dark;
+  if (!ambient) ambient = S.createAmbient(body);
+  ambient.set(sk.ambient || null, motionK());
   const h = SKINS[settings.skin].header, color = typeof h === 'string' ? h : h[scheme()];
   document.querySelector('meta[name=theme-color]').content = color;
   if (ver('6.1')) { try { tg.setHeaderColor(color); tg.setBackgroundColor(color); } catch (e) {} }
@@ -285,7 +361,7 @@ const fx = {
     decor['_' + mode] = setTimeout(() => decor.classList.remove(mode), mode === 'power' ? 1600 : 700);
   },
   bump() { board.classList.remove('bumped'); void board.offsetWidth; board.classList.add('bumped'); },
-  sound: n => Sound.play(n),
+  sound: (n, arg) => Sound.play(n, arg),
   haptic,
   toast: (title, sub) => toast(title, sub),
   color: lv => tileStyle(settings.skin, lv).solid,
@@ -294,14 +370,19 @@ const fx = {
     if (k) {   // 合成越大：粒子越多、飞得越远；5 级以上加星星，7 级（128）以上加冲击波
       const [x, y] = center(ev.r, ev.c), lv = ev.level, solid = tileStyle(settings.skin, lv).solid;
       particles.burst(x, y, { n:Math.round(Math.min(14 + lv * 4, 70) * k), colors:[solid, solid, ...particles.RAINBOW],
-        speed:M.cell * (2.2 + lv * .2), size:M.cell * (.06 + lv * .004), stars:lv >= 5 ? Math.round(Math.min(lv - 3, 8) * k) : 0, shapes:[0, 1, 1] });
+        speed:M.cell * (2.2 + lv * .2), size:M.cell * (.06 + lv * .004), stars:lv >= 5 ? Math.round(Math.min(lv - 3, 8) * k) : 0, shapes:SKINS[settings.skin].shapes || [0, 1, 1] });
       if (lv >= 7) particles.wave(x, y, { r0:M.cell * .3, r1:M.cell * (1.1 + (lv - 7) * .18), color:solid, width:M.cell * .08 });
     }
-    fx.sound(snd('merge'));
+    fx.sound(snd('merge'), ev.level);
   },
 };
 const DEFAULT_SND = { merge:'pop', win:'win', over:'down', move:null, newGame:null };
-const snd = name => (theme && theme.sounds && name in theme.sounds ? theme.sounds[name] : DEFAULT_SND[name]);
+const snd = name => {
+  const v = theme && theme.sounds && name in theme.sounds ? theme.sounds[name] : DEFAULT_SND[name];
+  // 系列皮肤有自己的合成音：只替换默认的“啵”，主题世界（如 90 年代电脑）的特色音效保持不变
+  const sk = SKINS[settings.skin];
+  return v === 'pop' && name === 'merge' && sk && sk.sound ? sk.sound : v;
+};
 
 function nudge(dir) {
   if (reduced || !board.animate) return;
@@ -507,30 +588,48 @@ function renderWorlds() {
     box.appendChild(el);
   }
 }
+function skinSwatch(key) {
+  const sk = SKINS[key], sw = document.createElement('div');
+  sw.className = 'swatch';
+  sw.style.background = typeof sk.preview === 'string' ? sk.preview : sk.preview[scheme()];
+  [[2, 1], [8, 3], [128, 7]].forEach(([v, lv]) => {
+    const s = tileStyle(key, lv), b = document.createElement('b');
+    b.textContent = v; b.style.background = s.bg; b.style.color = s.fg;
+    if (key === 'neon') { b.style.border = '1.5px solid ' + s.glow; b.style.boxShadow = '0 0 6px ' + s.glow; }
+    if (key === 'glass' || key === 'millennium') { b.style.borderRadius = '8px'; b.style.boxShadow = 'inset 0 1px 0 rgba(255,255,255,.6)'; }
+    if (key === 'heisei') b.style.border = '1.5px solid #2a1e1a';
+    if (key === 'romance') b.style.boxShadow = '0 0 0 1px #c9a24a';
+    if (key === 'littledays') b.style.borderRadius = '10px';
+    if (key === 'showa') b.style.boxShadow = '0 0 6px ' + s.solid;
+    sw.appendChild(b);
+  });
+  return sw;
+}
+// 设置里只显示免费 + 已购买的皮肤，最后一张卡去商店看更多
 function renderSkins() {
   const box = $('skins');
   box.innerHTML = '';
   for (const key in SKINS) {
-    const sk = SKINS[key], card = document.createElement('button'), sw = document.createElement('div');
+    if (!skinOwned(key)) continue;
+    const card = document.createElement('button'), label = document.createElement('span');
     card.className = 'skin-card' + (key === settings.skin ? ' active' : '');
-    sw.className = 'swatch';
-    sw.style.background = typeof sk.preview === 'string' ? sk.preview : sk.preview[scheme()];
-    [[2, 1], [8, 3], [128, 7]].forEach(([v, lv]) => {
-      const s = tileStyle(key, lv), b = document.createElement('b');
-      b.textContent = v; b.style.background = s.bg; b.style.color = s.fg;
-      if (key === 'neon') { b.style.border = '1.5px solid ' + s.glow; b.style.boxShadow = '0 0 6px ' + s.glow; }
-      if (key === 'glass') { b.style.borderRadius = '8px'; b.style.boxShadow = 'inset 0 1px 0 rgba(255,255,255,.6)'; }
-      sw.appendChild(b);
-    });
-    const label = document.createElement('span');
     label.textContent = t('skin.' + key);
-    card.append(sw, label);
+    card.append(skinSwatch(key), label);
     card.onclick = () => { settings.skin = key; applySkin(); renderSkins(); saveSettings(); haptic('select'); };
+    box.appendChild(card);
+  }
+  if (Object.keys(SKINS).some(k => !skinOwned(k))) {
+    const card = document.createElement('button'), sw = document.createElement('div'), label = document.createElement('span');
+    card.className = 'skin-card more'; sw.className = 'swatch more'; sw.textContent = '🛍️';
+    label.textContent = t('moreSkins');
+    card.append(sw, label);
+    card.onclick = () => openPage(pageShop, 'skinsTab');
     box.appendChild(card);
   }
 }
 /* ====== 看板娘 ====== */
-const mascot = S.createMascot($('dock'), { L, onTap:() => haptic('impact', 'light') });
+// 点角色：轻震 + 角色专属的合成音（tapSound 写在 character.json，如 "tap.harp"）
+const mascot = S.createMascot($('dock'), { L, onTap:() => { haptic('impact', 'light'); const ch = characters[currentMascotId()]; if (ch && ch.tapSound) Sound.play(ch.tapSound); } });
 const characters = {};
 let mascotIds = [];
 const KEY_OWNED = 'so2048_owned';
@@ -739,7 +838,7 @@ function renderMotion() {
   [[0, 'motionOff'], [.5, 'motionLow'], [1, 'motionFull']].forEach(([v, k]) => {
     const b = document.createElement('button');
     b.textContent = t(k); b.className = settings.motion === v ? 'on' : '';
-    b.onclick = () => { settings.motion = v; mascot.setMotion(v); saveSettings(); renderMotion(); mascot.kick(.3, 200); };
+    b.onclick = () => { settings.motion = v; mascot.setMotion(v); saveSettings(); renderMotion(); applySkin(); mascot.kick(.3, 200); };
     box.appendChild(b);
   });
 }
@@ -781,11 +880,17 @@ function renderShop(tab) {
     currentMascot:() => currentMascotId(),
     buyMascot:async ch => buyMascot(ch),
     useMascot:async id => { await useMascot(id); saveSettings(); haptic('select'); mascot.emit('enter'); },
-    skins:() => Object.keys(SKINS).map(k => ({ id:k, name:t('skin.' + k),
-      preview:'<div class="swatch" style="background:' + (typeof SKINS[k].preview === 'string' ? SKINS[k].preview : SKINS[k].preview[scheme()]) + '">' +
-        [[2, 1], [8, 3], [128, 7]].map(([v, lv]) => { const st = tileStyle(k, lv); return '<b style="background:' + st.bg + ';color:' + st.fg + (k === 'neon' ? ';border:1.5px solid ' + st.glow : '') + '">' + v + '</b>'; }).join('') + '</div>' })),
+    skins:() => Object.keys(SKINS).map(k => ({ id:k, name:t('skin.' + k), product:SKINS[k].product || null, owned:skinOwned(k), preview:skinSwatch(k).outerHTML })),
+    previewSkin:k => previewSkin(k),
     currentSkin:() => settings.skin,
     useSkin:k => { settings.skin = k; applySkin(); saveSettings(); haptic('select'); },
+    buyProduct:async (id, name) => {   // 皮肤 / 套装
+      const p = products.find(x => x.id === id);
+      if (!p || !await confirmBuy(name, p.price)) return false;
+      const ok = await purchase(p, name);
+      if (ok) { renderSkins(); renderMascots(); }
+      return ok;
+    },
   }, shopTab);
 }
 async function openPage(pg, tab) {

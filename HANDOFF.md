@@ -1,7 +1,7 @@
 # So 2048! · 开发交接文档
 
 > 给接手的 Claude 会话：请先通读本文件，再开始工作。本文件记录了代码里看不出来的东西：工作方式、已做的决定、当前进度和约定。
-> 最后更新：2026-12-05 · 当前版本 **v0.4.12**
+> 最后更新：2026-12-05 · 当前版本 **v0.4.13**
 
 ---
 
@@ -94,6 +94,14 @@ tools/align_portraits.py  半身立绘六表情自动对齐脚本
 - `character.json` = 本体（name/type/gender/台词）+ `looks` 外观数组。可选择的单位是外观，ID 为 `角色/外观`（如 `kurosawa/heisei`）。
 - 外观字段：`series`、`style`（`jelly` 果冻占位 / `art` 立绘）、`frame`（`full` 全身 / `bust` 半身）、`motion`（`{style:'calm', fade:0}`）、`unlock`（`free` / `stars`+`product` / `achievement`）、`badges`（`limited` + `until`、`new`）、`listedAt`（14 天内自动 NEW）、`dialogue`（外观专属台词）。
 - 看板娘与看板郎两个开关**互斥**，各自记住所选外观。
+- `layers.talk`：说话口型帧。`true` = 所有表情；数组 = 只有这些表情会张嘴（v0.4.13 起 糯糯/墨墨/小雪/秋奈/莱昂 为 `["normal","happy"]`，文件 `<表情>_talk.webp`）。打字期间每 120–160ms 张合一次，按“当前表情”取图。黑泽暂缓（没有正脸张嘴图）。生成工具：`tools/make_talk_frames.py`（把张嘴表情的嘴部移植到闭嘴表情上，含局部对位、肤色校正、羽化）。
+- `tapSound`（本体字段）：点角色时的合成音，名字对应 app.js `Sound` 里的 `tap.*`（harp/snap/type/chime/squeak/clink/boing/clank/ting/bloop）。不是配音。
+
+### UI 皮肤
+- 登记在 `core/app.js` 的 `SKINS`；样式在 `core/skins.css` 的 `body[data-skin=xxx]`。
+- 免费：classic / glass / neon。系列皮肤（付费，v0.4.13）：`littledays` 49⭐、`millennium` / `heisei` / `showa` / `romance` 各 79⭐。字段：`product`、`pal`（11 级方块色，文字深浅按亮度自动）、`dark`、`gloss`、`ambient`（常驻背景粒子：花瓣/雪花/星光/爱心，`core/particles.js` 的 `createAmbient`，低动效减半、关动效关闭）、`shapes`（合成粒子：3 花瓣/4 雪花/5 爱心）、`sound`（合成音 chime/fm/epiano/harp/squeak，五声音阶随等级升高；只替换默认的“啵”，主题世界的特色音效不变）。
+- 未拥有的付费皮肤自动退回 classic；设置里只显示免费 + 已拥有 + 「更多皮肤」入口；商店可「试穿 6 秒」（不保存）。
+- 套装（149⭐，小小日常 119⭐）= 角色 + 同系列皮肤。已拥有其中任何一件就不再卖（前端显示提示，服务端 `preBuyCheck` 也拦截）。
 
 ### 商品
 - 价格只写在 `config/products.json`；服务端每 5 分钟读一次。
@@ -151,13 +159,16 @@ tools/align_portraits.py  半身立绘六表情自动对齐脚本
 
 ## 7. 当前状态与待办（按优先级）
 
+**v0.4.13 已完成**：5 个角色说话口型（normal/happy）· 5 套系列皮肤 · 5 个套装 · 角色点击音 · 皮肤试穿。服务端 worker.js 有小改动（套装重复购买拦截），需要在 Cloudflare 重新粘贴部署。
+
 **进行中**
 - ⚠️ 老板在 `PAY_TESTERS` 里：他本人购买会**真实扣 Stars**（商店不显示测试横幅）；其他玩家是测试模式
 - [ ] 真实支付验证：老板已测到弹出 Stars 付款窗口；还需完成付款 1⭐（测试商品 `item.undo.test`）→ 确认到账 → 在管理后台退款
 
 **下一步候选**
 - [ ] PCB 正式美术（15 张元件图，`assets/pcb/2.webp`…；电阻从 v0.2 等到现在 💀）
-- [ ] 「平成旧梦」UI 皮肤（褪色胶片配色、CRT 扫描线、樱花粒子、90 年代对话框），与黑泽组成第一个完整系列；套装 149⭐
+- [ ] 眨眼（每角色补 1 张闭眼图，用差分贴片）、视线变化、3 关键帧小剧场动画
+- [ ] 黑泽的说话口型（需要正脸张嘴图）；其他表情（惊讶/思考等）的口型
 - [ ] 各年代系列继续扩充角色（预留商品位 `mascot.retro90.2–4` 可改用）
 - [ ] 名画之境系列（商品位 `mascot.masterpiece.1–4`）
 - [ ] 排行榜（服务器分配种子 + 重放验证；纯净榜/休闲榜）

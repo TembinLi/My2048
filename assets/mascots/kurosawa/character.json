@@ -19,6 +19,7 @@
   },
   "color": "#c9a98a",
   "accent": "#7a2f3f",
+  "tapSound": "tap.type",
   "looks": [
     {
       "id": "heisei",

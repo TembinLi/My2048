@@ -20,6 +20,7 @@
   "accent": "#e0a000",
   "accessory": "helmet",
   "gender": "m",
+  "tapSound": "tap.clank",
   "looks": [
     {
       "id": "default",

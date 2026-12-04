@@ -19,6 +19,7 @@
   "gender": "f",
   "color": "#cfc6e8",
   "accent": "#2e3a7a",
+  "tapSound": "tap.chime",
   "looks": [
     {
       "id": "default",
@@ -36,7 +37,13 @@
       },
       "rarity": "rare",
       "badges": [],
-      "listedAt": "2026-12-05"
+      "listedAt": "2026-12-05",
+      "layers": {
+        "talk": [
+          "normal",
+          "happy"
+        ]
+      }
     }
   ]
 }

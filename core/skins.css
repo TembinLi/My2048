@@ -415,3 +415,112 @@ body[data-scheme=dark] .dock[data-frame=bust] .m-img,body[data-skin=neon] .dock[
 .mcard.more{justify-content:center;border:2px dashed rgba(127,127,127,.35);background:transparent}
 .mcard.more .more-ico{display:grid;place-items:center;font-size:26px}
 .mcard.more b{font-size:11px;text-align:center}
+
+/* =====================================================================
+   系列皮肤（付费）：每套 = 配色 + 棋盘 + 方块 + 背景纹理 + 对话框 + 常驻粒子(app.js) + 音效(app.js)
+   ===================================================================== */
+.ambient{position:fixed;inset:0;z-index:-1;pointer-events:none}
+body[data-skin] .app::after{content:none}
+
+/* ---------- 📼 平成旧梦 · 1990 年代：褪色胶片、赛璐珞平涂、CRT 扫描线、樱花 ---------- */
+body[data-skin=heisei]{
+  --page:#1f2b33;--text:#efe6d2;--title:#f6edda;--muted:#cdbf9f;--hint:#9fb3b0;
+  --panel:#d8ccb4;--panel-text:#2a1e1a;--btn:#3d5a5e;--btn-text:#f6edda;
+  --accent:#b5654a;--accent-solid:#c9714f;--accent-text:#fff8ec;
+  --board-bg:#d8ccb4;--cell-bg:#c6b796;--chip:#3d5a5e;--chip-text:#f6edda;
+  --board-shadow:6px 6px 0 rgba(0,0,0,.45);--board-border:3px solid #2a1e1a;--panel-shadow:3px 3px 0 rgba(0,0,0,.4);
+  --tile-shadow:3px 3px 0 rgba(42,30,26,.55);--round:.06;--blur:none;
+  --overlay:rgba(31,43,51,.82);--sheet:#263640;--trace:rgba(42,30,26,.35);--trace-hot:#c9714f;
+  --bubble:linear-gradient(#2b4fa8,#14286b);--bubble-text:#fff;--bubble-line:#fff;
+  background-image:radial-gradient(ellipse at 50% -10%,rgba(201,113,79,.25),transparent 60%),linear-gradient(#24343d,#18232a);
+}
+body[data-skin=heisei]::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;
+  background:repeating-linear-gradient(rgba(0,0,0,.13) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+body[data-skin=heisei]::before{content:"";position:fixed;inset:-50%;pointer-events:none;z-index:49;opacity:.08;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain 1s steps(4) infinite}
+@keyframes grain{25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}}
+body[data-skin=heisei] .tile .in{border:2px solid #2a1e1a;font-family:"Arial Black","Helvetica Neue",sans-serif}
+body[data-skin=heisei] .cells i{box-shadow:inset 2px 2px 0 rgba(42,30,26,.15)}
+body[data-skin=heisei] .m-bubble{border-radius:6px;border-width:3px;box-shadow:0 0 0 3px #0b1640,4px 4px 0 rgba(0,0,0,.4);text-shadow:1px 1px 0 #0b1640}
+body[data-skin=heisei] .m-bubble::before{border-right-color:#fff}
+body[data-skin=heisei] .m-bubble::after{border-right-color:#2b4fa8}
+body[data-skin=heisei] h1{text-shadow:3px 3px 0 #b5654a}
+
+/* ---------- ❄️ 千禧恋曲 · 2000 年代：淡紫蓝磨砂玻璃、视觉小说对话框、飘雪 ---------- */
+body[data-skin=millennium]{
+  --page:#e4e3f6;--text:#3a4370;--title:#2e3a7a;--muted:#6f78a8;--hint:#7f88b5;
+  --panel:rgba(255,255,255,.55);--panel-text:#2e3a7a;--btn:rgba(255,255,255,.6);--btn-text:#2e3a7a;
+  --accent:linear-gradient(135deg,#8fa6ff,#b79cff);--accent-solid:#8f9cff;--accent-text:#fff;
+  --board-bg:rgba(255,255,255,.42);--cell-bg:rgba(255,255,255,.45);--chip:rgba(255,255,255,.65);--chip-text:#2e3a7a;
+  --board-shadow:0 18px 50px rgba(80,90,170,.25),inset 0 1px 0 #fff;--board-border:1.5px solid rgba(255,255,255,.9);
+  --panel-shadow:0 4px 14px rgba(80,90,170,.15),inset 0 1px 0 #fff;
+  --tile-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 4px 10px rgba(80,90,170,.18);--round:.2;--blur:blur(14px) saturate(140%);
+  --overlay:rgba(228,227,246,.7);--sheet:rgba(240,240,252,.92);--trace:rgba(46,58,122,.25);--trace-hot:#8f9cff;
+  --bubble:linear-gradient(rgba(74,94,176,.92),rgba(42,56,122,.94));--bubble-text:#fff;--bubble-line:rgba(255,255,255,.85);
+  background-image:linear-gradient(180deg,#eceaf9,#d3dcf3 70%,#cbd6f0);
+}
+body[data-skin=millennium] .tile .in{border:1px solid rgba(255,255,255,.85)}
+body[data-skin=millennium] .m-bubble{border-radius:12px;box-shadow:0 8px 24px rgba(42,56,122,.35)}
+body[data-skin=millennium] .m-bubble::before{border-right-color:rgba(255,255,255,.85)}
+body[data-skin=millennium] .m-bubble::after{border-right-color:#4a5eb0}
+
+/* ---------- 🌃 昭和之夜 · 1980 年代：霓虹都市夜、亮面磁带方块、星光 ---------- */
+body[data-skin=showa]{
+  --page:#0d0b24;--text:#f3e8ff;--title:#fff;--muted:#b9a8e6;--hint:#9d8fd0;
+  --panel:#1a1440;--panel-text:#ffe9ff;--btn:#231b52;--btn-text:#ffe9ff;
+  --accent:linear-gradient(135deg,#ff5fb2,#ffb347);--accent-solid:#ff5fb2;--accent-text:#1a0820;
+  --board-bg:#17113a;--cell-bg:#221a50;--chip:#231b52;--chip-text:#4ff0ff;
+  --board-shadow:0 0 0 2px #ff5fb2,0 0 26px rgba(255,95,178,.45),0 0 60px rgba(79,240,255,.15);--panel-shadow:0 0 0 1px #3b2f7a;
+  --tile-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 0 14px var(--glow);--round:.14;--blur:none;
+  --overlay:rgba(13,11,36,.82);--sheet:#140f33;--trace:rgba(79,240,255,.3);--trace-hot:#ff5fb2;
+  --bubble:#120d2e;--bubble-text:#ffe9ff;--bubble-line:#4ff0ff;
+  background-image:linear-gradient(180deg,#0d0b24 0%,#1d1150 55%,#47215e 82%,#ff5fb2 140%);
+}
+body[data-skin=showa]::after{content:"";position:fixed;left:0;right:0;bottom:0;height:22vh;pointer-events:none;z-index:-1;opacity:.55;
+  background:linear-gradient(transparent 0 30%,#0a0820 30%) ,
+    linear-gradient(90deg,transparent 0 4%,#0a0820 4% 9%,transparent 9% 12%,#0a0820 12% 15%,transparent 15% 19%,#0a0820 19% 26%,transparent 26% 30%,#0a0820 30% 34%,transparent 34% 41%,#0a0820 41% 47%,transparent 47% 52%,#0a0820 52% 58%,transparent 58% 63%,#0a0820 63% 70%,transparent 70% 76%,#0a0820 76% 82%,transparent 82% 88%,#0a0820 88% 95%,transparent 95%);
+  -webkit-mask:linear-gradient(transparent,#000 40%);mask:linear-gradient(transparent,#000 40%)}
+body[data-skin=showa] .tile .in{text-shadow:0 0 8px rgba(255,255,255,.7)}
+body[data-skin=showa] h1{color:#fff;text-shadow:0 0 10px #ff5fb2,0 0 26px #ff5fb2,0 0 40px #4ff0ff}
+body[data-skin=showa] .m-bubble{box-shadow:0 0 14px rgba(79,240,255,.55),inset 0 0 10px rgba(79,240,255,.2);border-radius:10px}
+
+/* ---------- 🌹 昭和浪漫 · 1970 年代：少女漫画网点纸、金色花边、玫瑰花瓣 ---------- */
+body[data-skin=romance]{
+  --page:#f7efe0;--text:#6b2737;--title:#7a2a3e;--muted:#a8707c;--hint:#b08a78;
+  --panel:#fffaf0;--panel-text:#7a2a3e;--btn:#fffaf0;--btn-text:#7a2a3e;
+  --accent:linear-gradient(135deg,#d4708a,#c9a24a);--accent-solid:#c45f7c;--accent-text:#fff;
+  --board-bg:#fffaf0;--cell-bg:#f3e6cc;--chip:#f3e2c8;--chip-text:#7a2a3e;
+  --board-shadow:0 0 0 2px #fffaf0,0 0 0 4px #c9a24a,0 0 0 6px #fffaf0,0 0 0 7px #c9a24a,0 12px 30px rgba(122,42,62,.18);
+  --panel-shadow:0 0 0 1.5px #c9a24a;--tile-shadow:0 0 0 1.5px #c9a24a,0 3px 8px rgba(122,42,62,.15);--round:.16;--blur:none;
+  --overlay:rgba(247,239,224,.8);--sheet:#fffaf0;--trace:rgba(201,162,74,.45);--trace-hot:#c45f7c;
+  --bubble:#fffaf6;--bubble-text:#6b2737;--bubble-line:#d4a5b0;
+  background-image:radial-gradient(rgba(196,95,124,.12) 1px,transparent 1.4px),radial-gradient(ellipse at 50% 0%,rgba(255,214,224,.7),transparent 60%);
+  background-size:7px 7px,100% 100%;
+}
+body[data-skin=romance] .tile .in,body[data-skin=romance] h1,body[data-skin=romance] .m-bubble{font-family:Georgia,"Times New Roman","Songti SC","STSong",serif}
+body[data-skin=romance] h1{font-style:italic;text-shadow:0 2px 0 #f3d9a0}
+body[data-skin=romance] .m-bubble{border-radius:22px;border-style:double;border-width:4px}
+
+/* ---------- 🎀 小小日常：马卡龙粉彩、软软的方块、小爱心 ---------- */
+body[data-skin=littledays]{
+  --page:#fff0f5;--text:#7a4a52;--title:#8a4f5c;--muted:#c48a97;--hint:#c49aa4;
+  --panel:#ffffff;--panel-text:#8a4f5c;--btn:#ffffff;--btn-text:#8a4f5c;
+  --accent:linear-gradient(135deg,#ff9fc4,#ffc78e);--accent-solid:#ff8fb8;--accent-text:#fff;
+  --board-bg:#ffd9e6;--cell-bg:#ffeaf1;--chip:#ffffff;--chip-text:#c45f7c;
+  --board-shadow:0 0 0 4px #fff,0 14px 30px rgba(255,143,184,.3);--panel-shadow:0 3px 0 #ffd0df;
+  --tile-shadow:inset 0 -4px 0 rgba(122,74,82,.1),inset 0 3px 0 rgba(255,255,255,.9),0 3px 6px rgba(255,143,184,.25);--round:.3;--blur:none;
+  --overlay:rgba(255,240,245,.8);--sheet:#fff;--trace:rgba(255,143,184,.4);--trace-hot:#ff8fb8;
+  --bubble:#fff;--bubble-text:#7a4a52;--bubble-line:#ffb3cb;
+  background-image:radial-gradient(#ffd6e4 2.5px,transparent 3px),linear-gradient(#fff0f5,#fdf3e7);
+  background-size:26px 26px,100% 100%;
+}
+body[data-skin=littledays] .m-bubble{border-radius:24px;border-width:3px}
+body[data-skin=littledays] .tile .in{font-family:"Arial Rounded MT Bold","SF Pro Rounded","Hiragino Maru Gothic ProN",sans-serif}
+.swatch.more{min-width:88px;min-height:36px;justify-content:center;align-items:center;font-size:20px;background:var(--chip)}
+.skin-card.more span{opacity:.75}
+.shop-card .btn.alt{margin-top:4px;padding:6px 8px;font-size:12px;font-weight:700;background:transparent;color:var(--text);border:1.5px dashed var(--accent-solid)}
+.shop-card .shop-icon .swatch{transform:scale(1.05)}
+body[data-skin=heisei] .score span{color:#7a5a44}
+body[data-skin=romance] .score span{color:#b0807a}
+body[data-skin=littledays] .score span{color:#d08aa0}

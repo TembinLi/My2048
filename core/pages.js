@@ -92,6 +92,7 @@ window.So2048 = window.So2048 || {};
       const b = el('button', 'btn ' + (opts.accent ? 'accent' : ''), btnText);
       if (onClick) b.onclick = onClick; else b.disabled = true;
       c.append(ic, el('b', null, name), el('small', null, sub || ''), b);
+      if (opts.alt) { const a = el('button', 'btn ghost alt', opts.alt.text); a.onclick = opts.alt.onClick; c.appendChild(a); }
       if (opts.tag) c.appendChild(el('span', 'card-tag', opts.tag));
       if (opts.badges && opts.badges.length) {
         const bx = el('div', 'badges');
@@ -156,33 +157,43 @@ window.So2048 = window.So2048 || {};
         for (const u of cat.upcoming) card('<div class="teaser">' + u.icon + '</div>', ctx.L(u.name), ctx.L(u.desc), ctx.t('soon'), null, { cls: 'soon' });
       }
     } else if (tab === 'skinsTab') {
+      const skins = ctx.skins(), cur = ctx.currentSkin();
+      const useBtn = s => (s.id === cur ? [ctx.t('inUse'), null] : [ctx.t('use'), () => { ctx.useSkin(s.id); rerender(); }]);
       header('🎨', ctx.L(cat.tiers.basic && cat.tiers.basic.name), 'basic', ctx.t('freeTag'), '');
-      for (const s of ctx.skins()) {
-        const cur = s.id === ctx.currentSkin();
-        card(s.preview, s.name, ctx.t('free'), cur ? ctx.t('inUse') : ctx.t('use'),
-          cur ? null : () => { ctx.useSkin(s.id); rerender(); }, { cls: cur ? 'active' : '' });
+      for (const s of skins.filter(x => !x.product)) {
+        const [txt, fn] = useBtn(s);
+        card(s.preview, s.name, ctx.t('free'), txt, fn, { cls: s.id === cur ? 'active' : '' });
       }
-      const prem = cat.skins.filter(x => x.tier !== 'basic');
-      if (prem.length) {
-        header('✨', ctx.t('premiumSkins'), null, '', '');
-        for (const s of prem) {
-          const pr = priceOf(s.product);
-          card('<div class="teaser">' + (s.icon || '🎨') + '</div>', ctx.L(s.name), ctx.L(s.desc),
-            (pr ? '⭐ ' + pr : '') + (s.status === 'soon' ? ' · ' + ctx.t('soon') : ''), null, { cls: 'soon', tag: ctx.L(cat.tiers[s.tier] && cat.tiers[s.tier].name) });
+      // 系列皮肤：配色 + 棋盘 + 背景粒子 + 合成音，可先试穿 6 秒
+      const paid = cat.skins.filter(x => x.product && x.status === 'live');
+      if (paid.length) {
+        header('✨', ctx.t('seriesSkins'), null, '', ctx.t('seriesSkinsDesc'));
+        for (const cs of paid) {
+          const s = skins.find(x => x.id === cs.id); if (!s) continue;
+          const pr = priceOf(cs.product), tierTag = ctx.L(cat.tiers[cs.tier] && cat.tiers[cs.tier].name);
+          if (s.owned) {
+            const [txt, fn] = useBtn(s);
+            card(s.preview, ctx.L(cs.name), '✓ ' + ctx.t('owned'), txt, fn, { cls: s.id === cur ? 'active' : '', tag: tierTag });
+          } else {
+            card(s.preview, ctx.L(cs.name), ctx.L(cs.desc), '⭐ ' + pr,
+              async () => { if (await ctx.buyProduct(cs.product, ctx.L(cs.name))) { ctx.useSkin(cs.id); rerender(); } },
+              { accent: true, cls: 'paid', tag: tierTag, alt: { text: '👀 ' + ctx.t('tryOn'), onClick: () => ctx.previewSkin(cs.id) } });
+          }
         }
       }
-      if (cat.bundles.length) {
-        header('🎁', ctx.t('bundles'), null, '', '');
-        for (const b of cat.bundles) {
-          const pr = priceOf(b.id);
-          const full = b.items.reduce((sum, it) => {
-            const [type, id] = it.split(':');
-            const pid = type === 'mascot' ? (ctx.mascots().find(m => m.id === id) || {}).productId : (cat.skins.find(x => x.id === id) || {}).product;
-            return sum + (priceOf(pid) || 0);
-          }, 0);
-          card('<div class="teaser">' + (b.icon || '🎁') + '</div>', ctx.L(b.name), ctx.L(b.desc),
-            (pr ? '⭐ ' + pr : '') + (b.status === 'soon' ? ' · ' + ctx.t('soon') : ''), null,
-            { cls: 'soon', tag: full > pr ? ctx.t('saveStars', { n: full - pr }) : '' });
+      // 套装：角色 + 皮肤，比分开买便宜；已拥有其中任何一件就不再卖（避免重复花钱）
+      const bundles = cat.bundles.filter(b => b.status === 'live');
+      if (bundles.length) {
+        header('🎁', ctx.t('bundles'), null, '', ctx.t('bundlesDesc'));
+        for (const b of bundles) {
+          const p = ctx.products.find(x => x.id === b.id); if (!p) continue;
+          const items = p.items || [], full = items.reduce((sum, id) => sum + (priceOf(id) || 0), 0);
+          const have = items.filter(id => ctx.owned(id)).length, name = ctx.L(b.name);
+          const tag = full > p.price ? ctx.t('saveStars', { n: full - p.price }) : '';
+          if (ctx.owned(b.id) || have === items.length) card('<div class="teaser">' + b.icon + '</div>', name, '✓ ' + ctx.t('owned'), ctx.t('owned'), null, { cls: 'active' });
+          else if (have) card('<div class="teaser">' + b.icon + '</div>', name, ctx.t('bundlePartOwned'), '⭐ ' + p.price, null, { cls: 'soon' });
+          else card('<div class="teaser">' + b.icon + '</div>', name, ctx.L(b.desc), '⭐ ' + p.price,
+            async () => { if (await ctx.buyProduct(b.id, name)) rerender(); }, { accent: true, cls: 'paid', tag });
         }
       }
     } else {

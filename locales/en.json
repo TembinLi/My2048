@@ -114,5 +114,17 @@
   "supportIntro": "So 2048! is made by one independent developer and two AIs. Support badges are purely cosmetic and never affect gameplay. Thank you! 💖",
   "thanks": "Thank you",
   "decade": "{y}s",
-  "moreChars": "More in shop"
+  "moreChars": "More in shop",
+  "skin.littledays": "Little Days",
+  "skin.millennium": "Millennium",
+  "skin.heisei": "Heisei",
+  "skin.showa": "Showa Nights",
+  "skin.romance": "Showa Romance",
+  "moreSkins": "More skins",
+  "seriesSkins": "Series skins",
+  "seriesSkinsDesc": "New board colors, background, falling particles and sounds",
+  "tryOn": "Try 6s",
+  "previewing": "Previewing {name}…",
+  "bundlesDesc": "Character + matching skin, cheaper together",
+  "bundlePartOwned": "You own part of this set — buy the rest separately"
 }

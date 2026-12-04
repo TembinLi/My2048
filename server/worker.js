@@ -1,4 +1,4 @@
-/* So 2048! · Cloudflare Worker 服务端（v0.4.10 · Telegram Stars 支付）
+/* So 2048! · Cloudflare Worker 服务端（v0.4.13 · Telegram Stars 支付）
  *
  * 部署：Cloudflare 后台 → Workers → so2048-api → Edit code → 整份替换粘贴 → Deploy
  * 绑定与变量（Worker → Settings）：
@@ -159,7 +159,12 @@ async function preBuyCheck(db, uid, p) {
   if (p.type === 'item') {
     const d = await db.prepare(`SELECT undo_bought FROM daily WHERE user_id = ? AND day = ?`).bind(uid, today()).first();
     if ((d ? d.undo_bought : 0) + (p.qty || 1) > UNDO_BUY_LIMIT_PER_DAY) return 'limit_reached';
-  } else if (await db.prepare(`SELECT 1 FROM owned WHERE user_id = ? AND product_id = ?`).bind(uid, p.id).first()) return 'already_owned';
+  } else {
+    // 套装：已拥有套装本身或其中任何一件都不再卖（避免重复花钱）
+    const ids = [p.id, ...(p.items || [])];
+    const q = await db.prepare(`SELECT 1 FROM owned WHERE user_id = ? AND product_id IN (${ids.map(() => '?').join(',')}) LIMIT 1`).bind(uid, ...ids).first();
+    if (q) return 'already_owned';
+  }
   return null;
 }
 

@@ -20,6 +20,7 @@
   "accent": "#ff7aa2",
   "accessory": "bow",
   "gender": "f",
+  "tapSound": "tap.bloop",
   "looks": [
     {
       "id": "default",

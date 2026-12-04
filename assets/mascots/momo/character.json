@@ -23,6 +23,7 @@
     "tap": "surprised",
     "over": "thinking"
   },
+  "tapSound": "tap.clink",
   "looks": [
     {
       "id": "default",
@@ -37,7 +38,13 @@
         "product": "mascot.momo"
       },
       "rarity": "common",
-      "badges": []
+      "badges": [],
+      "layers": {
+        "talk": [
+          "normal",
+          "happy"
+        ]
+      }
     }
   ]
 }

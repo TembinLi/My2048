@@ -114,5 +114,17 @@
   "supportIntro": "So 2048! は個人開発者1人と AI 2体で作っています。サポーターバッジは見た目だけで、ゲーム内容には影響しません。ありがとう！💖",
   "thanks": "ありがとう",
   "decade": "{y}年代",
-  "moreChars": "ショップで見る"
+  "moreChars": "ショップで見る",
+  "skin.littledays": "リトルデイズ",
+  "skin.millennium": "ミレニアム",
+  "skin.heisei": "平成メモリーズ",
+  "skin.showa": "昭和ナイト",
+  "skin.romance": "昭和ロマン",
+  "moreSkins": "もっと見る",
+  "seriesSkins": "シリーズスキン",
+  "seriesSkinsDesc": "盤面の色・背景・舞う粒子・効果音が変わる",
+  "tryOn": "6秒お試し",
+  "previewing": "お試し中：{name}…",
+  "bundlesDesc": "キャラ + 同シリーズのスキン、セットでお得",
+  "bundlePartOwned": "一部を所持済み — 残りは単品購入がお得"
 }

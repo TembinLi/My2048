@@ -114,5 +114,17 @@
   "supportIntro": "So 2048! 由一位獨立開發者和兩個 AI 共同打造。支援徽章純屬裝飾，不影響任何遊戲內容。謝謝你！💖",
   "thanks": "謝謝支援",
   "decade": "{y}年代",
-  "moreChars": "去商店看更多"
+  "moreChars": "去商店看更多",
+  "skin.littledays": "小小日常",
+  "skin.millennium": "千禧戀曲",
+  "skin.heisei": "平成舊夢",
+  "skin.showa": "昭和之夜",
+  "skin.romance": "昭和浪漫",
+  "moreSkins": "更多皮膚",
+  "seriesSkins": "系列皮膚",
+  "seriesSkinsDesc": "換棋盤配色、背景、飄落粒子和合成音效",
+  "tryOn": "試穿 6 秒",
+  "previewing": "試穿中：{name}…",
+  "bundlesDesc": "角色 + 同系列皮膚，一起買更划算",
+  "bundlePartOwned": "你已擁有其中一部分，單獨購買剩下的更划算"
 }

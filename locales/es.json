@@ -114,5 +114,17 @@
   "supportIntro": "So 2048! lo hacen un desarrollador independiente y dos IA. Las insignias son solo estéticas y no afectan al juego. ¡Gracias! 💖",
   "thanks": "Gracias",
   "decade": "Años {yy}",
-  "moreChars": "Ver más en la tienda"
+  "moreChars": "Ver más en la tienda",
+  "skin.littledays": "Pequeños Días",
+  "skin.millennium": "Milenio",
+  "skin.heisei": "Heisei",
+  "skin.showa": "Noches Showa",
+  "skin.romance": "Romance Showa",
+  "moreSkins": "Más temas",
+  "seriesSkins": "Temas de serie",
+  "seriesSkinsDesc": "Cambia colores, fondo, partículas y sonidos",
+  "tryOn": "Probar 6 s",
+  "previewing": "Probando {name}…",
+  "bundlesDesc": "Personaje + tema a juego, más barato juntos",
+  "bundlePartOwned": "Ya tienes parte — compra el resto por separado"
 }

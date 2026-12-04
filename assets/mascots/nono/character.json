@@ -20,6 +20,7 @@
   "accent": "#ff7aa2",
   "accessory": "bow",
   "gender": "f",
+  "tapSound": "tap.squeak",
   "looks": [
     {
       "id": "default",
@@ -31,7 +32,13 @@
         "product": "mascot.nono"
       },
       "rarity": "common",
-      "badges": []
+      "badges": [],
+      "layers": {
+        "talk": [
+          "normal",
+          "happy"
+        ]
+      }
     }
   ]
 }
