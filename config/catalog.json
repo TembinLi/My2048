@@ -126,61 +126,6 @@
       }
     },
     {
-      "id": "masterpieces",
-      "tier": "premium",
-      "status": "soon",
-      "icon": "🖼️",
-      "name": {
-        "en": "Masterpieces",
-        "zh-CN": "名画之境",
-        "zh-TW": "名畫之境",
-        "ja": "名画の世界",
-        "es": "Obras maestras",
-        "ru": "Шедевры"
-      },
-      "desc": {
-        "en": "Characters born from public-domain masterpieces",
-        "zh-CN": "从公有领域名画中走出来的角色",
-        "zh-TW": "從公有領域名畫中走出來的角色",
-        "ja": "パブリックドメインの名画から生まれたキャラクター",
-        "es": "Personajes nacidos de obras maestras de dominio público",
-        "ru": "Персонажи из шедевров общественного достояния"
-      },
-      "region": "world"
-    },
-    {
-      "id": "inksilk",
-      "tier": "premium",
-      "status": "soon",
-      "icon": "🖌️",
-      "name": {
-        "en": "Ink & Silk",
-        "zh-CN": "墨韵丹青",
-        "zh-TW": "墨韻丹青",
-        "ja": "墨韻丹青",
-        "es": "Tinta y seda",
-        "ru": "Тушь и шёлк"
-      },
-      "desc": {
-        "en": "Chinese ink-wash and traditional painting",
-        "zh-CN": "中国水墨与传统美术",
-        "zh-TW": "中國水墨與傳統美術",
-        "ja": "中国の水墨画と伝統美術",
-        "es": "Tinta china y pintura tradicional",
-        "ru": "Китайская тушь и традиционная живопись"
-      },
-      "region": "china",
-      "era": 1960,
-      "style": {
-        "en": "Ink-wash",
-        "zh-CN": "水墨",
-        "zh-TW": "水墨",
-        "ja": "水墨画",
-        "es": "Tinta china",
-        "ru": "Тушь"
-      }
-    },
-    {
       "id": "showa",
       "tier": "premium",
       "status": "live",
@@ -346,8 +291,20 @@
       }
     }
   ],
-  "eraOrder": "asc",
+  "eraOrder": "desc",
   "regions": [
+    {
+      "id": "original",
+      "icon": "✨",
+      "name": {
+        "en": "Originals",
+        "zh-CN": "原创",
+        "zh-TW": "原創",
+        "ja": "オリジナル",
+        "es": "Originales",
+        "ru": "Оригинальные"
+      }
+    },
     {
       "id": "japan",
       "icon": "🇯🇵",
@@ -359,9 +316,16 @@
         "es": "Anime japonés",
         "ru": "Японская анимация"
       }
-    },
+    }
+  ],
+  "tierOrder": [
+    "basic",
+    "standard",
+    "premium",
+    "collector"
+  ],
+  "upcoming": [
     {
-      "id": "china",
       "icon": "🇨🇳",
       "name": {
         "en": "Chinese Animation",
@@ -370,30 +334,90 @@
         "ja": "中国のアニメーション",
         "es": "Animación china",
         "ru": "Китайская анимация"
+      },
+      "desc": {
+        "en": "Ink-wash, folk art, classic tales",
+        "zh-CN": "水墨、民族美术、经典故事",
+        "zh-TW": "水墨、民族美術、經典故事",
+        "ja": "水墨画、民族美術、古典物語",
+        "es": "Tinta china, arte popular, cuentos clásicos",
+        "ru": "Тушь, народное искусство, классические сказки"
       }
     },
     {
-      "id": "world",
+      "icon": "🇺🇸",
+      "name": {
+        "en": "American Animation",
+        "zh-CN": "美国动画",
+        "zh-TW": "美國動畫",
+        "ja": "アメリカのアニメーション",
+        "es": "Animación estadounidense",
+        "ru": "Американская анимация"
+      },
+      "desc": {
+        "en": "Rubber-hose cartoons, comic-book heroes",
+        "zh-CN": "橡皮管动画、美式漫画英雄",
+        "zh-TW": "橡皮管動畫、美式漫畫英雄",
+        "ja": "ラバーホース・カートゥーン、アメコミ",
+        "es": "Cartoons de manguera, héroes de cómic",
+        "ru": "Каучуковая анимация, комиксы"
+      }
+    },
+    {
+      "icon": "🇫🇷",
+      "name": {
+        "en": "French Animation",
+        "zh-CN": "法国动画",
+        "zh-TW": "法國動畫",
+        "ja": "フランスのアニメーション",
+        "es": "Animación francesa",
+        "ru": "Французская анимация"
+      },
+      "desc": {
+        "en": "Picture-book whimsy, painterly rendering",
+        "zh-CN": "绘本奇想、油画质感",
+        "zh-TW": "繪本奇想、油畫質感",
+        "ja": "絵本の幻想、油絵のような質感",
+        "es": "Fantasía de cuento, acabado pictórico",
+        "ru": "Сказочность книжек, живописная манера"
+      }
+    },
+    {
+      "icon": "🇰🇷",
+      "name": {
+        "en": "Korean Webtoon",
+        "zh-CN": "韩国漫画",
+        "zh-TW": "韓國漫畫",
+        "ja": "韓国ウェブトゥーン",
+        "es": "Webtoon coreano",
+        "ru": "Корейский вебтун"
+      },
+      "desc": {
+        "en": "Sleek proportions, modern fashion",
+        "zh-CN": "修长比例、时尚穿搭",
+        "zh-TW": "修長比例、時尚穿搭",
+        "ja": "すらりとした体型、モダンなファッション",
+        "es": "Proporciones esbeltas, moda actual",
+        "ru": "Стройные пропорции, современная мода"
+      }
+    },
+    {
       "icon": "🌍",
       "name": {
-        "en": "World Art",
-        "zh-CN": "世界艺术",
-        "zh-TW": "世界藝術",
-        "ja": "世界の美術",
-        "es": "Arte mundial",
-        "ru": "Мировое искусство"
-      }
-    },
-    {
-      "id": "original",
-      "icon": "✨",
-      "name": {
-        "en": "Originals",
-        "zh-CN": "原创",
-        "zh-TW": "原創",
-        "ja": "オリジナル",
-        "es": "Originales",
-        "ru": "Оригинальные"
+        "en": "World Masterpieces",
+        "zh-CN": "世界名画",
+        "zh-TW": "世界名畫",
+        "ja": "世界の名画",
+        "es": "Obras maestras",
+        "ru": "Шедевры мира"
+      },
+      "desc": {
+        "en": "Characters from public-domain masterpieces",
+        "zh-CN": "来自公有领域名画的角色",
+        "zh-TW": "來自公有領域名畫的角色",
+        "ja": "パブリックドメインの名画から",
+        "es": "Personajes de obras de dominio público",
+        "ru": "Персонажи из шедевров общественного достояния"
       }
     }
   ]

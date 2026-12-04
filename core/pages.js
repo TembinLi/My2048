@@ -115,12 +115,14 @@ window.So2048 = window.So2048 || {};
     } else if (tab === 'characters') {
       // 地区 → 系列（四字名 · 年代）→ 角色；即将推出的系列也放在各自地区里
       const all = ctx.mascots(), dir = cat.eraOrder === 'desc' ? -1 : 1;
-      const regions = cat.regions && cat.regions.length ? cat.regions : [{ id: 'original', icon: '✨', name: '' }];
+      const rankOf = rg => Math.min(...cat.series.filter(se => (se.region || 'original') === rg.id).map(se => (cat.tierOrder || []).indexOf(se.tier)).filter(i => i >= 0), 99);
+      const regions = (cat.regions && cat.regions.length ? cat.regions : [{ id: 'original', icon: '✨', name: '' }]).slice().sort((a, b) => rankOf(a) - rankOf(b));
       const decade = y => ctx.t('decade', { y, yy: String(y).slice(2) });
       for (const rg of regions) {
-        const list = cat.series.filter(se => (se.region || 'original') === rg.id &&
-          (se.status === 'soon' || all.some(m => m.series === se.id)))
-          .sort((a, b) => ((a.era || 0) - (b.era || 0)) * dir);
+        // 先按等级（基础 → 标准 → 高级 → 典藏），同等级内按年代（eraOrder: desc = 新的在上）
+        const rank = tr => { const i = (cat.tierOrder || ['basic', 'standard', 'premium', 'collector']).indexOf(tr); return i < 0 ? 99 : i; };
+        const list = cat.series.filter(se => (se.region || 'original') === rg.id && all.some(m => m.series === se.id))
+          .sort((a, b) => rank(a.tier) - rank(b.tier) || ((a.era || 0) - (b.era || 0)) * dir);
         if (!list.length) continue;
         const rh = el('div', 'region-head');
         rh.append(el('span', 'rh-icon', rg.icon || ''), el('b', null, ctx.L(rg.name)));
@@ -145,6 +147,13 @@ window.So2048 = window.So2048 || {};
               cur || !m.unlocked ? null : async () => { await ctx.useMascot(m.id); rerender(); }, { cls: cur ? 'active' : '', badges: m.badges });
           }
         }
+      }
+      if (cat.upcoming && cat.upcoming.length) {   // 即将推出：占位大类
+        const rh = el('div', 'region-head soon-head');
+        rh.append(el('span', 'rh-icon', '✨'), el('b', null, ctx.t('comingSeries')));
+        body.appendChild(rh);
+        newGrid();
+        for (const u of cat.upcoming) card('<div class="teaser">' + u.icon + '</div>', ctx.L(u.name), ctx.L(u.desc), ctx.t('soon'), null, { cls: 'soon' });
       }
     } else if (tab === 'skinsTab') {
       header('🎨', ctx.L(cat.tiers.basic && cat.tiers.basic.name), 'basic', ctx.t('freeTag'), '');

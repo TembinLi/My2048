@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 const S = window.So2048;
-const VERSION = '0.4.11';
+const VERSION = '0.4.12';
 
 /* ====== 配置：以后主要改这里 ====== */
 const CONFIG = {
@@ -670,7 +670,7 @@ function renderMascots() {
   for (const g of ['f', 'm']) {
     const box = $(g === 'f' ? 'mascotsF' : 'mascotsM');
     box.innerHTML = '';
-    for (const id of mascotIds.filter(x => genderOf(x) === g)) {
+    for (const id of mascotIds.filter(x => genderOf(x) === g && isUnlocked(characters[x]))) {   // 设置里只显示已拥有的角色
       const ch = characters[id] || { id }, open = isUnlocked(ch), u = ch.unlock || {};
       const card = document.createElement('button'), mp = document.createElement('div'), b = document.createElement('b'), sm = document.createElement('small');
       const active = id === (g === 'f' ? settings.mascotF : settings.mascotM);
@@ -699,6 +699,12 @@ function renderMascots() {
       };
       box.appendChild(card);
     }
+    const more = document.createElement('button');   // 未拥有的角色去商店看
+    more.className = 'mcard more';
+    more.innerHTML = '<div class="mp more-ico">🛍️</div>';
+    const mb = document.createElement('b'); mb.textContent = t('moreChars'); more.appendChild(mb);
+    more.onclick = () => openPage(pageShop, 'characters');
+    box.appendChild(more);
   }
   renderMascotSwitches();
 }

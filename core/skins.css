@@ -409,3 +409,9 @@ body[data-scheme=dark] .dock[data-frame=bust] .m-img,body[data-skin=neon] .dock[
 .region-head{display:flex;align-items:center;gap:8px;margin:22px 2px 2px;padding-bottom:6px;border-bottom:2px solid rgba(127,127,127,.18)}
 .region-head .rh-icon{font-size:22px}
 .region-head b{font-size:18px;font-weight:900;color:var(--title);letter-spacing:.02em}
+/* 半身立绘：保留原比例（不裁两侧），底部对齐；渐隐缩短，保留更多身体 */
+.m-holder .m-img{object-fit:contain;object-position:50% 100%}
+.dock[data-frame=bust] .m-img{-webkit-mask-image:linear-gradient(#000 88%,transparent);mask-image:linear-gradient(#000 88%,transparent)}
+.mcard.more{justify-content:center;border:2px dashed rgba(127,127,127,.35);background:transparent}
+.mcard.more .more-ico{display:grid;place-items:center;font-size:26px}
+.mcard.more b{font-size:11px;text-align:center}

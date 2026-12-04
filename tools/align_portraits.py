@@ -44,7 +44,8 @@ def estimate(ref, cand):
     inl=inl.ravel().astype(bool); s=math.hypot(M[0,0],M[1,0]); ang=math.degrees(math.atan2(M[1,0],M[0,0]))
     t=(p1[inl]-s*p2[inl]).mean(axis=0)    # 只用缩放+平移（不旋转，保留表情的歪头）
     return s,float(t[0]),float(t[1]),int(inl.sum()),len(good),ang
-def process(cid, src, out_h, top_pad=.045, fade=.06):
+def process(cid, src, out_h, top_pad=.045, fade=.06, keep_width=True):
+    # keep_width=True：保留整幅宽度（头发宽的角色不会被切掉两侧），显示时会等比缩放、底部对齐
     out_dir=f'assets/mascots/{cid}'; os.makedirs(out_dir,exist_ok=True)
     imgs={k:clean(np.asarray(Image.open(f'{src}/{k}.png').convert('RGBA'))) for k in ORDER}
     ref=imgs['normal']; H,W=ref.shape[:2]; a=ref[...,3]; ys,_=np.where(a>128); ymin=ys.min()
@@ -54,7 +55,7 @@ def process(cid, src, out_h, top_pad=.045, fade=.06):
         if k=='normal': s,tx,ty,ni,ng,ang=1.,0.,0.,0,0,0.
         else:
             r=estimate(ref,imgs[k]); 
-            ok = r is not None and r[3] >= 15 and .85 < r[0] < 1.22 and abs(r[5]) < 10
+            ok = r is not None and r[3] >= 25 and .85 < r[0] < 1.22 and abs(r[5]) < 10
             if ok: s,tx,ty,ni,ng,ang=r
             else:   # 兜底：用人物轮廓（头顶两侧宽度与中心）对齐
                 s,tx,ty=silhouette(ref,imgs[k]); ni,ng,ang=-1,(r[3] if r else 0),0.
@@ -63,12 +64,12 @@ def process(cid, src, out_h, top_pad=.045, fade=.06):
         im=Image.fromarray(imgs[k]).resize((int(W*s),sh),Image.LANCZOS)
         big=Image.new('RGBA',(W+1000,H+1000),(0,0,0,0)); big.alpha_composite(im,(500+int(round(tx)),500+int(round(ty))))
         aligned=big.crop((500,500,500+W,500+H))
-        cw=int(H*.75); left=cx-cw//2; tp=int(top_pad*H)
+        cw=W if keep_width else int(H*.75); left=0 if keep_width else cx-cw//2; tp=int(top_pad*H)
         crop=Image.new('RGBA',(cw,H-tp),(0,0,0,0)); crop.alpha_composite(aligned.crop((max(0,left),0,min(W,left+cw),H-tp)),(max(0,-left),0))
         out=Image.new('RGBA',(cw,H),(0,0,0,0)); out.alpha_composite(crop,(0,tp))
         arr=np.asarray(out).astype(np.float32); F=int(fade*cw); ramp=np.ones(cw,np.float32); x=np.arange(F); ramp[:F]=x/F; ramp[-F:]=(x/F)[::-1]
         arr[...,3]*=ramp[None,:]
-        out=Image.fromarray(arr.clip(0,255).astype(np.uint8),'RGBA').resize((int(out_h*.75),out_h),Image.LANCZOS)
+        out=Image.fromarray(arr.clip(0,255).astype(np.uint8),'RGBA'); out=out.resize((round(out_h*out.width/out.height),out_h),Image.LANCZOS)
         out.save(f'{out_dir}/{k}.webp','WEBP',quality=90,alpha_quality=100,method=6); outs[k]=out
         rep[k]=f's={s:.3f} dx={tx:+.0f} dy={ty:+.0f} inliers={ni}/{ng} rot={ang:+.1f}° {os.path.getsize(out_dir+"/"+k+".webp")//1024}KB'
     print(cid); [print('  ',k,v) for k,v in rep.items()]

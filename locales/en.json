@@ -113,5 +113,6 @@
   "testerOnly": "Payment test",
   "supportIntro": "So 2048! is made by one independent developer and two AIs. Support badges are purely cosmetic and never affect gameplay. Thank you! 💖",
   "thanks": "Thank you",
-  "decade": "{y}s"
+  "decade": "{y}s",
+  "moreChars": "More in shop"
 }
