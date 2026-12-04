@@ -44,7 +44,16 @@
         "es": "Uniforme Heisei",
         "ru": "Форма Хэйсэй"
       },
-      "badges": []
+      "badges": [],
+      "layers": {
+        "talk": [
+          "normal",
+          "happy"
+        ],
+        "blink": [
+          "normal"
+        ]
+      }
     }
   ]
 }

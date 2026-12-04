@@ -41,7 +41,15 @@
       "layers": {
         "talk": [
           "normal",
-          "happy"
+          "happy",
+          "thinking",
+          "sad"
+        ],
+        "blink": [
+          "normal",
+          "thinking",
+          "surprised",
+          "sad"
         ]
       }
     }

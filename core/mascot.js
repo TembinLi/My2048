@@ -147,9 +147,11 @@ window.So2048 = window.So2048 || {};
           if (holder.classList.contains('jelly')) {
             const svg = holder.firstElementChild;
             if (svg) { svg.classList.add('blink'); setTimeout(() => svg.classList.remove('blink'), 130); }
-          } else if (ch && ch.layers && ch.layers.blink) {
-            const u = S.Assets.url(imgBase(expr + '_blink')), im = holder.querySelector('img');
-            if (u && im) { const back = im.src; im.src = u; setTimeout(() => { if (im.src === u) im.src = back; }, 130); }
+          } else if (!talking && blinkList().includes(expr)) {
+            // 闭眼 ~120ms 再睁开；偶尔连眨两下更自然。说话时不眨（嘴型帧在换图）
+            const u = S.Assets.url(imgBase(expr + '_blink')), im = holder.querySelector('img:last-of-type');
+            const once = (then) => { const back = im.src; im.src = u; setTimeout(() => { if (im.src === u) im.src = back; then && then(); }, 110 + Math.random() * 40); };
+            if (u && im) once(Math.random() < .2 ? () => setTimeout(() => im.isConnected && !talking && once(), 140) : null);
           }
         }
         blinkLoop();
@@ -157,9 +159,12 @@ window.So2048 = window.So2048 || {};
     }
     // 哪些表情有说话口型帧：layers.talk 可以是 true（全部）或表情数组，如 ["normal","happy"]
     const talkList = () => { const t = ch && ch.layers && ch.layers.talk; return t === true ? EXPRS : Array.isArray(t) ? t : []; };
+    // 眨眼帧同理：layers.blink = true 或表情数组；文件 <表情>_blink.webp
+    const blinkList = () => { const t = ch && ch.layers && ch.layers.blink; return t === true ? EXPRS : Array.isArray(t) ? t : []; };
+    let talking = false;
     // 分层：说话口型
     function talk(on) {
-      clearInterval(talkT);
+      clearInterval(talkT); talking = on;
       if (holder.classList.contains('jelly')) { const svg = holder.firstElementChild; if (svg) svg.classList.toggle('talk', on); return; }
       if (!on) { render(); return; }
       if (!talkList().length) return;
@@ -253,7 +258,7 @@ window.So2048 = window.So2048 || {};
       expr = 'normal'; render();
       if (ch.style !== 'jelly') EXPRS.forEach(e => {
         S.Assets.want(myDir + e, () => { if (dir === myDir && (e === expr || e === 'normal')) render(); });
-        if (ch.layers && ch.layers.blink) S.Assets.want(myDir + e + '_blink');
+        if (blinkList().includes(e)) S.Assets.want(myDir + e + '_blink');
         if (talkList().includes(e)) S.Assets.want(myDir + e + '_talk');
       });
       current = { pri: -1, until: 0 }; lastBy = {}; lastLine = 0;   // 换角色：清空冷却

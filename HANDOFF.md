@@ -1,7 +1,7 @@
 # So 2048! · 开发交接文档
 
 > 给接手的 Claude 会话：请先通读本文件，再开始工作。本文件记录了代码里看不出来的东西：工作方式、已做的决定、当前进度和约定。
-> 最后更新：2026-12-05 · 当前版本 **v0.4.13**
+> 最后更新：2026-12-05 · 当前版本 **v0.4.14**
 
 ---
 
@@ -95,6 +95,9 @@ tools/align_portraits.py  半身立绘六表情自动对齐脚本
 - 外观字段：`series`、`style`（`jelly` 果冻占位 / `art` 立绘）、`frame`（`full` 全身 / `bust` 半身）、`motion`（`{style:'calm', fade:0}`）、`unlock`（`free` / `stars`+`product` / `achievement`）、`badges`（`limited` + `until`、`new`）、`listedAt`（14 天内自动 NEW）、`dialogue`（外观专属台词）。
 - 看板娘与看板郎两个开关**互斥**，各自记住所选外观。
 - `layers.talk`：说话口型帧。`true` = 所有表情；数组 = 只有这些表情会张嘴（v0.4.13 起 糯糯/墨墨/小雪/秋奈/莱昂 为 `["normal","happy"]`，文件 `<表情>_talk.webp`）。打字期间每 120–160ms 张合一次，按“当前表情”取图。黑泽暂缓（没有正脸张嘴图）。生成工具：`tools/make_talk_frames.py`（把张嘴表情的嘴部移植到闭嘴表情上，含局部对位、肤色校正、羽化）。
+- `layers.blink`：眨眼帧，格式同 `layers.talk`，文件 `<表情>_blink.webp`。每 2.5–6 秒眨一次（约 120ms），20% 概率连眨两下；说话时不眨。
+- 生成工具 `tools/make_face_frames.py`：GPT 在**原图上**只改眼睛/嘴（闭眼和张嘴可以画在同一张），工具自动比较差异、把眼睛和嘴分开 → 眨眼帧 + 口型帧，并写回 character.json。**重画的图不能用**（脸型会变，v0.4.14 黑泽的重画版已弃用）。
+- 黑泽是女性（她）。
 - `tapSound`（本体字段）：点角色时的合成音，名字对应 app.js `Sound` 里的 `tap.*`（harp/snap/type/chime/squeak/clink/boing/clank/ting/bloop）。不是配音。
 
 ### UI 皮肤
@@ -159,6 +162,8 @@ tools/align_portraits.py  半身立绘六表情自动对齐脚本
 
 ## 7. 当前状态与待办（按优先级）
 
+**v0.4.14 已完成**：眨眼（秋奈 6 个表情、小雪 4、莱昂 4、黑泽 normal）；口型扩充（秋奈、莱昂 6 个表情全部，小雪 4，黑泽 normal/happy）。
+
 **v0.4.13 已完成**：5 个角色说话口型（normal/happy）· 5 套系列皮肤 · 5 个套装 · 角色点击音 · 皮肤试穿。服务端 worker.js 有小改动（套装重复购买拦截），需要在 Cloudflare 重新粘贴部署。
 
 **进行中**
@@ -168,7 +173,7 @@ tools/align_portraits.py  半身立绘六表情自动对齐脚本
 **下一步候选**
 - [ ] PCB 正式美术（15 张元件图，`assets/pcb/2.webp`…；电阻从 v0.2 等到现在 💀）
 - [ ] 眨眼（每角色补 1 张闭眼图，用差分贴片）、视线变化、3 关键帧小剧场动画
-- [ ] 黑泽的说话口型（需要正脸张嘴图）；其他表情（惊讶/思考等）的口型
+- [ ] 表情帧补图（必须在原图上改）：黑泽 thinking/surprised/sad/smug 张嘴；小雪 smug 张嘴；糯糯、墨墨 全部（normal 闭眼 + thinking/sad/smug 张嘴）
 - [ ] 各年代系列继续扩充角色（预留商品位 `mascot.retro90.2–4` 可改用）
 - [ ] 名画之境系列（商品位 `mascot.masterpiece.1–4`）
 - [ ] 排行榜（服务器分配种子 + 重放验证；纯净榜/休闲榜）
