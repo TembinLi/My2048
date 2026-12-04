@@ -46,7 +46,7 @@
 浏览器打开（把 `xxx` 换成你的子域名，在 Worker 页面上能看到完整地址）：
 
 ```
-https://so2048-api.xxx.workers.dev/api/health
+https://so2048-api.tembinli888.workers.dev/api/health
 ```
 
 看到下面这样就成功了：
@@ -69,7 +69,7 @@ API_BASE: '',
 改成你的地址（结尾不要带斜杠）：
 
 ```js
-API_BASE: 'https://so2048-api.xxx.workers.dev',
+API_BASE: 'https://so2048-api.tembinli888.workers.dev',
 ```
 
 提交后等一两分钟，重新打开 Mini App 即可。
@@ -79,7 +79,7 @@ API_BASE: 'https://so2048-api.xxx.workers.dev',
 浏览器打开：
 
 ```
-https://so2048-api.xxx.workers.dev/api/admin/stats?key=你的ADMIN_KEY
+https://so2048-api.tembinli888.workers.dev/api/admin/stats?key=你的ADMIN_KEY
 ```
 
 可以看到：总玩家数、今日新增、今日活跃（DAU）、7 日活跃（WAU）、今日开局数、订单统计、热门商品。
@@ -93,3 +93,64 @@ https://so2048-api.xxx.workers.dev/api/admin/stats?key=你的ADMIN_KEY
 - **成就奖励表**：在 `worker.js` 顶部的 `REWARDS`，以后新增带奖励的成就时要同步加上
 - **中国大陆网络**：`workers.dev` 域名在大陆访问不稳定。Telegram 用户一般不受影响；以后可以给 Worker 绑定自己的域名
 - **离线兜底**：服务端连不上时，游戏会自动退回本地存档模式，不影响游玩
+
+---
+
+# v0.4.10 升级：接入真实 Stars 支付
+
+## 第 1 步：更新服务端代码
+
+Workers → `so2048-api` → **Edit code** → 全部删掉，粘贴新的 `worker.js` → **Deploy**。数据库会自动升级，原有数据不受影响。
+
+## 第 2 步：新增 5 个变量
+
+Settings → Variables and Secrets → Add：
+
+| 名称 | 类型 | 值 |
+|---|---|---|
+| `WEBHOOK_SECRET` | **Secret** | 自己编一串，只能用字母、数字、`_`、`-`，例如 `So2048_hook_xxxx` |
+| `PAY_TESTERS` | Text | 你的 Telegram 用户 ID（D1 里 orders 表 user_id 那一列） |
+| `PAYMENTS_ENABLED` | Text | `0`（先别开！只有测试员走真实支付） |
+| `SUPPORT_CONTACT` | Text | 客服联系方式，例如 `@你的用户名` |
+| `WEBAPP_URL` | Text | `https://tembinli.github.io/My2048/` |
+
+保存后打开 `/api/health`，应看到 `"webhookSecret":true, "paymentsEnabled":false, "testers":1`。
+
+## 第 3 步：上传前端
+
+照常解压覆盖上传 GitHub。这次多了两个页面：
+- `terms.html`：用户协议与隐私说明（Telegram 要求购买前能看到条款）
+- `admin.html`：管理后台
+
+## 第 4 步：设置 Telegram 推送（一次性）
+
+1. 打开 `https://tembinli.github.io/My2048/admin.html`
+2. 输入 ADMIN_KEY，点「登录 / 刷新」
+3. 点 **「设置 Telegram 推送（Webhook）+ 指令菜单」**，看到 `"ok": true` 即成功
+4. 点「查看推送状态」，`url` 应该是 `https://so2048-api.tembinli888.workers.dev/tg/webhook`
+
+现在给 @So2048Bot 发 `/start`，会收到带「开始游戏」按钮的欢迎消息；`/paysupport` 和 `/terms` 也可以用了。
+
+## 第 5 步：自己真付一笔
+
+1. 在 Telegram 里打开游戏 → 商店 → 道具，第一个是只有你能看到的 **「撤销 ×1 · 1⭐ · 支付测试」**
+2. 点购买 → 确认 → 弹出 Telegram 的 Stars 付款窗口 → 付款
+3. 几秒后提示「购买成功」，撤销 +1
+4. 在管理后台的订单列表里能看到这笔 `stars · paid`
+5. 点这笔订单右边的 **「退款」**，1⭐ 会退回你的账户，撤销 −1
+
+## 正式上线清单（等内容准备好再做）
+
+- [ ] 管理后台点 **「清理全部测试资产」**
+- [ ] 把 `PAYMENTS_ENABLED` 改成 `1`
+- [ ] 把 `SHOP_TEST_MODE` 改成 `0`
+- [ ] 确认 `SUPPORT_CONTACT` 是你能及时回复的账号
+- [ ] 再自己真付一笔小额，确认正常
+
+## 安全说明
+
+- **不会重复发货**：每笔付款按 Telegram 支付流水号只发一次货，重复推送会被忽略
+- **伪造通知会被拒绝**：推送必须带 `WEBHOOK_SECRET`，否则直接 403
+- **金额核对**：付款前和到账时都核对订单号、玩家、货币（XTR）和金额
+- **管理接口只认请求头**：密码不会出现在网址里
+- **Bot Token 不出 Cloudflare**：设置推送由服务器自己完成
