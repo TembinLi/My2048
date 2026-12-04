@@ -1,0 +1,322 @@
+{
+  "default": {
+    "enter": {
+      "en": [
+        "Hey~ you're here! Let's make today shine!"
+      ],
+      "zh-CN": [
+        "嗨～来啦！今天也要元气满满哦！",
+        "等你好久啦，走，开工！"
+      ],
+      "zh-TW": [
+        "嗨～來啦！今天也要元氣滿滿哦！",
+        "等你好久啦，走，開工！"
+      ],
+      "ja": [
+        "ハーイ、来たね！今日もキラッといこう！"
+      ],
+      "es": [
+        "¡Hola~! ¡Llegaste! ¡Que hoy brille!"
+      ],
+      "ru": [
+        "Привет~ ты пришёл! Пусть сегодня всё сияет!"
+      ]
+    },
+    "newGame": {
+      "en": [
+        "New round! Change the tape, let's go~"
+      ],
+      "zh-CN": [
+        "新的一局！换盘磁带，重新出发～"
+      ],
+      "zh-TW": [
+        "新的一局！換盤磁帶，重新出發～"
+      ],
+      "ja": [
+        "新しいゲーム！テープを替えて再出発～"
+      ],
+      "es": [
+        "¡Nueva ronda! Cambia la cinta y vamos~"
+      ],
+      "ru": [
+        "Новый раунд! Меняем кассету и вперёд~"
+      ]
+    },
+    "bigMerge": {
+      "en": [
+        "{name}! Gorgeous! Big sis approves!"
+      ],
+      "zh-CN": [
+        "{name}！漂亮！姐姐给你点赞！",
+        "哇～这一下太帅了吧！"
+      ],
+      "zh-TW": [
+        "{name}！漂亮！姐姐給你點贊！",
+        "哇～這一下太帥了吧！"
+      ],
+      "ja": [
+        "{name}！最高！お姉さんが褒めてあげる！"
+      ],
+      "es": [
+        "¡{name}! ¡Precioso! ¡Tu hermana mayor lo aprueba!"
+      ],
+      "ru": [
+        "{name}! Шикарно! Старшая сестра одобряет!"
+      ]
+    },
+    "combo": {
+      "en": [
+        "Combo! Shining like a disco ball!"
+      ],
+      "zh-CN": [
+        "连击！像迪斯科的灯球一样闪耀！"
+      ],
+      "zh-TW": [
+        "連擊！像迪斯科的燈球一樣閃耀！"
+      ],
+      "ja": [
+        "コンボ！ミラーボールみたいに輝いてる！"
+      ],
+      "es": [
+        "¡Combo! ¡Brillas como una bola de discoteca!"
+      ],
+      "ru": [
+        "Комбо! Сияешь, как диско-шар!"
+      ]
+    },
+    "newBest": {
+      "en": [
+        "New record! Let's celebrate tonight!"
+      ],
+      "zh-CN": [
+        "新纪录！今晚去庆祝吧！"
+      ],
+      "zh-TW": [
+        "新紀錄！今晚去慶祝吧！"
+      ],
+      "ja": [
+        "新記録！今夜はお祝いしよう！"
+      ],
+      "es": [
+        "¡Nuevo récord! ¡Celebremos esta noche!"
+      ],
+      "ru": [
+        "Новый рекорд! Отпразднуем вечером!"
+      ]
+    },
+    "danger": {
+      "en": [
+        "Almost full! Don't worry, big sis is here!"
+      ],
+      "zh-CN": [
+        "格子快满了！别怕，姐姐陪你！",
+        "冷静冷静，我们一定能翻盘！"
+      ],
+      "zh-TW": [
+        "格子快滿了！別怕，姐姐陪你！",
+        "冷靜冷靜，我們一定能翻盤！"
+      ],
+      "ja": [
+        "もうすぐ埋まる！大丈夫、お姉さんがついてる！"
+      ],
+      "es": [
+        "¡Casi lleno! Tranquilo, aquí estoy."
+      ],
+      "ru": [
+        "Почти заполнено! Не бойся, я рядом!"
+      ]
+    },
+    "undo": {
+      "en": [
+        "Rewind~ no problem!"
+      ],
+      "zh-CN": [
+        "倒带一下～没关系！"
+      ],
+      "zh-TW": [
+        "倒帶一下～沒關係！"
+      ],
+      "ja": [
+        "巻き戻し～大丈夫！"
+      ],
+      "es": [
+        "Rebobinamos~ ¡sin problema!"
+      ],
+      "ru": [
+        "Перемотаем~ ничего страшного!"
+      ]
+    },
+    "achievement": {
+      "en": [
+        "{name}! Amazing, soda's on me!"
+      ],
+      "zh-CN": [
+        "「{name}」！你真棒，姐姐请你喝汽水！"
+      ],
+      "zh-TW": [
+        "「{name}」！你真棒，姐姐請你喝汽水！"
+      ],
+      "ja": [
+        "「{name}」！すごい、ソーダおごってあげる！"
+      ],
+      "es": [
+        "¡{name}! ¡Increíble, yo invito el refresco!"
+      ],
+      "ru": [
+        "«{name}»! Здорово, газировка за мой счёт!"
+      ]
+    },
+    "discover": {
+      "en": [
+        "{name}? How trendy!"
+      ],
+      "zh-CN": [
+        "{name}？好时髦的东西！"
+      ],
+      "zh-TW": [
+        "{name}？好時髦的東西！"
+      ],
+      "ja": [
+        "{name}？なんておしゃれ！"
+      ],
+      "es": [
+        "¿{name}? ¡Qué moderno!"
+      ],
+      "ru": [
+        "{name}? Как модно!"
+      ]
+    },
+    "win": {
+      "en": [
+        "2048! Amazing! Tonight's neon lights are all for you!"
+      ],
+      "zh-CN": [
+        "2048！太棒了！今晚的霓虹灯都为你亮！"
+      ],
+      "zh-TW": [
+        "2048！太棒了！今晚的霓虹燈都為你亮！"
+      ],
+      "ja": [
+        "2048！最高！今夜のネオンは全部あなたのため！"
+      ],
+      "es": [
+        "¡2048! ¡Increíble! ¡Las luces de neón de esta noche son para ti!"
+      ],
+      "ru": [
+        "2048! Потрясающе! Сегодня весь неон горит для тебя!"
+      ]
+    },
+    "over": {
+      "en": [
+        "It's fine! We get over heartbreak, so we'll get over this~"
+      ],
+      "zh-CN": [
+        "没关系！失恋都能走出来，何况一局游戏～",
+        "擦擦眼泪，我们再来一首！"
+      ],
+      "zh-TW": [
+        "沒關係！失戀都能走出來，何況一局遊戲～",
+        "擦擦眼淚，我們再來一首！"
+      ],
+      "ja": [
+        "平気平気！失恋だって乗り越えられるんだから～"
+      ],
+      "es": [
+        "¡Tranquilo! Si superamos un desamor, superamos esto~"
+      ],
+      "ru": [
+        "Ничего! Если пережили расставание, переживём и это~"
+      ]
+    },
+    "idle": {
+      "en": [
+        "Daydreaming~? Want to listen to a song?"
+      ],
+      "zh-CN": [
+        "发什么呆呀～要不要听首歌？",
+        "我的随身听都快没电了哦。"
+      ],
+      "zh-TW": [
+        "發什麼呆呀～要不要聽首歌？",
+        "我的隨身聽都快沒電了哦。"
+      ],
+      "ja": [
+        "ぼーっとしてどうしたの～？一曲聴く？"
+      ],
+      "es": [
+        "¿Soñando despierto~? ¿Escuchamos una canción?"
+      ],
+      "ru": [
+        "Замечтался~? Послушаем песню?"
+      ]
+    },
+    "tap": {
+      "en": [
+        "Hey, don't mess up my hair!",
+        "Hm? Asking me out for a drive?"
+      ],
+      "zh-CN": [
+        "哎呀，别弄乱我的发型！",
+        "嗯？想约我去兜风吗？"
+      ],
+      "zh-TW": [
+        "哎呀，別弄亂我的髮型！",
+        "嗯？想約我去兜風嗎？"
+      ],
+      "ja": [
+        "ちょっと、髪型崩さないで！",
+        "ん？ドライブのお誘い？"
+      ],
+      "es": [
+        "¡Oye, no me despeines!",
+        "¿Hm? ¿Me invitas a dar una vuelta?"
+      ],
+      "ru": [
+        "Эй, не порть мне причёску!",
+        "Хм? Зовёшь прокатиться?"
+      ]
+    }
+  },
+  "pcb": {
+    "enter": {
+      "en": [
+        "The electronic world? I love the latest stuff!"
+      ],
+      "zh-CN": [
+        "电子世界？最新潮的东西我最喜欢了！"
+      ],
+      "zh-TW": [
+        "電子世界？最新潮的東西我最喜歡了！"
+      ],
+      "ja": [
+        "電子の世界？最新のものって大好き！"
+      ],
+      "es": [
+        "¿El mundo electrónico? ¡Me encanta lo último!"
+      ],
+      "ru": [
+        "Мир электроники? Обожаю всё новое!"
+      ]
+    },
+    "over": {
+      "en": [
+        "Short circuit~ grab a new board and try again!"
+      ],
+      "zh-CN": [
+        "电路短路啦～换块新板子再来！"
+      ],
+      "zh-TW": [
+        "電路短路啦～換塊新板子再來！"
+      ],
+      "ja": [
+        "ショートしちゃった～新しい基板でもう一回！"
+      ],
+      "es": [
+        "Cortocircuito~ ¡otra placa y de nuevo!"
+      ],
+      "ru": [
+        "Замыкание~ берём новую плату и ещё раз!"
+      ]
+    }
+  }
+}

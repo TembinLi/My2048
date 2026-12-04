@@ -58,6 +58,27 @@
       "note": "黑泽（平成 90 年代风格 · 冷艳刑警）"
     },
     {
+      "id": "mascot.leon",
+      "type": "mascot",
+      "price": 99,
+      "status": "planned",
+      "note": "莱昂 Leon（1970 年代 · 昭和浪漫）"
+    },
+    {
+      "id": "mascot.akina",
+      "type": "mascot",
+      "price": 99,
+      "status": "planned",
+      "note": "秋奈 Akina（1980 年代 · 昭和之夜）"
+    },
+    {
+      "id": "mascot.koyuki",
+      "type": "mascot",
+      "price": 99,
+      "status": "planned",
+      "note": "小雪 Koyuki（2000 年代 · 千禧恋曲）"
+    },
+    {
       "id": "mascot.retro90.2",
       "type": "mascot",
       "price": 99,

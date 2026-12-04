@@ -1,0 +1,320 @@
+{
+  "default": {
+    "enter": {
+      "en": [
+        "Oh... you're here. I just finished a chapter."
+      ],
+      "zh-CN": [
+        "啊……你来了。我刚好读完一章。",
+        "欢迎……今天，也请多指教。"
+      ],
+      "zh-TW": [
+        "啊……你來了。我剛好讀完一章。",
+        "歡迎……今天，也請多指教。"
+      ],
+      "ja": [
+        "あ……来てくれたんだ。ちょうど一章読み終わったところ。"
+      ],
+      "es": [
+        "Ah... llegaste. Justo terminé un capítulo."
+      ],
+      "ru": [
+        "Ах... ты пришёл. Я как раз дочитала главу."
+      ]
+    },
+    "newGame": {
+      "en": [
+        "Let's turn to a new page."
+      ],
+      "zh-CN": [
+        "翻开新的一页吧。"
+      ],
+      "zh-TW": [
+        "翻開新的一頁吧。"
+      ],
+      "ja": [
+        "新しいページをめくろう。"
+      ],
+      "es": [
+        "Pasemos a una página nueva."
+      ],
+      "ru": [
+        "Перевернём новую страницу."
+      ]
+    },
+    "bigMerge": {
+      "en": [
+        "{name}... That's wonderful."
+      ],
+      "zh-CN": [
+        "{name}……好厉害。",
+        "像雪花落在一起一样。"
+      ],
+      "zh-TW": [
+        "{name}……好厲害。",
+        "像雪花落在一起一樣。"
+      ],
+      "ja": [
+        "{name}……すごい。"
+      ],
+      "es": [
+        "{name}... Qué maravilla."
+      ],
+      "ru": [
+        "{name}... Чудесно."
+      ]
+    },
+    "combo": {
+      "en": [
+        "One, two, three... too many merges to count."
+      ],
+      "zh-CN": [
+        "一、二、三……好多次合并，我数不过来了。"
+      ],
+      "zh-TW": [
+        "一、二、三……好多次合併，我數不過來了。"
+      ],
+      "ja": [
+        "いち、に、さん……数えきれないよ。"
+      ],
+      "es": [
+        "Uno, dos, tres... demasiadas para contarlas."
+      ],
+      "ru": [
+        "Раз, два, три... не сосчитать."
+      ]
+    },
+    "newBest": {
+      "en": [
+        "A new record... I-I'll write it in my diary."
+      ],
+      "zh-CN": [
+        "新纪录……我、我会把它记在日记里的。"
+      ],
+      "zh-TW": [
+        "新紀錄……我、我會把它記在日記裡的。"
+      ],
+      "ja": [
+        "新記録……に、日記に書いておくね。"
+      ],
+      "es": [
+        "Un nuevo récord... L-lo escribiré en mi diario."
+      ],
+      "ru": [
+        "Новый рекорд... я з-запишу его в дневник."
+      ]
+    },
+    "danger": {
+      "en": [
+        "It's almost full... it's okay, take your time."
+      ],
+      "zh-CN": [
+        "格子快满了……不、不要紧的，慢慢想。"
+      ],
+      "zh-TW": [
+        "格子快滿了……不、不要緊的，慢慢想。"
+      ],
+      "ja": [
+        "もうすぐ埋まっちゃう……だ、大丈夫、ゆっくり考えて。"
+      ],
+      "es": [
+        "Casi está lleno... está bien, tómate tu tiempo."
+      ],
+      "ru": [
+        "Почти заполнено... н-ничего, не торопись."
+      ]
+    },
+    "undo": {
+      "en": [
+        "Like turning back a page... it's alright."
+      ],
+      "zh-CN": [
+        "像把书往回翻一页……没关系的。"
+      ],
+      "zh-TW": [
+        "像把書往回翻一頁……沒關係的。"
+      ],
+      "ja": [
+        "本を一ページ戻すみたい……大丈夫だよ。"
+      ],
+      "es": [
+        "Como volver una página... no pasa nada."
+      ],
+      "ru": [
+        "Как перелистнуть страницу назад... всё хорошо."
+      ]
+    },
+    "achievement": {
+      "en": [
+        "{name}... Congratulations. I-I'm happy too."
+      ],
+      "zh-CN": [
+        "「{name}」……恭喜你。我、我也很开心。"
+      ],
+      "zh-TW": [
+        "「{name}」……恭喜你。我、我也很開心。"
+      ],
+      "ja": [
+        "「{name}」……おめでとう。わ、私も嬉しい。"
+      ],
+      "es": [
+        "{name}... Felicidades. Y-yo también estoy feliz."
+      ],
+      "ru": [
+        "«{name}»... Поздравляю. Я т-тоже рада."
+      ]
+    },
+    "discover": {
+      "en": [
+        "{name}... I read about it. So that's what it looks like."
+      ],
+      "zh-CN": [
+        "{name}……书上读到过，原来长这样。"
+      ],
+      "zh-TW": [
+        "{name}……書上讀到過，原來長這樣。"
+      ],
+      "ja": [
+        "{name}……本で読んだことある。こんな形なんだ。"
+      ],
+      "es": [
+        "{name}... Lo leí en un libro. Así que es así."
+      ],
+      "ru": [
+        "{name}... Я читала об этом. Вот как он выглядит."
+      ]
+    },
+    "win": {
+      "en": [
+        "2048... like the first snow. It makes me want to cry."
+      ],
+      "zh-CN": [
+        "2048……就像初雪一样，让人想哭。"
+      ],
+      "zh-TW": [
+        "2048……就像初雪一樣，讓人想哭。"
+      ],
+      "ja": [
+        "2048……初雪みたいで、泣きそう。"
+      ],
+      "es": [
+        "2048... como la primera nevada. Me dan ganas de llorar."
+      ],
+      "ru": [
+        "2048... как первый снег. Хочется плакать."
+      ]
+    },
+    "over": {
+      "en": [
+        "It's okay... the story isn't over yet."
+      ],
+      "zh-CN": [
+        "没关系……故事还没有结束。",
+        "雪会融化，春天会来的。"
+      ],
+      "zh-TW": [
+        "沒關係……故事還沒有結束。",
+        "雪會融化，春天會來的。"
+      ],
+      "ja": [
+        "大丈夫……物語はまだ終わってないよ。"
+      ],
+      "es": [
+        "Está bien... la historia aún no termina."
+      ],
+      "ru": [
+        "Всё хорошо... история ещё не закончилась."
+      ]
+    },
+    "idle": {
+      "en": [
+        "...Are you lost in thought too? Me too."
+      ],
+      "zh-CN": [
+        "……你也在发呆吗？我也是。",
+        "窗外，好像下雪了。"
+      ],
+      "zh-TW": [
+        "……你也在發呆嗎？我也是。",
+        "窗外，好像下雪了。"
+      ],
+      "ja": [
+        "……あなたもぼんやり？私も。"
+      ],
+      "es": [
+        "...¿Tú también estás distraído? Yo también."
+      ],
+      "ru": [
+        "...Ты тоже задумался? Я тоже."
+      ]
+    },
+    "tap": {
+      "en": [
+        "Eek...! Y-you startled me.",
+        "P-please don't poke me suddenly..."
+      ],
+      "zh-CN": [
+        "呀……！吓、吓我一跳。",
+        "请、请不要突然戳我……"
+      ],
+      "zh-TW": [
+        "呀……！嚇、嚇我一跳。",
+        "請、請不要突然戳我……"
+      ],
+      "ja": [
+        "ひゃっ……！び、びっくりした。",
+        "きゅ、急につつかないで……"
+      ],
+      "es": [
+        "¡Ay...! M-me asustaste.",
+        "P-por favor, no me toques de repente..."
+      ],
+      "ru": [
+        "Ой...! Т-ты меня напугал.",
+        "П-пожалуйста, не тыкай так внезапно..."
+      ]
+    }
+  },
+  "pcb": {
+    "enter": {
+      "en": [
+        "Electronic parts... I've only seen them in books."
+      ],
+      "zh-CN": [
+        "电子元件……我只在图鉴里见过。"
+      ],
+      "zh-TW": [
+        "電子元件……我只在圖鑑裡見過。"
+      ],
+      "ja": [
+        "電子部品……図鑑でしか見たことない。"
+      ],
+      "es": [
+        "Piezas electrónicas... solo las vi en libros."
+      ],
+      "ru": [
+        "Электронные детали... я видела их только в книгах."
+      ]
+    },
+    "win": {
+      "en": [
+        "The computer lit up... like a window on a snowy night."
+      ],
+      "zh-CN": [
+        "电脑亮起来了……像雪夜里的窗户。"
+      ],
+      "zh-TW": [
+        "電腦亮起來了……像雪夜裡的窗戶。"
+      ],
+      "ja": [
+        "パソコンが灯った……雪の夜の窓みたい。"
+      ],
+      "es": [
+        "La computadora se encendió... como una ventana en una noche nevada."
+      ],
+      "ru": [
+        "Компьютер засветился... как окно снежной ночью."
+      ]
+    }
+  }
+}

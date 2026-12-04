@@ -112,5 +112,6 @@
   "termsLink": "Leer los términos",
   "testerOnly": "Prueba de pago",
   "supportIntro": "So 2048! lo hacen un desarrollador independiente y dos IA. Las insignias son solo estéticas y no afectan al juego. ¡Gracias! 💖",
-  "thanks": "Gracias"
+  "thanks": "Gracias",
+  "decade": "Años {yy}"
 }

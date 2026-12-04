@@ -1,0 +1,324 @@
+{
+  "default": {
+    "enter": {
+      "en": [
+        "Ah, you've finally arrived. Today, the board shall bloom for you."
+      ],
+      "zh-CN": [
+        "啊，你终于来了。今天的棋盘，也会为你绽放。",
+        "欢迎，我的挚友。让我们优雅地开始吧。"
+      ],
+      "zh-TW": [
+        "啊，你終於來了。今天的棋盤，也會為你綻放。",
+        "歡迎，我的摯友。讓我們優雅地開始吧。"
+      ],
+      "ja": [
+        "ああ、ようやく来たね。今日の盤面も君のために咲き誇る。"
+      ],
+      "es": [
+        "Ah, por fin llegas. Hoy el tablero florecerá para ti."
+      ],
+      "ru": [
+        "А, наконец-то ты здесь. Сегодня доска расцветёт для тебя."
+      ]
+    },
+    "newGame": {
+      "en": [
+        "A new movement begins."
+      ],
+      "zh-CN": [
+        "新的乐章，开始了。",
+        "一切重来，如同春天。"
+      ],
+      "zh-TW": [
+        "新的樂章，開始了。",
+        "一切重來，如同春天。"
+      ],
+      "ja": [
+        "新たな楽章の始まりだ。"
+      ],
+      "es": [
+        "Comienza un nuevo movimiento."
+      ],
+      "ru": [
+        "Начинается новая часть симфонии."
+      ]
+    },
+    "bigMerge": {
+      "en": [
+        "{name}... What a magnificent move."
+      ],
+      "zh-CN": [
+        "{name}……多么华丽的一步。",
+        "美，就是这样诞生的。"
+      ],
+      "zh-TW": [
+        "{name}……多麼華麗的一步。",
+        "美，就是這樣誕生的。"
+      ],
+      "ja": [
+        "{name}……なんと華麗な一手だ。"
+      ],
+      "es": [
+        "{name}... Qué movimiento tan magnífico."
+      ],
+      "ru": [
+        "{name}... Какой великолепный ход."
+      ]
+    },
+    "combo": {
+      "en": [
+        "Flowing like a waltz!"
+      ],
+      "zh-CN": [
+        "连绵不绝，如同华尔兹！"
+      ],
+      "zh-TW": [
+        "連綿不絕，如同華爾茲！"
+      ],
+      "ja": [
+        "流れるように、まるでワルツだ！"
+      ],
+      "es": [
+        "¡Fluye como un vals!"
+      ],
+      "ru": [
+        "Словно вальс!"
+      ]
+    },
+    "newBest": {
+      "en": [
+        "A new record... as befits my company."
+      ],
+      "zh-CN": [
+        "新的纪录……当然，与我相配。"
+      ],
+      "zh-TW": [
+        "新的紀錄……當然，與我相配。"
+      ],
+      "ja": [
+        "新記録……もちろん、私にふさわしい。"
+      ],
+      "es": [
+        "Un nuevo récord... digno de mi compañía."
+      ],
+      "ru": [
+        "Новый рекорд... достойный моего общества."
+      ]
+    },
+    "danger": {
+      "en": [
+        "Things are tense... but true nobility never panics."
+      ],
+      "zh-CN": [
+        "局势紧张……但真正的贵族从不慌乱。",
+        "深呼吸。优雅地找到出路。"
+      ],
+      "zh-TW": [
+        "局勢緊張……但真正的貴族從不慌亂。",
+        "深呼吸。優雅地找到出路。"
+      ],
+      "ja": [
+        "緊迫しているね……だが真の貴族は動じない。"
+      ],
+      "es": [
+        "La situación es tensa... pero la nobleza nunca se altera."
+      ],
+      "ru": [
+        "Напряжённо... но истинный аристократ не паникует."
+      ]
+    },
+    "undo": {
+      "en": [
+        "Turning back time? ...I shall allow it."
+      ],
+      "zh-CN": [
+        "时光倒流？……我允许了。"
+      ],
+      "zh-TW": [
+        "時光倒流？……我允許了。"
+      ],
+      "ja": [
+        "時を戻すのかい？……許そう。"
+      ],
+      "es": [
+        "¿Retroceder el tiempo? ...Lo permitiré."
+      ],
+      "ru": [
+        "Повернуть время вспять? ...Позволю."
+      ]
+    },
+    "achievement": {
+      "en": [
+        "{name}... Your name deserves to be written in verse."
+      ],
+      "zh-CN": [
+        "「{name}」……你的名字，值得被写进诗里。"
+      ],
+      "zh-TW": [
+        "「{name}」……你的名字，值得被寫進詩裡。"
+      ],
+      "ja": [
+        "「{name}」……君の名は詩に刻まれるべきだ。"
+      ],
+      "es": [
+        "{name}... Tu nombre merece un poema."
+      ],
+      "ru": [
+        "«{name}»... Твоё имя достойно стихов."
+      ]
+    },
+    "discover": {
+      "en": [
+        "{name}? ...Intriguing, like a flower I've never seen."
+      ],
+      "zh-CN": [
+        "{name}？……有趣，像一朵未曾见过的花。"
+      ],
+      "zh-TW": [
+        "{name}？……有趣，像一朵未曾見過的花。"
+      ],
+      "ja": [
+        "{name}？……面白い、見たことのない花のようだ。"
+      ],
+      "es": [
+        "¿{name}? ...Curioso, como una flor nunca vista."
+      ],
+      "ru": [
+        "{name}? ...Любопытно, словно невиданный цветок."
+      ]
+    },
+    "win": {
+      "en": [
+        "2048... Today, you outshine even the roses."
+      ],
+      "zh-CN": [
+        "2048……你今天，比玫瑰还耀眼。"
+      ],
+      "zh-TW": [
+        "2048……你今天，比玫瑰還耀眼。"
+      ],
+      "ja": [
+        "2048……今日の君は薔薇よりも眩しい。"
+      ],
+      "es": [
+        "2048... Hoy brillas más que las rosas."
+      ],
+      "ru": [
+        "2048... Сегодня ты затмеваешь даже розы."
+      ]
+    },
+    "over": {
+      "en": [
+        "Flowers wilt, yet bloom again next spring. Once more."
+      ],
+      "zh-CN": [
+        "花会凋零，但明年依旧盛开。再来吧。",
+        "失败，也是一种美。"
+      ],
+      "zh-TW": [
+        "花會凋零，但明年依舊盛開。再來吧。",
+        "失敗，也是一種美。"
+      ],
+      "ja": [
+        "花は散っても、また春に咲く。もう一度。"
+      ],
+      "es": [
+        "Las flores se marchitan, pero vuelven a florecer. Otra vez."
+      ],
+      "ru": [
+        "Цветы вянут, но весной расцветут вновь. Ещё раз."
+      ]
+    },
+    "idle": {
+      "en": [
+        "...Admiring my profile?"
+      ],
+      "zh-CN": [
+        "……在欣赏我的侧脸吗？",
+        "沉思也是一种优雅。"
+      ],
+      "zh-TW": [
+        "……在欣賞我的側臉嗎？",
+        "沉思也是一種優雅。"
+      ],
+      "ja": [
+        "……私の横顔に見とれているのかい？"
+      ],
+      "es": [
+        "...¿Admirando mi perfil?"
+      ],
+      "ru": [
+        "...Любуешься моим профилем?"
+      ]
+    },
+    "tap": {
+      "en": [
+        "Careful, this coat is hand-embroidered.",
+        "Oh? Is this... an invitation to dance?"
+      ],
+      "zh-CN": [
+        "请小心，这件外套是手工刺绣的。",
+        "哦？这是……邀请我跳舞吗？"
+      ],
+      "zh-TW": [
+        "請小心，這件外套是手工刺繡的。",
+        "哦？這是……邀請我跳舞嗎？"
+      ],
+      "ja": [
+        "気をつけて、この上着は手刺繍なんだ。",
+        "おや？ダンスのお誘いかな？"
+      ],
+      "es": [
+        "Cuidado, este abrigo está bordado a mano.",
+        "¿Oh? ¿Es... una invitación a bailar?"
+      ],
+      "ru": [
+        "Осторожно, камзол расшит вручную.",
+        "О? Это... приглашение на танец?"
+      ]
+    }
+  },
+  "pcb": {
+    "enter": {
+      "en": [
+        "Electronic parts? ...Very well, the jewels of a new age."
+      ],
+      "zh-CN": [
+        "电子元件？……也罢，就当是新时代的珠宝。"
+      ],
+      "zh-TW": [
+        "電子元件？……也罷，就當是新時代的珠寶。"
+      ],
+      "ja": [
+        "電子部品？……まあいい、新時代の宝石としよう。"
+      ],
+      "es": [
+        "¿Piezas electrónicas? ...Bien, las joyas de una nueva era."
+      ],
+      "ru": [
+        "Электронные детали? ...Что ж, драгоценности новой эпохи."
+      ]
+    },
+    "win": {
+      "en": [
+        "A computer... such intricate beauty."
+      ],
+      "zh-CN": [
+        "计算机……多么精密的美。"
+      ],
+      "zh-TW": [
+        "電腦……多麼精密的美。"
+      ],
+      "ja": [
+        "コンピューター……なんと精緻な美しさ。"
+      ],
+      "es": [
+        "Una computadora... qué belleza tan precisa."
+      ],
+      "ru": [
+        "Компьютер... какая тонкая красота."
+      ]
+    }
+  }
+}

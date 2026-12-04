@@ -1,0 +1,42 @@
+{
+  "id": "koyuki",
+  "name": {
+    "en": "Koyuki",
+    "zh-CN": "小雪",
+    "zh-TW": "小雪",
+    "ja": "小雪",
+    "es": "Koyuki",
+    "ru": "Коюки"
+  },
+  "type": {
+    "en": "Bookish",
+    "zh-CN": "文学少女",
+    "zh-TW": "文學少女",
+    "ja": "文学少女",
+    "es": "Chica literaria",
+    "ru": "Тихоня-книголюб"
+  },
+  "gender": "f",
+  "color": "#cfc6e8",
+  "accent": "#2e3a7a",
+  "looks": [
+    {
+      "id": "default",
+      "dir": "",
+      "series": "millennium",
+      "style": "art",
+      "frame": "bust",
+      "motion": {
+        "style": "calm",
+        "fade": 0
+      },
+      "unlock": {
+        "type": "stars",
+        "product": "mascot.koyuki"
+      },
+      "rarity": "rare",
+      "badges": [],
+      "listedAt": "2026-12-05"
+    }
+  ]
+}

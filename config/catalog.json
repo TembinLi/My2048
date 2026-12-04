@@ -67,7 +67,8 @@
         "ja": "ぷるぷるの仲間たち。ずっと無料",
         "es": "Pequeños amigos saltarines. Gratis para siempre.",
         "ru": "Прыгучие малыши. Бесплатно навсегда."
-      }
+      },
+      "region": "original"
     },
     {
       "id": "littledays",
@@ -89,7 +90,8 @@
         "ja": "ちびキャラの日常。各6表情",
         "es": "Vida cotidiana chibi, seis expresiones cada uno",
         "ru": "Чиби-повседневность, по шесть эмоций"
-      }
+      },
+      "region": "original"
     },
     {
       "id": "heisei",
@@ -105,12 +107,22 @@
         "ru": "Воспоминания Хэйсэй"
       },
       "desc": {
-        "en": "Inspired by early-1990s Japanese cel animation",
-        "zh-CN": "灵感来自 1990 年代初的日本赛璐珞动画",
-        "zh-TW": "靈感來自 1990 年代初的日本賽璐珞動畫",
-        "ja": "1990年代初頭のセルアニメにインスパイア",
-        "es": "Inspirado en la animación cel japonesa de principios de los 90",
-        "ru": "По мотивам японской целлулоидной анимации начала 90-х"
+        "en": "Film grain, hard-edged shadows, muted tones",
+        "zh-CN": "胶片质感、硬边阴影、沉稳色调",
+        "zh-TW": "膠片質感、硬邊陰影、沉穩色調",
+        "ja": "フィルムの質感、硬いエッジの影、落ち着いた色調",
+        "es": "Grano de película, sombras marcadas, tonos sobrios",
+        "ru": "Плёночное зерно, чёткие тени, приглушённые тона"
+      },
+      "region": "japan",
+      "era": 1990,
+      "style": {
+        "en": "Cel animation",
+        "zh-CN": "赛璐珞动画",
+        "zh-TW": "賽璐珞動畫",
+        "ja": "セルアニメ",
+        "es": "Animación cel",
+        "ru": "Целлулоидная анимация"
       }
     },
     {
@@ -133,7 +145,8 @@
         "ja": "パブリックドメインの名画から生まれたキャラクター",
         "es": "Personajes nacidos de obras maestras de dominio público",
         "ru": "Персонажи из шедевров общественного достояния"
-      }
+      },
+      "region": "world"
     },
     {
       "id": "inksilk",
@@ -155,12 +168,22 @@
         "ja": "中国の水墨画と伝統美術",
         "es": "Tinta china y pintura tradicional",
         "ru": "Китайская тушь и традиционная живопись"
+      },
+      "region": "china",
+      "era": 1960,
+      "style": {
+        "en": "Ink-wash",
+        "zh-CN": "水墨",
+        "zh-TW": "水墨",
+        "ja": "水墨画",
+        "es": "Tinta china",
+        "ru": "Тушь"
       }
     },
     {
       "id": "showa",
       "tier": "premium",
-      "status": "soon",
+      "status": "live",
       "icon": "🌃",
       "name": {
         "en": "Showa Nights",
@@ -171,12 +194,86 @@
         "ru": "Ночи Сёва"
       },
       "desc": {
-        "en": "1980s city-pop anime glamour",
-        "zh-CN": "1980 年代都市动画的浓烈色彩",
-        "zh-TW": "1980 年代都市動畫的濃烈色彩",
-        "ja": "80年代シティポップ・アニメの輝き",
-        "es": "El glamour del anime urbano de los 80",
-        "ru": "Блеск городского аниме 80-х"
+        "en": "Big hair, bold colors, neon city nights",
+        "zh-CN": "大卷发、浓烈色彩、霓虹都市之夜",
+        "zh-TW": "大卷發、濃烈色彩、霓虹都市之夜",
+        "ja": "ボリュームヘア、鮮やかな色、ネオンの夜",
+        "es": "Melenas, colores intensos, noches de neón",
+        "ru": "Пышные причёски, яркие цвета, неоновые ночи"
+      },
+      "region": "japan",
+      "era": 1980,
+      "style": {
+        "en": "City pop",
+        "zh-CN": "城市流行",
+        "zh-TW": "城市流行",
+        "ja": "シティポップ",
+        "es": "City pop",
+        "ru": "Сити-поп"
+      }
+    },
+    {
+      "id": "showa_romance",
+      "region": "japan",
+      "era": 1970,
+      "tier": "premium",
+      "status": "live",
+      "icon": "🌹",
+      "name": {
+        "en": "Showa Romance",
+        "zh-CN": "昭和浪漫",
+        "zh-TW": "昭和浪漫",
+        "ja": "昭和ロマン",
+        "es": "Romance Showa",
+        "ru": "Романтика Сёва"
+      },
+      "style": {
+        "en": "Shōjo manga",
+        "zh-CN": "少女漫画",
+        "zh-TW": "少女漫畫",
+        "ja": "少女漫画",
+        "es": "Shōjo manga",
+        "ru": "Сёдзё-манга"
+      },
+      "desc": {
+        "en": "Sparkling eyes, flowing curls, dramatic elegance",
+        "zh-CN": "星光大眼、飘逸卷发、华丽的戏剧感",
+        "zh-TW": "星光大眼、飄逸捲髮、華麗的戲劇感",
+        "ja": "きらめく瞳、波打つ巻き髪、ドラマチックな華やかさ",
+        "es": "Ojos brillantes, rizos al viento, elegancia dramática",
+        "ru": "Сияющие глаза, локоны, драматичная элегантность"
+      }
+    },
+    {
+      "id": "millennium",
+      "region": "japan",
+      "era": 2000,
+      "tier": "premium",
+      "status": "live",
+      "icon": "❄️",
+      "name": {
+        "en": "Millennium Serenade",
+        "zh-CN": "千禧恋曲",
+        "zh-TW": "千禧戀曲",
+        "ja": "ミレニアム・セレナーデ",
+        "es": "Serenata del milenio",
+        "ru": "Серенада тысячелетия"
+      },
+      "style": {
+        "en": "Visual novel",
+        "zh-CN": "美少女游戏",
+        "zh-TW": "美少女遊戲",
+        "ja": "ビジュアルノベル",
+        "es": "Novela visual",
+        "ru": "Визуальная новелла"
+      },
+      "desc": {
+        "en": "Early digital coloring, big gentle eyes, quiet romance",
+        "zh-CN": "早期数码上色、温柔大眼、安静的恋爱物语",
+        "zh-TW": "早期數碼上色、溫柔大眼、安靜的戀愛物語",
+        "ja": "初期デジタル彩色、優しい大きな瞳、静かな恋物語",
+        "es": "Color digital temprano, ojos grandes y dulces, romance tranquilo",
+        "ru": "Ранняя цифровая заливка, большие нежные глаза, тихая романтика"
       }
     }
   ],
@@ -246,6 +343,57 @@
         "ja": "黒沢 + 平成メモリーズスキン",
         "es": "Kurosawa + tema Recuerdos Heisei",
         "ru": "Куросава + скин «Воспоминания Хэйсэй»"
+      }
+    }
+  ],
+  "eraOrder": "asc",
+  "regions": [
+    {
+      "id": "japan",
+      "icon": "🇯🇵",
+      "name": {
+        "en": "Japanese Anime",
+        "zh-CN": "日本动画",
+        "zh-TW": "日本動畫",
+        "ja": "日本のアニメ",
+        "es": "Anime japonés",
+        "ru": "Японская анимация"
+      }
+    },
+    {
+      "id": "china",
+      "icon": "🇨🇳",
+      "name": {
+        "en": "Chinese Animation",
+        "zh-CN": "中国动画",
+        "zh-TW": "中國動畫",
+        "ja": "中国のアニメーション",
+        "es": "Animación china",
+        "ru": "Китайская анимация"
+      }
+    },
+    {
+      "id": "world",
+      "icon": "🌍",
+      "name": {
+        "en": "World Art",
+        "zh-CN": "世界艺术",
+        "zh-TW": "世界藝術",
+        "ja": "世界の美術",
+        "es": "Arte mundial",
+        "ru": "Мировое искусство"
+      }
+    },
+    {
+      "id": "original",
+      "icon": "✨",
+      "name": {
+        "en": "Originals",
+        "zh-CN": "原创",
+        "zh-TW": "原創",
+        "ja": "オリジナル",
+        "es": "Originales",
+        "ru": "Оригинальные"
       }
     }
   ]

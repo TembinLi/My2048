@@ -1,0 +1,42 @@
+{
+  "id": "akina",
+  "name": {
+    "en": "Akina",
+    "zh-CN": "秋奈",
+    "zh-TW": "秋奈",
+    "ja": "秋奈",
+    "es": "Akina",
+    "ru": "Акина"
+  },
+  "type": {
+    "en": "City Girl",
+    "zh-CN": "都市大姐头",
+    "zh-TW": "都市大姐頭",
+    "ja": "シティガール",
+    "es": "Chica de ciudad",
+    "ru": "Городская девушка"
+  },
+  "gender": "f",
+  "color": "#a0503a",
+  "accent": "#2f7f7a",
+  "looks": [
+    {
+      "id": "default",
+      "dir": "",
+      "series": "showa",
+      "style": "art",
+      "frame": "bust",
+      "motion": {
+        "style": "calm",
+        "fade": 0
+      },
+      "unlock": {
+        "type": "stars",
+        "product": "mascot.akina"
+      },
+      "rarity": "rare",
+      "badges": [],
+      "listedAt": "2026-12-05"
+    }
+  ]
+}
