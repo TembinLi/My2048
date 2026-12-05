@@ -67,7 +67,7 @@ window.So2048 = window.So2048 || {};
       b.onclick = () => { ctx.haptic('select'); S.renderShopPage(tabsEl, body, meta, ctx, k); };
       tabsEl.appendChild(b);
     }
-    meta.textContent = `↩️${ctx.inv.undo || 0} · 🔀${ctx.inv.swap || 0} · 💥${ctx.inv.smash || 0} · ✨${ctx.inv.resonance || 0}`;
+    meta.innerHTML = `<span class="inv-bar">${['undo','swap','smash','resonance'].map(k => `<span class="inv-it">${S.itemMiniIcon(k)}<b>${ctx.inv[k] || 0}</b></span>`).join('')}</span>`;
     body.innerHTML = '';
     if (ctx.testMode) body.appendChild(el('p', 'test-banner', '🧪 ' + ctx.t('testNote')));
     const cat = ctx.catalog || { tiers: {}, series: [], skins: [], bundles: [] };
@@ -258,4 +258,5 @@ window.So2048 = window.So2048 || {};
     hint: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.7.5 1 1.2 1 2.1h5c0-.9.3-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>',
   };
   const ITEM_ICON = (k, n) => `<div class="undo-ico ico-${k}">${ITEM_SVGS[k] || ITEM_SVGS.undo}<span>×${n}</span></div>`;
+  S.itemMiniIcon = k => `<span class="mini-ico sm ico-${k}">${ITEM_SVGS[k] || ITEM_SVGS.undo}</span>`;
 })(window.So2048);

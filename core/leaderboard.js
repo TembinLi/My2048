@@ -86,7 +86,7 @@ window.So2048 = window.So2048 || {};
   S.flagEmoji = flagEmoji;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   const fmt = n => Number(n || 0).toLocaleString();
-  const ITEM_ICON = { Z: '↩️', X: '🔀', M: '💥', C: '✨' };
+  const ITEM_KEY = { Z: 'undo', X: 'swap', M: 'smash', C: 'resonance' };
 
   // ctx: { t, haptic, toast, call(path, body), avatar(look) → html, state: { board, period }, onStart(mode), daily(), online }
   S.renderLeaderboard = async function (body, meta, ctx) {
@@ -145,9 +145,13 @@ window.So2048 = window.So2048 || {};
 
     const row = (x, cls) => {
       const r = el('div', 'lb-row' + (x.me ? ' me' : '') + (cls ? ' ' + cls : ''));
-      const items = Object.entries(x.items || {}).filter(([, n]) => n > 0).map(([k, n]) => (ITEM_ICON[k] || k) + '×' + n).join(' ');
+      const items = Object.entries(x.items || {}).filter(([, n]) => n > 0).map(([k, n]) => {
+        const ik = ITEM_KEY[k];
+        const ic = ik && S.itemMiniIcon ? S.itemMiniIcon(ik) : esc(k);
+        return `<span class="lb-it">${ic}×${n}</span>`;
+      }).join(' ');
       r.innerHTML = `<span class="lb-rank">${x.rank}</span><span class="lb-ava">${ctx.avatar(x.look)}</span>
-        <span class="lb-name"><b>${flagEmoji(x.flag)} ${esc(x.name)}</b><small>${esc(t('lb.maxTile'))} ${fmt(x.max)}${items ? ' · ' + esc(items) : ''}</small></span>
+        <span class="lb-name"><b>${flagEmoji(x.flag)} ${esc(x.name)}</b><small>${esc(t('lb.maxTile'))} ${fmt(x.max)}${items ? ' · ' + items : ''}</small></span>
         <span class="lb-score">${fmt(x.score)}</span>`;
       return r;
     };

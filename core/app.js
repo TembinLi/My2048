@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 const S = window.So2048;
-const VERSION = '0.5.4';
+const VERSION = '0.5.5';
 
 /* ====== 配置：以后主要改这里 ====== */
 const CONFIG = {
@@ -68,23 +68,23 @@ const SKINS = {
   classic: { header:{light:'#faf8ef',dark:'#16151b'}, preview:{light:'#bbada0',dark:'#2a2733'} },
   glass:   { header:'#0c1230', preview:'linear-gradient(135deg,#ff4fa3,#5a6cff 55%,#2fd3ff)', dark:true },
   neon:    { header:'#07060f', preview:'#0c0a1d', dark:true },
-  littledays: { product:'skin.littledays', header:'#fff0f5', preview:'#ffd9e6', sound:'squeak', shapes:[5, 5, 0],
+  littledays: { product:'skin.littledays', header:'#fff0f5', preview:'#ffd9e6', sound:'squeak', newGameSound:'new_littledays', shapes:[5, 5, 0],
     pal:['#fff6fa','#ffe3ee','#ffd0e1','#ffc2a8','#ffd59e','#fff0a0','#c8f0b8','#b5e6ff','#c9c2ff','#ffb3d1','#ff8fb8'],
     ambient:{ shape:5, colors:['#ffb3cb','#ffd0df','#ffc78e'], n:12, speed:-16, sway:14, size:13 },
     burst:{ colors:['#ff8fb8','#ffb3d1','#ffc2a8','#ffe38e','#ffffff'], shapes:[5, 5, 0], sizeK:1.35, speedK:.92, grav:420, drag:.92, life:1.05, vr:.55, starColor:'#fff0a8', waveColor:'#ff8fb8' } },
-  millennium: { product:'skin.millennium', header:'#e4e3f6', preview:'linear-gradient(160deg,#f2f1fc,#c9d4f2)', sound:'chime', shapes:[4, 4, 2, 0], gloss:true,
+  millennium: { product:'skin.millennium', header:'#e4e3f6', preview:'linear-gradient(160deg,#f2f1fc,#c9d4f2)', sound:'chime', newGameSound:'new_millennium', shapes:[4, 4, 2, 0], gloss:true,
     pal:['#ffffff','#f1f2ff','#e2e6ff','#cfd6ff','#bcc5ff','#c3b2ff','#d2a8f4','#e5a5df','#f2a9c6','#9fb4ff','#7d8fff'],
     ambient:{ shape:4, colors:['#ffffff','#d6dcfb','#a8befa','#c9d6ff'], n:52, speed:20, sway:18, size:11 },
     burst:{ colors:['#7b96ff','#a8b8ff','#c59bff','#62c4ff','#ffffff'], shapes:[4, 4, 2, 0], sizeK:1.45, speedK:.85, grav:180, drag:.90, life:1.35, vr:.35, starColor:'#b8ccff', waveColor:'#8ca4ff' } },
-  heisei: { product:'skin.heisei', header:'#1f2b33', preview:'#d8ccb4', dark:true, sound:'epiano', shapes:[3, 3, 3, 0],
+  heisei: { product:'skin.heisei', header:'#1f2b33', preview:'#d8ccb4', dark:true, sound:'epiano', newGameSound:'new_heisei', shapes:[3, 3, 3, 0],
     pal:['#f2e8d0','#e8d7a9','#9cc5b8','#6fa8a0','#e0a46a','#c9714f','#b5506a','#7b4f8f','#3f6f9a','#2f4f6f','#e6c35c'],
-    ambient:{ shape:3, colors:['#ffc4d6','#ffd9e4','#f7a8c0'], n:36, speed:30, sway:36, size:11 },
+    ambient:{ shape:7, colors:['#ffffff','#eef4f7','#d8e2e6','#f5f1e6'], n:52, speed:-9, sway:20, size:7 },
     burst:{ colors:['#f7b8cc','#ffd9e4','#e8c488','#d998b0','#f2e8d0'], shapes:[3, 3, 3, 0], sizeK:1.4, speedK:.9, grav:260, drag:.91, life:1.25, vr:.45, starColor:'#f5dfa0', waveColor:'#f7b8cc' } },
-  showa: { product:'skin.showa', header:'#0d0b24', preview:'linear-gradient(180deg,#0d0b24,#47215e)', dark:true, sound:'fm', shapes:[2, 2, 6, 0], gloss:true,
+  showa: { product:'skin.showa', header:'#0d0b24', preview:'linear-gradient(180deg,#0d0b24,#47215e)', dark:true, sound:'fm', newGameSound:'new_showa', shapes:[2, 2, 6, 0], gloss:true,
     pal:['#4ff0ff','#36c9ff','#7a8cff','#b26bff','#ff5fb2','#ff7a7a','#ffb347','#ffe14d','#9dff6b','#ff3d8b','#ffffff'],
     ambient:{ shape:2, colors:['#ffffff','#4ff0ff','#ff6ec7','#ffe14d'], n:56, speed:6, sway:0, size:7, twinkle:true },
     burst:{ colors:['#4ff0ff','#ff5fb2','#ffe14d','#b26bff','#ffffff'], shapes:[2, 2, 6, 0], sizeK:1.25, speedK:1.22, grav:320, drag:.94, life:.95, vr:.8, starColor:'#4ff0ff', waveColor:'#ff5fb2' } },
-  romance: { product:'skin.romance', header:'#f7efe0', preview:'#fffaf0', sound:'harp', shapes:[3, 3, 5, 2],
+  romance: { product:'skin.romance', header:'#f7efe0', preview:'#fffaf0', sound:'harp', newGameSound:'new_romance', shapes:[3, 3, 5, 2],
     pal:['#fffaf0','#fbe9e4','#f6d3d8','#efb7c3','#e295aa','#d4708a','#c45f7c','#a8476a','#c9a24a','#b38630','#7a2a3e'],
     ambient:{ shape:3, colors:['#d4708a','#e8a0b4','#c45f7c','#d8b464'], n:30, speed:24, sway:32, size:13 },
     burst:{ colors:['#d4708a','#e89bb0','#b84a68','#d4ae58','#fff5e4'], shapes:[3, 3, 5, 2], sizeK:1.4, speedK:.92, grav:240, drag:.91, life:1.3, vr:.45, starColor:'#e2bd64', waveColor:'#d4708a' } },
@@ -126,7 +126,7 @@ const scoreEl = $('score'), bestEl = $('best'), scoreBox = $('scoreBox');
 const btnUndo = $('btnUndo'), undoLeft = $('undoLeft'), overlay = $('overlay');
 const btnHint = $('btnHint'), btnSwap = $('btnSwap'), btnSmash = $('btnSmash'), btnResonance = $('btnResonance');
 const hintLeft = $('hintLeft'), swapLeft = $('swapLeft'), smashLeft = $('smashLeft'), resLeft = $('resLeft');
-const pickBar = $('pickBar'), pickText = $('pickText'), pickCancel = $('pickCancel');
+const pickBar = $('pickBar'), pickText = $('pickText'), pickCancel = $('pickCancel'), itemDock = $('itemDock'), btnItemsToggle = $('btnItemsToggle');
 const sheets = [$('sheetWorlds'), $('sheetSettings')], backdrop = $('backdrop');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const particles = S.createParticles(fxLayer);
@@ -209,6 +209,11 @@ const Sound = (() => {
     power:  () => { tone(110, .6, { type:'sawtooth', v:.025, to:440 }); [523, 784, 1047].forEach((f, i) => tone(f, .4, { v:.04, at:.3 + i * .08 })); },
     halt:   () => tone(440, .5, { type:'square', v:.025, to:110 }),
     reboot: () => tone(220, .35, { type:'square', v:.02, to:880 }),
+    new_littledays: () => { [523, 659, 784].forEach((f, i) => tone(f, .14, { type:'triangle', v:.06, at:i * .065 })); tone(1047, .22, { type:'sine', v:.05, at:.2 }); },
+    new_millennium: () => { [698, 880, 1047, 1319].forEach((f, i) => { tone(f, .32, { type:'sine', v:.045, at:i * .065 }); tone(f * 2, .18, { type:'sine', v:.015, at:i * .065 }); }); },
+    new_heisei: () => { [293.7, 349.2, 440, 523.3, 659.3].forEach((f, i) => tone(f, .42, { type:'triangle', v:.035, at:i * .05 })); },
+    new_showa: () => { [392, 493.9, 587.3, 740, 880].forEach((f, i) => tone(f, .16, { type:'sawtooth', v:.022, at:i * .05 })); tone(880, .35, { type:'triangle', v:.04, at:.25 }); },
+    new_romance: () => { [392, 493.9, 587.3, 784, 987.8, 1174.7].forEach((f, i) => tone(f, .36, { type:'sine', v:.038, at:i * .045 })); },
     coin:   () => { tone(1319, .08, { type:'square', v:.025 }); tone(1976, .25, { type:'square', v:.025, at:.07 }); },
     cheer:  () => {   // 号角 + 人群欢呼（滤波噪声模拟）
       [523, 659, 784].forEach((f, i) => tone(f, .14, { type:'triangle', v:.06, at:i * .1 }));
@@ -415,9 +420,11 @@ const fx = {
 const DEFAULT_SND = { merge:'pop', win:'win', over:'down', move:null, newGame:null };
 const snd = name => {
   const v = theme && theme.sounds && name in theme.sounds ? theme.sounds[name] : DEFAULT_SND[name];
-  // 系列皮肤有自己的合成音：只替换默认的“啵”，主题世界（如 90 年代电脑）的特色音效保持不变
+  // 系列皮肤有自己的合成音与新游戏音效：只替换默认行为，主题世界（如 PCB）的特色音效保持不变
   const sk = SKINS[settings.skin];
-  return v === 'pop' && name === 'merge' && sk && sk.sound ? sk.sound : v;
+  if (name === 'merge' && v === 'pop' && sk && sk.sound) return sk.sound;
+  if (name === 'newGame' && !v && sk && sk.newGameSound) return sk.newGameSound;
+  return v;
 };
 
 function nudge(dir) {
@@ -618,7 +625,9 @@ function hasResonancePair() {
   for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) if (game.tryMerge(list[i], list[j])) return true;
   return false;
 }
+function closeItemDock() { itemDock.classList.remove('open'); btnItemsToggle.setAttribute('aria-expanded', 'false'); }
 function startPick(type) {
+  closeItemDock();
   if (!game || busy) return;
   if (isChallengeRun()) return toast('🔒 ' + t('lb.noUndoChallenge'));
   if (pickMode && pickMode.type === type) { cancelPick(); haptic('select'); return; }
@@ -703,6 +712,7 @@ async function onPickCell(r, c) {
   }
 }
 function useHint() {
+  closeItemDock();
   cancelPick();
   if (!game || busy) return;
   if (isChallengeRun()) return toast('🔒 ' + t('lb.noUndoChallenge'));
@@ -1460,6 +1470,13 @@ btnSwap.onclick = () => startPick('swap');
 btnSmash.onclick = () => startPick('smash');
 btnResonance.onclick = () => startPick('resonance');
 pickCancel.onclick = () => { cancelPick(); haptic('select'); };
+btnItemsToggle.onclick = e => {
+  e.stopPropagation();
+  const open = itemDock.classList.toggle('open');
+  btnItemsToggle.setAttribute('aria-expanded', String(open));
+  haptic('select');
+};
+document.addEventListener('pointerdown', e => { if (itemDock.classList.contains('open') && !itemDock.contains(e.target)) closeItemDock(); });
 $('btnAch').onclick = () => openPage(pageAch);
 $('btnLb').onclick = () => openPage(pageLb);
 $('btnChannel').onclick = openChannel;

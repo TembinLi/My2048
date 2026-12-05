@@ -41,11 +41,22 @@ window.So2048 = window.So2048 || {};
     g.beginPath(); g.moveTo(0, -s * .6); g.lineTo(s * .32, 0); g.lineTo(0, s * .6); g.lineTo(-s * .32, 0);
     g.closePath(); g.fill(); g.restore();
   }
+  function dust(g, x, y, s) {
+    const r = s * .75;
+    const gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, g.fillStyle);
+    gr.addColorStop(.45, g.fillStyle);
+    gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.save(); g.fillStyle = gr;
+    g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+    g.restore();
+  }
   S.drawShape = function (g, shape, x, y, s, rot) {
     if (shape === 3) petal(g, x, y, s, rot);
     else if (shape === 4) flake(g, x, y, s, rot);
     else if (shape === 5) heart(g, x, y, s, rot);
     else if (shape === 6) diamond(g, x, y, s, rot);
+    else if (shape === 7) dust(g, x, y, s);
     else if (shape === 2) {
       g.beginPath();
       for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, rr = i % 2 ? s * .19 : s * .5; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
@@ -82,7 +93,8 @@ window.So2048 = window.So2048 || {};
       g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
       for (const p of ps) {
         p.ph += dt; p.rot += p.vr * dt;
-        if (cfg.twinkle) { p.a = .25 + .75 * Math.abs(Math.sin(p.ph * 1.3)); p.y += p.v * dt * .15; }
+        if (cfg.shape === 7) { p.a = .18 + .55 * Math.abs(Math.sin(p.ph * .9)); p.y += p.v * dt; p.x += Math.sin(p.ph * .8) * cfg.sway * dt; }
+        else if (cfg.twinkle) { p.a = .25 + .75 * Math.abs(Math.sin(p.ph * 1.3)); p.y += p.v * dt * .15; }
         else { p.y += p.v * dt; p.x += Math.sin(p.ph * 1.1) * cfg.sway * dt; }
         if (p.y > H + 20 || p.y < -30) spawn(p, true);
         g.globalAlpha = p.a * k; g.fillStyle = p.color;
