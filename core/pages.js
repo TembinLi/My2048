@@ -105,27 +105,53 @@ window.So2048 = window.So2048 || {};
     const tierPrice = tierId => { const tr = cat.tiers[tierId]; return !tr || tr.price == null ? '' : tr.price === 0 ? ctx.t('freeTag') : ctx.t('perUnit', { price: tr.price }); };
 
     if (tab === 'items') {
-      const ITEM_META = [
-        { k: 'undo', ico: '↩️' },
-        { k: 'swap', ico: '🔀' },
-        { k: 'smash', ico: '💥' },
-        { k: 'resonance', ico: '✨' },
-      ];
+      const ITEM_KEYS = ['undo', 'swap', 'smash', 'resonance'];
       const itemKey = p => p.item || (String(p.id || '').split('.')[1] || 'undo');
       const allItems = ctx.products.filter(p => p.type === 'item' && (p.status !== 'tester' || ctx.isTester));
-      for (const im of ITEM_META) {
-        const list = allItems.filter(p => itemKey(p) === im.k);
+      const wrap = el('div', 'item-list');
+      body.appendChild(wrap);
+      for (const k of ITEM_KEYS) {
+        const list = allItems.filter(p => itemKey(p) === k).sort((a, b) => (a.status === 'tester' ? -1 : b.status === 'tester' ? 1 : (a.qty || 1) - (b.qty || 1)));
         if (!list.length) continue;
-        header(im.ico, ctx.t('item.' + im.k), null, String(ctx.inv[im.k] || 0), ctx.t('item.' + im.k + '.desc'));
+        // 默认选第一个非测试规格
+        let sel = list.find(p => p.status !== 'tester') || list[0];
+        const unit = (list.find(p => p.status !== 'tester' && p.qty === 1) || sel).price;
+        const c = el('div', 'item-card');
+        const head = el('div', 'ic-head');
+        const icoBox = el('div', 'ic-ico');
+        const info = el('div', 'ic-info');
+        const titleRow = el('div', 'ic-title');
+        titleRow.append(el('b', null, ctx.t('item.' + k)), el('span', 'ic-own', String(ctx.inv[k] || 0)));
+        info.append(titleRow, el('small', null, ctx.t('item.' + k + '.desc')));
+        head.append(icoBox, info);
+
+        const foot = el('div', 'ic-foot');
+        const pills = el('div', 'qty-pills');
+        const buyBtn = el('button', 'btn accent ic-buy');
+        const pillEls = [];
+        const syncCard = () => {
+          icoBox.innerHTML = ITEM_ICON(k, sel.qty);
+          const save = sel.status !== 'tester' && sel.qty > 1 ? unit * sel.qty - sel.price : 0;
+          buyBtn.textContent = '⭐ ' + sel.price + (save > 0 ? ' · ' + ctx.t('saveStars', { n: save }) : '');
+          pillEls.forEach(({ p, b }) => b.classList.toggle('on', p === sel));
+        };
         for (const p of list) {
-          const name = ctx.t('itemQty', { name: ctx.t('item.' + im.k), n: p.qty });
-          const iconHTML = im.k === 'undo' ? UNDO_ICON(p.qty) : `<div class="item-ico">${im.ico}<span>×${p.qty}</span></div>`;
-          card(iconHTML, name, p.status === 'tester' ? '🧪 ' + ctx.t('testerOnly') : '', '⭐ ' + p.price, async () => {
-            if (im.k === 'undo' && !ctx.canBuy(p.qty)) return ctx.toast(ctx.t('limitReached'));
-            if (!await ctx.confirmBuy(name, p.price)) return;
-            if (await ctx.buy(p, name)) rerender();
-          }, { accent: true });
+          const b = el('button', 'qty-pill' + (p.status === 'tester' ? ' test' : ''), (p.status === 'tester' ? '🧪 ' : '') + '×' + p.qty);
+          b.onclick = () => { sel = p; ctx.haptic('select'); syncCard(); };
+          pillEls.push({ p, b });
+          pills.appendChild(b);
         }
+        buyBtn.onclick = async () => {
+          const p = sel;
+          const name = ctx.t('itemQty', { name: ctx.t('item.' + k), n: p.qty });
+          if (k === 'undo' && !ctx.canBuy(p.qty)) return ctx.toast(ctx.t('limitReached'));
+          if (!await ctx.confirmBuy(name, p.price)) return;
+          if (await ctx.buy(p, name)) rerender();
+        };
+        syncCard();
+        foot.append(pills, buyBtn);
+        c.append(head, foot);
+        wrap.appendChild(c);
       }
     } else if (tab === 'characters') {
       // 地区 → 系列（四字名 · 年代）→ 角色；即将推出的系列也放在各自地区里
@@ -224,5 +250,12 @@ window.So2048 = window.So2048 || {};
     }
   };
 
-  const UNDO_ICON = n => `<div class="undo-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>×${n}</span></div>`;
+  const ITEM_SVGS = {
+    undo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>',
+    swap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3l4 4-4 4"/><path d="M20 7H7a4 4 0 0 0-4 4"/><path d="M8 21l-4-4 4-4"/><path d="M4 17h13a4 4 0 0 0 4-4"/></svg>',
+    smash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5l5 5-2.5 2.5-5-5z"/><path d="M13 8l-8.5 8.5a1.5 1.5 0 0 0 2.1 2.1L15 10"/><path d="M4 5l2 2M9 3v2M3 10h2"/></svg>',
+    resonance: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="8" height="8" rx="2"/><rect x="13" y="8" width="8" height="8" rx="2"/><path d="M12 3v3M12 18v3M10 12h4"/></svg>',
+    hint: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.7.5 1 1.2 1 2.1h5c0-.9.3-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>',
+  };
+  const ITEM_ICON = (k, n) => `<div class="undo-ico ico-${k}">${ITEM_SVGS[k] || ITEM_SVGS.undo}<span>×${n}</span></div>`;
 })(window.So2048);
