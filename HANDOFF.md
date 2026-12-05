@@ -1,7 +1,7 @@
 # So 2048! · 开发交接文档
 
 > 给接手的 Claude 会话：请先通读本文件，再开始工作。本文件记录了代码里看不出来的东西：工作方式、已做的决定、当前进度和约定。
-> 最后更新：2026-12-05 · 当前版本 **v0.4.14**
+> 最后更新：2026-12-05 · 当前版本 **v0.5.0**
 
 ---
 
@@ -44,6 +44,7 @@ core/
   mascot.js           看板娘系统（弹簧物理、气泡、事件优先级/冷却、半身模式、外观加载）
   achievements.js     通用成就定义、奖杯 SVG、解锁庆祝动画
   pages.js            全屏页（成就页、商店页）、确认弹窗
+  leaderboard.js      排行榜：对局上报（局票、分段同步、断线重传、换设备接管）+ 排行榜页面
   particles.js        Canvas 粒子引擎（合并特效）
   skins.css           全部样式与皮肤变量
 themes/               世界：classic.js、pcb/theme.js（规则、图鉴、特效、成就）
@@ -54,14 +55,18 @@ locales/*.json        界面文字（en / zh-CN / zh-TW / ja / es / ru）
 config/
   products.json       商品与价格（唯一价格来源，服务端也读它）
   catalog.json        商店目录：等级、系列、皮肤、套装
+  leaderboard.json    排行榜参数：分段步数、宽限期、荣誉门槛、D1 额度保护线（服务端和前端都读）
 server/
   worker.js           Cloudflare Worker（不在 Pages 上运行；需粘贴进 Cloudflare）
   DEPLOY.md           部署与升级步骤
+  API.md              全部接口、错误码、数据库表说明
   test/               服务端本地测试（模拟 Telegram + 本地 D1）
 terms.html            用户协议与隐私（中英）
 admin.html            管理后台
 IMAGE_GUIDE.md        美术规格（给 GPT 和老板看）
 tools/align_portraits.py  半身立绘六表情自动对齐脚本
+tools/make_face_frames.py 眨眼帧 + 口型帧生成
+tools/sync_engine.py      把 core/engine.js 复制进 worker.js（排行榜重放用同一份规则）
 ```
 
 ---
@@ -121,8 +126,12 @@ tools/align_portraits.py  半身立绘六表情自动对齐脚本
 
 - 身份：Telegram `initData` HMAC 验证（24 小时有效），只信任服务器验证过的用户 ID。服务器是背包、所有权、成就奖励的唯一权威。
 - 玩家接口（POST，请求头 `X-Init-Data`）：`/api/me`、`/api/shop/buy`、`/api/order`、`/api/undo/use`、`/api/achievements/claim`、`/api/stats/game`
+- 排行榜接口（v0.5.0）：`/api/run/start`、`/api/run/sync`、`/api/lb/board`、`/api/lb/me`、`/api/lb/profile`。**完整说明见 `server/API.md`**
 - Telegram 推送：`/tg/webhook`（请求头 `X-Telegram-Bot-Api-Secret-Token` 必须等于 `WEBHOOK_SECRET`）；处理 `pre_checkout_query`、`successful_payment`、`refunded_payment`、`/start` `/paysupport` `/terms`
-- 管理接口（请求头 `X-Admin-Key`，**不接受网址参数**）：`stats`、`orders`、`webhook-info`、`set-webhook`、`refund`、`purge-test`
+- 管理接口（请求头 `X-Admin-Key`，**不接受网址参数**）：`stats`、`orders`、`webhook-info`、`set-webhook`、`refund`、`purge-test`、`quota`、`reconcile`、`lb-flagged`、`lb-hide`、`settle`
+- **引擎嵌在 worker.js 里**：改 `core/engine.js` 后必须运行 `python3 tools/sync_engine.py`，否则服务器重放规则与游戏不一致。规则变化要 `ENGINE_VERSION + 1`。
+- **D1 额度保护**：每个请求统计 rows_read/written 记入 `quota` 表；按比例分级降级：统计(50%) → 新排名局(70%) → 进行中排名局(85%) → 资产(95%)；支付永不拦截。免费版每日写 10 万，超过后 D1 直接报错（含支付！），所以这个保护很重要。
+- **支付履约**：`fulfill` 表主键 = Telegram 流水号，与“标记已付 + 发货”在同一事务；发货失败 webhook 回 500 让 Telegram 重推；`reconcile` 用 `getStarTransactions` 对账补发。
 - 购买方式 `payMode`：`PAYMENTS_ENABLED=1` 或玩家在 `PAY_TESTERS` → `stars`（真实支付）；否则 `SHOP_TEST_MODE=1` → `test`；否则 `off`
 - 防护：发货按 `telegram_payment_charge_id` 唯一；付款前与到账时都核对订单号/玩家/XTR/金额；未付订单 1 小时过期
 - 变量：`DB`（D1）、`BOT_TOKEN` `ADMIN_KEY` `WEBHOOK_SECRET`（Secret）、`ALLOWED_ORIGIN` `PRODUCTS_URL` `WEBAPP_URL` `SHOP_TEST_MODE` `PAYMENTS_ENABLED` `PAY_TESTERS` `SUPPORT_CONTACT`（Text）
@@ -132,6 +141,17 @@ tools/align_portraits.py  半身立绘六表情自动对齐脚本
 ---
 
 ## 5. 已定的产品决定
+
+**排行榜规则（v0.5.0，老板与 ChatGPT 共同确认）**
+- 两个入口：🏆 挑战榜（禁止撤销和任何道具）、☕ 休闲榜（可用道具，显示道具种类与次数，不区分免费/付费来源）。各有 每日 / 每周 / 历史最高。
+- 每日挑战全球同一种子，**第一次有效移动后**消耗资格，之后只能练习；关闭游戏、切后台、断线**不算结束**，可回到原局；主动结束按当前分数结算。周榜/历史挑战榜用独立种子（挑战局）。
+- UTC 0 点开放新的每日挑战，旧的保留 2 小时宽限期（UTC 2:00 封榜）；每周一 UTC 0 点开新周，同样 2 小时宽限期。按服务器记录的开局日期归属。
+- 默认匿名（Player #1234），玩家主动开启才显示 Telegram 名字；国旗默认关闭、玩家自选，不按 IP 判断。
+- 同分：最大方块 → 有效步数少 → 提交早。不以用时排序（对残障玩家更友好）。
+- 首发只开经典世界，数据库与接口预留 world / ruleset。
+- 周榜荣誉只发徽章：冠军需 ≥20 人、前 10 需 ≥100 人、前 100 需 ≥1000 人（独立有效玩家数，门槛在配置文件）；挑战榜、休闲榜分开。不发 Stars。
+- 种子预测、机器人代玩：承认技术局限，只做速度风控标记 + 后台人工隐藏，不为绝对防作弊牺牲流畅度。
+- 准实时（结束即提交、榜单缓存 30 秒），不用 WebSocket。
 
 - **永久免费**：所有基础世界、经典/晶透/霓虹皮肤、4 个果冻角色（啵啵、辣辣、凛、螺丝）、每日 1 次撤销、成就、图鉴、排行榜。
 - **付费**：立绘角色外观（糯糯 49、墨墨 49、黑泽 99）、系列皮肤、PCB 特殊皮肤包、额外撤销、支持者徽章（50/200/500/1000）。
@@ -162,6 +182,8 @@ tools/align_portraits.py  半身立绘六表情自动对齐脚本
 
 ## 7. 当前状态与待办（按优先级）
 
+**v0.5.0 已完成**：全球排行榜（挑战榜/休闲榜 × 日/周/历史、领奖台、角色头像、匿名/公开昵称、自选国旗、周榜荣誉）；服务器重放验证 + 分段同步 + 断线恢复 + 换设备接管；D1 额度分级保护；支付加固（事务履约、重推、对账）。需要重新部署 Worker（见 DEPLOY.md 末尾）。
+
 **v0.4.14 已完成**：眨眼（秋奈 6 个表情、小雪/莱昂/黑泽各 4）；口型（秋奈、莱昂、黑泽 6 个表情全部，小雪 4）。头歪的角色（黑泽）自动分组会把眼睛和嘴混在一起，JOBS 里可手动给眼睛框/嘴框。
 
 **v0.4.13 已完成**：5 个角色说话口型（normal/happy）· 5 套系列皮肤 · 5 个套装 · 角色点击音 · 皮肤试穿。服务端 worker.js 有小改动（套装重复购买拦截），需要在 Cloudflare 重新粘贴部署。
@@ -176,7 +198,8 @@ tools/align_portraits.py  半身立绘六表情自动对齐脚本
 - [ ] 表情帧补图（必须在原图上改）：小雪 smug 张嘴；糯糯、墨墨 全部（normal 闭眼 + thinking/sad/smug 张嘴）
 - [ ] 各年代系列继续扩充角色（预留商品位 `mascot.retro90.2–4` 可改用）
 - [ ] 名画之境系列（商品位 `mascot.masterpiece.1–4`）
-- [ ] 排行榜（服务器分配种子 + 重放验证；纯净榜/休闲榜）
+- [ ] 排行榜第二步：“只看本国”筛选、上一期（昨天/上周）榜单查看、其他世界独立榜单
+- [ ] 新道具（锤子/交换/洗牌等）：引擎加新操作字母，服务器按库存扣费；只能进休闲榜
 - [ ] 新世界：世界历史、语言（自定义合并规则）、美食、保护动物、名画、二次元
 - [ ] 支持者徽章在游戏内的展示位置
 - [ ] Telegram 外的人民币支持页（GitHub Pages 独立页面）
@@ -190,7 +213,8 @@ tools/align_portraits.py  半身立绘六表情自动对齐脚本
 
 - **前端**：本地 `python3 -m http.server 8765` + Playwright 截图。注入假的 `window.Telegram.WebApp` 可模拟 Telegram 环境（含 `initData`、`HapticFeedback`、`openInvoice`）。看板娘一直在呼吸动画，Playwright 点击要加 `force=True`。
 - **立绘对齐**：`python3 tools/align_portraits.py <角色ID> <PNG文件夹> <输出高度>`，会输出预览图到 /tmp，务必看一眼
-- **服务端**：见 `server/test/README.md`（wrangler 本地 D1 + 模拟 Telegram API）。`api_test.mjs`、`pay_test.mjs`（26 项）均应全部通过。
+- **服务端**：见 `server/test/README.md`（wrangler 本地 D1 + 模拟 Telegram API）。应全部通过：`api_test.mjs`、`pay_test.mjs`（26）、`pay2_test.mjs`（8）、`lb_test.mjs`（44）、`quota_test.mjs`（5，需第二个低额度 Worker）。先跑 `python3 tools/sync_engine.py --check`。
+- **排行榜前端**：Playwright 注入假 Telegram（签名用假 Token），并把生产 API 地址代理到本地 wrangler（8787）。
 - 测试时用假 Token；**绝不**在任何地方使用或索要真实的 Bot Token。
 
 ---
@@ -203,6 +227,10 @@ tools/align_portraits.py  半身立绘六表情自动对齐脚本
 - 滑动在 `pointermove` 超过 28px 就触发（不等抬手），否则不跟手。
 - 果冻角色（`style: jelly`）不加载图片；立绘缺表情时回退到 normal，不要回退到果冻。
 - 浏览器 `no-cors` 请求会丢掉自定义请求头；模拟 Webhook 要从浏览器外发送。
+- `workers.dev` 上 Cache API 不生效，榜单缓存用的是每个节点的内存（30 秒）；不同节点可能短暂看到不同的榜单，属正常。
+- 两个本地 wrangler 同时运行要用不同的 `--inspector-port`，否则第二个起不来。
+- `.score span` 用的 `--muted` 是“棕色分数框上的浅色字”，页面上的灰字要用 `--hint`。
+- 休闲局的局票是提前领好的（领票后 6 小时内必须首次同步），所以开新局不用等网络。
 
 ---
 

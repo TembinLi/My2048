@@ -154,3 +154,46 @@ Settings → Variables and Secrets → Add：
 - **金额核对**：付款前和到账时都核对订单号、玩家、货币（XTR）和金额
 - **管理接口只认请求头**：密码不会出现在网址里
 - **Bot Token 不出 Cloudflare**：设置推送由服务器自己完成
+
+---
+
+# v0.5.0 升级：全球排行榜 + 支付加固
+
+**不需要新增任何变量或密钥**，也不需要手动建表：数据库会在第一次请求时自动升级（新增 7 张表、给 `users` 加 2 列，原有数据不受影响）。
+
+## 第 1 步：更新服务端代码
+Cloudflare 后台 → Workers → **so2048-api** → **Edit code** → 用新的 `server/worker.js` **整份替换** → **Deploy**。
+
+> 新的 worker.js 比以前长很多（里面嵌了一份游戏引擎，用来重放验证排行榜成绩），这是正常的。
+
+## 第 2 步：上传前端
+把补丁包里的文件按原路径上传到 GitHub（注意新增的 `config/leaderboard.json` 和 `core/leaderboard.js`）。
+
+## 第 3 步：检查
+浏览器打开 `https://so2048-api.tembinli888.workers.dev/api/health`，应看到 `"version":"0.5.0"`、`"engine":1`，以及当天的额度用量 `quota`。
+
+## 第 4 步：在 Telegram 里试一下
+1. 打开游戏 → 顶部出现「☕ 休闲榜」小标签 = 普通局已经在计入休闲榜
+2. 点工具栏新增的 🏆 → 排行榜 → 「开始今日挑战」→ 走几步 → 点顶部「每日挑战 · 结束」→ 结束并提交
+3. 回到排行榜，能看到自己的成绩；再点「开始今日挑战」应提示「今日挑战已完成，可以练习」
+
+## 可选设置
+
+| 变量 | 什么时候设置 |
+|---|---|
+| `D1_WRITE_LIMIT` / `D1_READ_LIMIT` | 升级 Workers 付费版后，把额度改成付费版的数值，排行榜就不会在 70% 时暂停 |
+| `RUN_SECRET`（Secret） | 想让排行榜局票用独立密钥时（不设置则由 Bot Token 派生，也是安全的）。**更换后正在进行的局会失效** |
+
+排行榜参数（分段步数、宽限期、荣誉门槛、额度保护线）都在 `config/leaderboard.json`，改完上传 GitHub，5 分钟内生效，不用重新部署 Worker。
+
+## 新的管理工具（请求头 `X-Admin-Key`）
+- `/api/admin/quota`：最近 14 天数据库用量
+- `/api/admin/reconcile`：用 Telegram 的 Stars 流水对账，找出“付了钱但没发货”的订单；带 `{"fix":true}` 自动补发
+- `/api/admin/lb-flagged`、`/api/admin/lb-hide`：查看可疑成绩、隐藏成绩
+
+详细接口见 `server/API.md`。
+
+## v0.5.0 支付加固说明
+- **数据库出问题时不会收钱**：付款前确认出现任何异常都会明确拒绝，玩家不会被扣 Stars
+- **付了钱一定能拿到**：标记已付和发货在同一个事务里；发货失败会让 Telegram 自动重推；还可以用对账工具补发
+- **不会重复发货**：同一笔支付流水号只能发货一次（新增 `fulfill` 表做保证）

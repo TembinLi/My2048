@@ -1,4 +1,4 @@
-/* So 2048! · Cloudflare Worker 服务端（v0.4.13 · Telegram Stars 支付）
+/* So 2048! · Cloudflare Worker 服务端（v0.5.0 · Telegram Stars 支付 + 全球排行榜）
  *
  * 部署：Cloudflare 后台 → Workers → so2048-api → Edit code → 整份替换粘贴 → Deploy
  * 绑定与变量（Worker → Settings）：
@@ -13,6 +13,10 @@
  *   PAYMENTS_ENABLED  Text    "1" = 所有玩家走真实 Stars 支付（正式上线时再打开）
  *   PAY_TESTERS       Text    支付测试员的 Telegram 用户 ID，多个用逗号分隔；他们始终走真实支付
  *   SUPPORT_CONTACT   Text    支付客服联系方式，例如 @your_username
+ *   RUN_SECRET        Secret  （可选）排行榜局票签名密钥；不设置时由 BOT_TOKEN 派生
+ *   D1_WRITE_LIMIT    Text    （可选）每日 D1 写入额度，默认 100000（免费版）；升级付费版后可调高
+ *   D1_READ_LIMIT     Text    （可选）每日 D1 读取额度，默认 5000000
+ *   LB_CONFIG_URL     Text    （可选）排行榜配置，默认与 PRODUCTS_URL 同目录的 leaderboard.json
  *
  * 支付流程：
  *   游戏 → /api/shop/buy → 服务器建订单(pending) → Telegram createInvoiceLink → 游戏弹出 Stars 付款窗口
@@ -44,11 +48,29 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS daily (user_id INTEGER, day TEXT, free_claimed INTEGER DEFAULT 0, undo_bought INTEGER DEFAULT 0, PRIMARY KEY (user_id, day))`,
   `CREATE TABLE IF NOT EXISTS rewards (user_id INTEGER, ach_id TEXT, created_at INTEGER, PRIMARY KEY (user_id, ach_id))`,
   `CREATE TABLE IF NOT EXISTS activity (day TEXT, user_id INTEGER, games INTEGER DEFAULT 0, PRIMARY KEY (day, user_id))`,
+  // v0.5.0 支付履约幂等（同一笔 Telegram 支付只发一次货；与发货在同一个事务里）
+  `CREATE TABLE IF NOT EXISTS fulfill (charge_id TEXT PRIMARY KEY, order_id TEXT, created_at INTEGER)`,
+  // v0.5.0 排行榜
+  `CREATE TABLE IF NOT EXISTS runs (id TEXT PRIMARY KEY, user_id INTEGER, mode TEXT, world TEXT, ruleset INTEGER, day TEXT, seed INTEGER, state TEXT, log TEXT, seq INTEGER,
+     items TEXT, device TEXT, status TEXT, score INTEGER, max_tile INTEGER, moves INTEGER, flags INTEGER DEFAULT 0, look TEXT, created_at INTEGER, updated_at INTEGER, t_last INTEGER, nonce TEXT)`,
+  `CREATE INDEX IF NOT EXISTS idx_runs_user ON runs (user_id, created_at)`,
+  `CREATE TABLE IF NOT EXISTS scores (board TEXT, period TEXT, user_id INTEGER, score INTEGER, max_tile INTEGER, moves INTEGER, at INTEGER, run_id TEXT, look TEXT, items TEXT,
+     flags INTEGER DEFAULT 0, hidden INTEGER DEFAULT 0, PRIMARY KEY (board, period, user_id))`,
+  `CREATE INDEX IF NOT EXISTS idx_scores_rank ON scores (board, period, score DESC, max_tile DESC, moves ASC, at ASC)`,
+  `CREATE TABLE IF NOT EXISTS honors (user_id INTEGER, board TEXT, period TEXT, tier TEXT, rank INTEGER, players INTEGER, created_at INTEGER, PRIMARY KEY (user_id, board, period))`,
+  `CREATE TABLE IF NOT EXISTS settled (board TEXT, period TEXT, players INTEGER, created_at INTEGER, PRIMARY KEY (board, period))`,
+  `CREATE TABLE IF NOT EXISTS quota (day TEXT PRIMARY KEY, r INTEGER DEFAULT 0, w INTEGER DEFAULT 0)`,
+];
+// 给旧表加列（已存在会报错，逐条忽略）
+const MIGRATIONS = [
+  `ALTER TABLE users ADD COLUMN lb_public INTEGER DEFAULT 0`,
+  `ALTER TABLE users ADD COLUMN lb_flag TEXT`,
 ];
 let schemaReady = false;
 async function ensureSchema(db) {
   if (schemaReady) return;
   await db.batch(SCHEMA.map(s => db.prepare(s)));
+  for (const m of MIGRATIONS) { try { await db.prepare(m).run(); } catch (e) {} }
   schemaReady = true;
 }
 
@@ -190,7 +212,7 @@ async function apiMe(db, env, user) {
       gifts.daily = FREE_UNDOS_PER_DAY;
     }
   }
-  stmts.push(db.prepare(`INSERT OR IGNORE INTO activity (day, user_id, games) VALUES (?, ?, 0)`).bind(day, uid));
+  if (await quotaOK(env, 'stats')) stmts.push(db.prepare(`INSERT OR IGNORE INTO activity (day, user_id, games) VALUES (?, ?, 0)`).bind(day, uid));   // 非必要统计：额度紧张时最先停
   await db.batch(stmts);
   const [inv, owned, rewarded] = await Promise.all([
     getInv(db, uid), ownedList(db, uid),
@@ -240,12 +262,14 @@ async function apiOrder(db, user, body) {
   return { ok: true, status: o.status, inv: await getInv(db, user.id), owned: await ownedList(db, user.id) };
 }
 
-async function apiUndo(db, user) {
+async function apiUndo(db, env, user) {
+  if (!await quotaOK(env, 'assets')) return { ok: false, error: 'busy' };
   const r = await db.prepare(`UPDATE inventory SET qty = qty - 1 WHERE user_id = ? AND item = 'undo' AND qty > 0`).bind(user.id).run();
   return { ok: (r.meta && r.meta.changes) > 0, inv: await getInv(db, user.id) };
 }
 
-async function apiClaim(db, user, body) {
+async function apiClaim(db, env, user, body) {
+  if (!await quotaOK(env, 'assets')) return { ok: false, error: 'busy' };
   const n = REWARDS[body.id];
   if (!n) return { ok: false, error: 'no_reward' };
   const r = await db.prepare(`INSERT OR IGNORE INTO rewards (user_id, ach_id, created_at) VALUES (?, ?, ?)`).bind(user.id, body.id, now()).run();
@@ -254,7 +278,8 @@ async function apiClaim(db, user, body) {
   return { ok: true, granted, inv: await getInv(db, user.id) };
 }
 
-async function apiGame(db, user) {
+async function apiGame(db, env, user) {
+  if (!await quotaOK(env, 'stats')) return { ok: true, skipped: true };
   await db.prepare(`INSERT INTO activity (day, user_id, games) VALUES (?, ?, 1) ON CONFLICT(day, user_id) DO UPDATE SET games = games + 1`).bind(today(), user.id).run();
   return { ok: true };
 }
@@ -276,6 +301,17 @@ async function handleUpdate(db, env, u) {
   // 1) 付款前确认：必须在 10 秒内回复
   if (u.pre_checkout_query) {
     const q = u.pre_checkout_query;
+    try { await preCheckout(db, env, q); }
+    catch (e) {   // 数据库不可用等任何异常：拒绝本次付款（不扣钱），而不是让 Telegram 超时
+      console.log('pre_checkout_error', e.message);
+      await tgApi(env, 'answerPreCheckoutQuery', { pre_checkout_query_id: q.id, ok: false, error_message: 'Temporarily unavailable, please try again later' });
+    }
+    return;
+  }
+  return handleMessage(db, env, u);
+}
+async function preCheckout(db, env, q) {
+  {
     const o = await db.prepare(`SELECT * FROM orders WHERE id = ?`).bind(q.invoice_payload).first();
     let error = null;
     if (!o || o.source !== 'stars') error = 'Order not found';
@@ -289,9 +325,10 @@ async function handleUpdate(db, env, u) {
       if (bad) error = bad === 'already_owned' ? 'You already own this item' : bad === 'limit_reached' ? 'Daily purchase limit reached' : 'This item is no longer available';
     }
     await tgApi(env, 'answerPreCheckoutQuery', error ? { pre_checkout_query_id: q.id, ok: false, error_message: error } : { pre_checkout_query_id: q.id, ok: true });
-    return;
   }
+}
 
+async function handleMessage(db, env, u) {
   const m = u.message;
   if (!m) return;
 
@@ -303,11 +340,8 @@ async function handleUpdate(db, env, u) {
       console.log('payment_mismatch', JSON.stringify({ payload: sp.invoice_payload, from: m.from.id, amount: sp.total_amount }));
       return;
     }
-    const r = await db.prepare(`UPDATE orders SET status = 'paid', tg_charge_id = ? WHERE id = ? AND status = 'pending'`)
-      .bind(sp.telegram_payment_charge_id, o.id).run();
-    if (!r.meta || r.meta.changes !== 1) return;   // 已处理过（重复推送）
-    const p = (await getProducts(env)).find(x => x.id === o.product_id) || { id: o.product_id, type: 'item' };
-    await db.batch(grantStmts(db, o.user_id, p, o.qty, 'stars'));
+    try { await fulfill(db, env, o, sp.telegram_payment_charge_id); }
+    catch (e) { e.retry = true; throw e; }   // 发货失败：让 Telegram 稍后重推（幂等，不会重复发货）
     return;
   }
 
@@ -331,12 +365,600 @@ async function handleUpdate(db, env, u) {
   }
 }
 
+// 履约：标记已付 + 记录流水号 + 发货，在同一个事务里完成；同一流水号第二次会因主键冲突整体回滚 → 不会重复发货
+async function fulfill(db, env, o, chargeId) {
+  const p = (await getProducts(env, true).catch(() => getProducts(env))).find(x => x.id === o.product_id) || { id: o.product_id, type: 'item' };
+  try {
+    await db.batch([
+      db.prepare(`INSERT INTO fulfill (charge_id, order_id, created_at) VALUES (?, ?, ?)`).bind(chargeId, o.id, now()),
+      db.prepare(`UPDATE orders SET status = 'paid', tg_charge_id = ? WHERE id = ?`).bind(chargeId, o.id),
+      ...grantStmts(db, o.user_id, p, o.qty, 'stars'),
+    ]);
+    return 'granted';
+  } catch (e) {
+    if (/UNIQUE|constraint/i.test(e.message)) return 'already';
+    throw e;
+  }
+}
+
 async function refundLocal(db, env, o) {
   const r = await db.prepare(`UPDATE orders SET status = 'refunded' WHERE id = ? AND status = 'paid'`).bind(o.id).run();
   if (!r.meta || r.meta.changes !== 1) return false;
   const p = (await getProducts(env)).find(x => x.id === o.product_id) || { id: o.product_id, type: 'item' };
   await db.batch(revokeStmts(db, o.user_id, p, o.qty));
   return true;
+}
+
+/* =====================================================================
+ * 排行榜（v0.5.0）
+ *   开局：/api/run/start 发一张“签名局票”（种子、模式、局 ID）。此时不写数据库，省额度。
+ *   对局：/api/run/sync 分段上传操作（每 500 步 / 60 秒有新操作 / 用道具 / 切后台 / 结束）。
+ *         服务器从上一个检查点接着重放，分数由服务器自己算；同一段重复发送不会重复计算。
+ *   成绩：检查点超过本人在该周期的最好成绩时才写榜（不超过就不写，省额度）。
+ *   模式：daily  每日挑战（全球同种子，每人每天只有第一局计分，之后是练习）
+ *         ranked 挑战局（独立种子，禁止道具）→ 挑战榜 周/历史
+ *         casual 休闲局（独立种子，可用撤销）→ 休闲榜 日/周/历史
+ *   周期按服务器记录的开局日期（UTC）归属；每日/每周截止后有 2 小时宽限期。
+ * ===================================================================== */
+const ENGINE = (() => {
+  const window = {};
+/* @engine-begin（由 tools/sync_engine.py 从 core/engine.js 复制，请勿手改） */
+/* So 2048! · 游戏引擎（v0.4 确定性版本）
+ * 只管规则：滑动、合并、生成、撤销、存档数据。不碰界面。
+ *
+ * 确定性：每局有一个随机种子 seed，所有随机（新方块位置和数值）都来自它。
+ *   同一个 seed + 同一串操作 → 永远得到同一个结果，所以服务器可以重放验证。
+ * 撤销：连随机数状态一起回退，不能靠“撤销-重走”刷新方块。
+ * 操作日志 log：U R D L = 上右下左，Z = 撤销。以后其他道具用新字母。
+ * 排行榜资格：本局用过任何辅助（撤销/道具）→ assisted = true → 只能进休闲榜。
+ *
+ * 主题通过 So2048.registerTheme({...}) 注册，可覆盖：
+ *   spawn(game)  -> 新方块的 key（要随机请用 game.rand()，不要用 Math.random）
+ *   merge(a, b)  -> null 或 { k: 新key, score: 得分, events: [...] }
+ *   level(k)     -> 等级（皮肤按等级配色）
+ *   tile(k)      -> 显示方式 { text } 或 { svg, img, badge }
+ *   isWin(k)     -> 是否达成胜利
+ */
+window.So2048 = window.So2048 || {};
+(function (S) {
+  'use strict';
+  const N = 4;
+  const ENGINE_VERSION = 1;      // 规则一旦改变（影响重放结果）就要 +1
+  const VEC = [[-1, 0], [0, 1], [1, 0], [0, -1]]; // 上 右 下 左
+  const DIRS = 'URDL';
+  S.N = N;
+  S.ENGINE_VERSION = ENGINE_VERSION;
+  S.themes = S.themes || {};
+
+  const NUMERIC = {
+    spawn: g => (g.rand() < 0.9 ? 2 : 4),
+    merge: (a, b) => (a === b ? { k: a * 2, score: a * 2 } : null),
+    level: k => Math.log2(k),
+    tile: k => ({ text: String(k) }),
+    winKey: 2048,
+  };
+
+  S.registerTheme = def => {
+    const th = Object.assign({}, NUMERIC, def);
+    if (!th.isWin) th.isWin = k => th.level(k) >= th.level(th.winKey);
+    S.themes[th.id] = th;
+    return th;
+  };
+
+  const isEmpty = k => k === null || k === undefined || k === 0 || k === '';
+  const newSeed = () => {
+    try { return crypto.getRandomValues(new Uint32Array(1))[0]; } catch (e) { return (Math.random() * 4294967296) >>> 0; }
+  };
+  const newId = () => 'L' + Date.now().toString(36) + newSeed().toString(36); // 本地局 ID；正式排行榜由服务器分配
+
+  class Game {
+    constructor(theme, opts) {
+      this.theme = theme;
+      this.maxUndos = (opts && opts.maxUndos) != null ? opts.maxUndos : 3;
+      this.nextId = 1;
+      this.best = 0;
+      this.reset();
+    }
+    reset(seed) {
+      this.grid = Array.from({ length: N }, () => Array(N).fill(null));
+      this.score = 0;
+      this.won = false;
+      this.keep = false;
+      this.over = false;
+      this.undos = this.maxUndos;
+      this.prev = null;
+      this.seed = seed != null ? seed >>> 0 : newSeed();
+      this.rng = this.seed;
+      this.log = '';
+      this.assisted = false;
+      this.gameId = newId();
+      this.meta = { t0: Date.now() }; // 界面层的附加数据（如开局时间），不影响重放
+    }
+    // 开新局：生成两个初始方块，返回它们（给界面做动画）
+    start(seed) {
+      this.reset(seed);
+      return [this.spawn(), this.spawn()].filter(Boolean);
+    }
+
+    // mulberry32：状态只有一个 32 位整数，方便保存和回退
+    rand() {
+      let t = (this.rng = (this.rng + 0x6D2B79F5) >>> 0);
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+
+    each(fn) { for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) fn(r, c, this.grid[r][c]); }
+    make(k) { return { id: this.nextId++, k }; }
+    keys() { return this.grid.map(row => row.map(x => (x ? x.k : null))); }
+    load(g) { this.grid = g.map(row => row.map(k => (isEmpty(k) ? null : this.make(k)))); }
+    snapshot() { return { g: this.keys(), score: this.score, won: this.won, keep: this.keep, rng: this.rng }; }
+    get ranked() { return !this.assisted; }
+
+    spawn() {
+      const empty = [];
+      this.each((r, c, x) => { if (!x) empty.push([r, c]); });
+      if (!empty.length) return null;
+      const [r, c] = empty[Math.floor(this.rand() * empty.length)];
+      const tile = this.make(this.theme.spawn(this));
+      this.grid[r][c] = tile;
+      return { tile, r, c };
+    }
+
+    tryMerge(a, b) {
+      const res = this.theme.merge(a, b);
+      return res && !isEmpty(res.k) ? res : null;
+    }
+
+    move(dir) {
+      const [dr, dc] = VEC[dir];
+      const rows = [0, 1, 2, 3], cols = [0, 1, 2, 3];
+      if (dr === 1) rows.reverse();
+      if (dc === 1) cols.reverse();
+      const g = this.grid, before = this.snapshot(), merged = new Set();
+      const ops = [], events = [];
+      let gained = 0, moved = false;
+
+      for (const r of rows) for (const c of cols) {
+        const tile = g[r][c];
+        if (!tile) continue;
+        let nr = r, nc = c;
+        for (;;) {
+          const pr = nr + dr, pc = nc + dc;
+          if (pr < 0 || pr >= N || pc < 0 || pc >= N || g[pr][pc]) break;
+          nr = pr; nc = pc;
+        }
+        const tr = nr + dr, tc = nc + dc;
+        const next = tr >= 0 && tr < N && tc >= 0 && tc < N ? g[tr][tc] : null;
+        const res = next && !merged.has(next.id) ? this.tryMerge(tile.k, next.k) : null;
+        if (res) {
+          const m = this.make(res.k);
+          g[tr][tc] = m; g[r][c] = null; merged.add(m.id);
+          const score = res.score || 0;
+          ops.push({ type: 'merge', a: tile.id, b: next.id, r: tr, c: tc, m });
+          events.push({ k: res.k, level: this.theme.level(res.k), r: tr, c: tc, score, tags: res.events || [] });
+          gained += score; moved = true;
+        } else if (nr !== r || nc !== c) {
+          g[nr][nc] = tile; g[r][c] = null;
+          ops.push({ type: 'move', id: tile.id, r: nr, c: nc });
+          moved = true;
+        }
+      }
+      if (!moved) return null;
+      this.prev = before;
+      this.score += gained;
+      if (this.score > this.best) this.best = this.score;
+      this.log += DIRS[dir];
+      return { ops, events, gained, spawned: this.spawn() };
+    }
+
+    canMove() {
+      const g = this.grid;
+      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+        const x = g[r][c];
+        if (!x) return true;
+        const right = c < N - 1 && g[r][c + 1], down = r < N - 1 && g[r + 1][c];
+        if (right && (this.tryMerge(x.k, right.k) || this.tryMerge(right.k, x.k))) return true;
+        if (down && (this.tryMerge(x.k, down.k) || this.tryMerge(down.k, x.k))) return true;
+      }
+      return false;
+    }
+
+    hasWin() { return this.grid.some(row => row.some(x => x && this.theme.isWin(x.k))); }
+
+    // 撤销：棋盘、分数、随机数状态一起回退
+    undo() {
+      if (!this.prev || this.undos <= 0) return false;
+      const s = this.prev;
+      this.load(s.g);
+      this.score = s.score; this.won = s.won; this.keep = s.keep; this.over = false;
+      if (s.rng != null) this.rng = s.rng;
+      this.prev = null; this.undos--;
+      this.assisted = true;
+      this.log += 'Z';
+      return true;
+    }
+
+    serialize() {
+      return { v: 3, engine: ENGINE_VERSION, theme: this.theme.id, gameId: this.gameId, seed: this.seed, rng: this.rng,
+               log: this.log, assisted: this.assisted, meta: this.meta, g: this.keys(), score: this.score, best: this.best, won: this.won,
+               keep: this.keep, over: this.over, undos: this.undos, prev: this.prev, at: Date.now() };
+    }
+
+    // 读档，兼容 v1/v2 旧存档（没有种子的旧局一律视为不可上榜）
+    restore(data) {
+      try {
+        const d = typeof data === 'string' ? JSON.parse(data) : data;
+        if (!d || !Array.isArray(d.g) || d.g.length !== N) return 0;
+        this.load(d.g);
+        this.score = d.score | 0;
+        this.best = Math.max(this.best, d.best | 0, this.score);
+        this.won = !!d.won; this.keep = !!d.keep; this.over = !!d.over;
+        this.undos = Number.isFinite(d.undos) ? Math.min(d.undos, this.maxUndos) : this.maxUndos;
+        this.prev = d.prev || null;
+        if (Number.isFinite(d.seed)) {
+          this.seed = d.seed >>> 0; this.rng = (d.rng != null ? d.rng : d.seed) >>> 0;
+          this.log = d.log || ''; this.assisted = !!d.assisted; this.gameId = d.gameId || newId();
+        } else {
+          this.seed = newSeed(); this.rng = this.seed; this.log = ''; this.assisted = true; this.gameId = newId();
+        }
+        this.meta = d.meta || { t0: Date.now() };
+        if (this.prev && this.prev.rng == null) this.prev = null; // 旧版撤销点没有随机状态，丢弃
+        return d.at || 1;
+      } catch (e) { return 0; }
+    }
+  }
+
+  /* 重放：用种子 + 操作日志从头算一遍。
+   * 服务器验证排行榜时调用；返回 null 表示日志不合法（比如走了一步不能动的棋）。 */
+  S.replay = function (theme, rec, opts) {
+    const g = new Game(theme, opts);
+    g.start(rec.seed);
+    for (const ch of rec.log || '') {
+      if (ch === 'Z') { if (!g.undo()) return null; continue; }
+      const dir = DIRS.indexOf(ch);
+      if (dir < 0 || !g.move(dir)) return null;
+    }
+    return { score: g.score, ranked: g.ranked, maxLevel: Math.max(0, ...g.keys().flat().filter(k => !isEmpty(k)).map(k => theme.level(k))), game: g };
+  };
+
+  S.Game = Game;
+})(window.So2048);
+/* @engine-end */
+  window.So2048.registerTheme({ id: 'classic' });   // 经典世界：引擎默认数字规则（与 themes/classic.js 一致）
+  return window.So2048;
+})();
+
+const LB_DEFAULT = {
+  world: 'classic', segmentMoves: 500, idleSyncSec: 60, maxUndosPerGame: 3, graceHours: 2,
+  maxMovesPerSync: 3000, maxRunMoves: 300000, firstSyncHours: 6, maxRate: 10, rateMinMoves: 100,
+  boardSize: 100, cacheSec: 30,
+  honors: { top1: { rank: 1, minPlayers: 20 }, top10: { rank: 10, minPlayers: 100 }, top100: { rank: 100, minPlayers: 1000 } },
+  quota: { writeLimit: 100000, readLimit: 5000000, stats: 0.5, newRuns: 0.7, runs: 0.85, assets: 0.95 },
+};
+let lbCfg = null, lbCfgAt = 0;
+async function getLbCfg(env) {
+  if (lbCfg && Date.now() - lbCfgAt < 300000) return lbCfg;
+  const url = env.LB_CONFIG_URL || (env.PRODUCTS_URL || '').replace(/products\.json$/, 'leaderboard.json');
+  let c = {};
+  try { if (url) { const r = await fetch(url, { cf: { cacheTtl: 300 } }); if (r.ok) c = await r.json(); } } catch (e) {}
+  lbCfg = Object.assign({}, LB_DEFAULT, c, { honors: Object.assign({}, LB_DEFAULT.honors, c.honors), quota: Object.assign({}, LB_DEFAULT.quota, c.quota) });
+  // 付费版可在 Worker 变量里调高额度
+  if (env.D1_WRITE_LIMIT) lbCfg.quota.writeLimit = Number(env.D1_WRITE_LIMIT);
+  if (env.D1_READ_LIMIT) lbCfg.quota.readLimit = Number(env.D1_READ_LIMIT);
+  lbCfgAt = Date.now();
+  return lbCfg;
+}
+
+/* ---------- D1 额度计量与分级保护 ----------
+ * 每个请求把 D1 返回的 rows_read / rows_written 累加起来，结束时记到 quota 表（按 UTC 日）。
+ * 优先级：支付/退款/履约（永不拦截）> 玩家资产 > 进行中的排名局 > 新排名局 > 非必要统计 */
+function metered(db, acc) {
+  const add = m => { if (m) { acc.r += m.rows_read || 0; acc.w += m.rows_written || 0; } };
+  const wrap = st => ({
+    _raw: st,
+    bind: (...a) => wrap(st.bind(...a)),
+    async run() { const r = await st.run(); add(r.meta); return r; },
+    async all() { const r = await st.all(); add(r.meta); return r; },
+    async first(col) { const r = await st.all(); add(r.meta); const row = (r.results || [])[0]; return row == null ? null : col ? row[col] : row; },
+  });
+  return {
+    prepare: sql => wrap(db.prepare(sql)),
+    async batch(list) { const rs = await db.batch(list.map(s => s._raw || s)); rs.forEach(r => add(r && r.meta)); return rs; },
+  };
+}
+let usage = { day: '', r: 0, w: 0, at: 0 };
+async function getUsage(rawDb) {
+  const day = today();
+  if (usage.day === day && Date.now() - usage.at < 15000) return usage;
+  const row = await rawDb.prepare(`SELECT r, w FROM quota WHERE day = ?`).bind(day).first().catch(() => null);
+  usage = { day, r: row ? row.r : 0, w: row ? row.w : 0, at: Date.now() };
+  return usage;
+}
+async function flushUsage(rawDb, acc) {
+  if (!acc.w && acc.r < 100) return;
+  const day = today();
+  if (usage.day === day) { usage.r += acc.r; usage.w += acc.w + 1; }
+  await rawDb.prepare(`INSERT INTO quota (day, r, w) VALUES (?, ?, ?) ON CONFLICT(day) DO UPDATE SET r = r + excluded.r, w = w + excluded.w`)
+    .bind(day, acc.r, acc.w + 1).run().catch(() => {});
+}
+// level: 'stats' | 'newRuns' | 'runs' | 'assets'；返回 true = 额度允许
+async function quotaOK(env, level) {
+  const q = (await getLbCfg(env)).quota, u = await getUsage(env.DB);
+  return u.w / q.writeLimit < q[level] && u.r / q.readLimit < q[level];
+}
+
+/* ---------- 签名局票 ---------- */
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const b64uText = s => b64u(enc.encode(s));
+const unb64u = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
+async function hmacRaw(env, msg) {
+  const secret = env.RUN_SECRET || ('run:' + (env.BOT_TOKEN || ''));
+  const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return crypto.subtle.sign('HMAC', key, enc.encode(msg));
+}
+async function signRun(env, p) { const body = b64uText(JSON.stringify(p)); return 'v1.' + body + '.' + b64u(await hmacRaw(env, body)); }
+async function readRun(env, token) {
+  const m = /^v1\.([\w-]+)\.([\w-]+)$/.exec(token || '');
+  if (!m || !safeEqual(m[2], b64u(await hmacRaw(env, m[1])))) return null;
+  try { return JSON.parse(unb64u(m[1])); } catch (e) { return null; }
+}
+async function dailySeed(env, day) { return new DataView(await hmacRaw(env, 'daily:' + day)).getUint32(0); }
+async function anonName(env, uid) { return 'Player #' + String(new DataView(await hmacRaw(env, 'anon:' + uid)).getUint32(0) % 10000).padStart(4, '0'); }
+
+/* ---------- 周期 ---------- */
+const DAY = 864e5;
+const dayMs = d => Date.parse(d + 'T00:00:00Z');
+const mondayOf = d => { const t = dayMs(d), wd = (new Date(t).getUTCDay() + 6) % 7; return new Date(t - wd * DAY).toISOString().slice(0, 10); };
+const periodKey = (kind, d) => kind === 'daily' ? 'd:' + d : kind === 'weekly' ? 'w:' + mondayOf(d) : 'all';
+function deadline(key, cfg) {   // 毫秒；历史榜没有截止
+  const g = cfg.graceHours * 36e5;
+  if (key.startsWith('d:')) return dayMs(key.slice(2)) + DAY + g;
+  if (key.startsWith('w:')) return dayMs(key.slice(2)) + 7 * DAY + g;
+  return Infinity;
+}
+const BOARD = (world, type) => world + ':' + type;
+function boardsFor(run, cfg) {   // 这一局能进哪些榜
+  const d = run.day, list = [];
+  if (run.mode === 'daily') list.push([BOARD(run.world, 'challenge'), 'daily'], [BOARD(run.world, 'challenge'), 'weekly'], [BOARD(run.world, 'challenge'), 'all']);
+  else if (run.mode === 'ranked') list.push([BOARD(run.world, 'challenge'), 'weekly'], [BOARD(run.world, 'challenge'), 'all']);
+  else list.push([BOARD(run.world, 'casual'), 'daily'], [BOARD(run.world, 'casual'), 'weekly'], [BOARD(run.world, 'casual'), 'all']);
+  return list.map(([b, k]) => [b, periodKey(k, d)]).filter(([, key]) => Date.now() <= deadline(key, cfg));
+}
+const better = (a, b) => !b || a.score > b.score || (a.score === b.score && (a.max_tile > b.max_tile || (a.max_tile === b.max_tile && a.moves < b.moves)));
+const ORDER = `score DESC, max_tile DESC, moves ASC, at ASC`;
+
+/* ---------- 对局状态 ---------- */
+function gameFrom(run, cfg) {
+  const g = new ENGINE.Game(ENGINE.themes.classic, { maxUndos: cfg.maxUndosPerGame });
+  if (!run.state) { g.start(run.seed); return g; }
+  g.restore(JSON.parse(run.state));
+  return g;
+}
+const stateOf = g => { const s = g.serialize(); delete s.log; delete s.meta; delete s.best; delete s.at; return JSON.stringify(s); };
+const maxTileOf = g => Math.max(0, ...g.keys().flat().filter(Boolean));
+const effMoves = log => { let n = 0; for (const c of log) n += c === 'Z' ? -1 : 1; return n; };
+
+async function apiRunStart(db, env, user, body) {
+  const cfg = await getLbCfg(env), uid = user.id, mode = body.mode;
+  if (!['daily', 'ranked', 'casual'].includes(mode)) return { ok: false, error: 'bad_mode' };
+  const world = cfg.world, day = today(), out = { ok: true, mode, world, cfg: { segmentMoves: cfg.segmentMoves, idleSyncSec: cfg.idleSyncSec, maxUndos: cfg.maxUndosPerGame } };
+  if (mode === 'daily') {
+    const id = 'D' + day + ':' + uid;
+    const row = await db.prepare(`SELECT * FROM runs WHERE id = ?`).bind(id).first();
+    const seed = await dailySeed(env, day);
+    out.day = day; out.closesAt = deadline('d:' + day, cfg);
+    if (row && row.status === 'active') {   // 断线 / 换设备：回到原来那一局
+      const g = gameFrom(row, cfg);
+      return Object.assign(out, { resume: true, runId: id, token: await signRun(env, { u: uid, m: mode, s: seed, d: day, r: id, w: world, i: now() }),
+        seq: row.seq, log: row.log, state: Object.assign(JSON.parse(row.state), { seed: row.seed }), score: g.score, device: row.device });
+    }
+    if (row) return Object.assign(out, { practice: true, seed, best: { score: row.score, max: row.max_tile } });   // 今天已经挑战过：练习模式，不计分
+    if (!await quotaOK(env, 'newRuns')) return { ok: false, error: 'lb_paused' };
+    return Object.assign(out, { runId: id, seed, token: await signRun(env, { u: uid, m: mode, s: seed, d: day, r: id, w: world, i: now() }) });
+  }
+  if (!await quotaOK(env, 'newRuns')) return { ok: false, error: 'lb_paused' };
+  const seed = crypto.getRandomValues(new Uint32Array(1))[0], id = (mode === 'ranked' ? 'R' : 'C') + crypto.randomUUID().replace(/-/g, '').slice(0, 20);
+  return Object.assign(out, { runId: id, seed, token: await signRun(env, { u: uid, m: mode, s: seed, r: id, w: world, i: now() }) });
+}
+
+async function apiRunSync(db, env, user, body) {
+  const cfg = await getLbCfg(env), uid = user.id;
+  const tk = await readRun(env, body.token);
+  if (!tk || tk.u !== uid) return { ok: false, error: 'bad_token' };
+  let moves = String(body.moves || ''), from = body.from | 0;
+  const device = String(body.device || '').slice(0, 40), look = body.look ? String(body.look).slice(0, 40) : null;
+  if (!/^[URDLZ]*$/.test(moves) || moves.length > cfg.maxMovesPerSync || from < 0) return { ok: false, error: 'bad_moves' };
+
+  let run = await db.prepare(`SELECT * FROM runs WHERE id = ?`).bind(tk.r).first();
+  const nowMs = Date.now();
+  if (!run) {
+    if (from !== 0) return { ok: false, error: 'gap', seq: 0 };
+    if (tk.m === 'daily' ? nowMs > deadline('d:' + tk.d, cfg) : now() - tk.i > cfg.firstSyncHours * 3600) return { ok: false, error: 'expired' };
+    if (!moves.length && !body.end) return { ok: true, seq: 0, status: 'active' };   // 还没走第一步：不消耗每日挑战资格
+    if (!await quotaOK(env, 'runs')) return { ok: false, error: 'lb_paused' };
+    run = { id: tk.r, user_id: uid, mode: tk.m, world: tk.w, ruleset: ENGINE.ENGINE_VERSION, day: tk.m === 'daily' ? tk.d : today(), seed: tk.s,
+            state: null, log: '', seq: 0, items: '{}', device, status: 'active', flags: 0, created_at: now(), t_last: tk.i * 1000, isNew: true };
+  } else {
+    if (run.user_id !== uid) return { ok: false, error: 'forbidden' };
+    if (run.status === 'void') return { ok: false, error: 'void' };
+    if (run.device !== device) {
+      if (!body.takeover) return { ok: false, error: 'taken_over', seq: run.seq };
+      run.device = device;   // 换设备接管：旧设备之后的提交会被拒绝
+    }
+    // 重复/重叠的段：与已保存的日志核对后跳过重叠部分（幂等）
+    if (from < run.seq) {
+      const k = Math.min(run.seq - from, moves.length);
+      if (run.log.substr(from, k) !== moves.slice(0, k)) return { ok: false, error: 'conflict', seq: run.seq };
+      moves = moves.slice(k); from += k;
+    }
+    if (from > run.seq) return { ok: false, error: 'gap', seq: run.seq };
+    if (run.status === 'done') return moves.length ? { ok: false, error: 'finished', seq: run.seq } : { ok: true, seq: run.seq, status: 'done', score: run.score };
+    if (!await quotaOK(env, 'runs')) return { ok: false, error: 'lb_paused' };
+  }
+  if (run.seq + moves.length > cfg.maxRunMoves) return { ok: false, error: 'too_long' };
+
+  // 从检查点接着重放
+  const g = gameFrom(run, cfg), items = JSON.parse(run.items || '{}');
+  let newZ = 0, bad = null;
+  for (const ch of moves) {
+    if (ch === 'Z') {
+      if (run.mode !== 'casual') { bad = 'no_items'; break; }   // 挑战局禁止任何道具
+      if (!g.undo()) { bad = 'bad_move'; break; }
+      newZ++; continue;
+    }
+    if (!g.move('URDL'.indexOf(ch))) { bad = 'bad_move'; break; }
+  }
+  if (bad) {   // 日志不合法：作废这一局（客户端改为本地局继续玩）
+    if (!run.isNew) await db.prepare(`UPDATE runs SET status = 'void', updated_at = ? WHERE id = ?`).bind(now(), run.id).run();
+    return { ok: false, error: bad, void: true };
+  }
+  // 撤销必须用库存支付：先查够不够
+  if (newZ) {
+    const inv = await db.prepare(`SELECT qty FROM inventory WHERE user_id = ? AND item = 'undo'`).bind(uid).first();
+    if (!inv || inv.qty < newZ) {
+      if (!run.isNew) await db.prepare(`UPDATE runs SET status = 'void', updated_at = ? WHERE id = ?`).bind(now(), run.id).run();
+      return { ok: false, error: 'no_undo', void: true };
+    }
+    items.Z = (items.Z || 0) + newZ;
+  }
+  // 风控：持续过快的操作只做标记，不直接判作弊
+  const secs = Math.max(1, (nowMs - (run.t_last || nowMs)) / 1000);
+  let flags = run.flags | 0;
+  if (moves.length >= cfg.rateMinMoves && moves.length / secs > cfg.maxRate) flags++;
+
+  const log = run.log + moves, seq = from + moves.length;
+  const over = !g.canMove(), status = over || body.end ? 'done' : 'active';
+  const score = g.score, maxTile = maxTileOf(g), eff = effMoves(log), nonce = crypto.randomUUID();
+  const stmts = [];
+  if (run.isNew) {
+    stmts.push(db.prepare(`INSERT INTO runs (id, user_id, mode, world, ruleset, day, seed, state, log, seq, items, device, status, score, max_tile, moves, flags, look, created_at, updated_at, t_last, nonce)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .bind(run.id, uid, run.mode, run.world, run.ruleset, run.day, run.seed, stateOf(g), log, seq, JSON.stringify(items), device, status, score, maxTile, eff, flags, look, run.created_at, now(), nowMs, nonce));
+  } else {
+    stmts.push(db.prepare(`UPDATE runs SET state = ?, log = ?, seq = ?, items = ?, device = ?, status = ?, score = ?, max_tile = ?, moves = ?, flags = ?, look = COALESCE(?, look), updated_at = ?, t_last = ?, nonce = ?
+      WHERE id = ? AND seq = ? AND status = 'active'`)
+      .bind(stateOf(g), log, seq, JSON.stringify(items), run.device, status, score, maxTile, eff, flags, look, now(), nowMs, nonce, run.id, run.seq));
+  }
+  // 扣撤销：只有本次检查点真的写入成功（nonce 对得上）才扣，避免并发重试重复扣
+  if (newZ) stmts.push(db.prepare(`UPDATE inventory SET qty = qty - ? WHERE user_id = ? AND item = 'undo' AND qty >= ? AND EXISTS (SELECT 1 FROM runs WHERE id = ? AND nonce = ?)`)
+    .bind(newZ, uid, newZ, run.id, nonce));
+  // 写榜：只写比本人现有成绩更好的周期
+  const cand = { score, max_tile: maxTile, moves: eff };
+  const targets = boardsFor(run, cfg);
+  if (targets.length && score > 0) {
+    const ph = targets.map(() => '(?, ?)').join(',');
+    const ex = await db.prepare(`SELECT board, period, score, max_tile, moves FROM scores WHERE user_id = ? AND (board, period) IN (VALUES ${ph})`)
+      .bind(uid, ...targets.flat()).all();
+    const have = {}; for (const r of ex.results || []) have[r.board + '|' + r.period] = r;
+    for (const [b, p] of targets) {
+      if (!better(cand, have[b + '|' + p])) continue;
+      // 只有本次检查点写入成功（nonce 对得上）才写榜；冲突时只在“更好”时覆盖（并发安全）
+      stmts.push(db.prepare(`INSERT INTO scores (board, period, user_id, score, max_tile, moves, at, run_id, look, items, flags)
+        SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM runs WHERE id = ? AND nonce = ?)
+        ON CONFLICT(board, period, user_id) DO UPDATE SET score = excluded.score, max_tile = excluded.max_tile, moves = excluded.moves, at = excluded.at,
+          run_id = excluded.run_id, look = excluded.look, items = excluded.items, flags = excluded.flags
+        WHERE excluded.score > scores.score OR (excluded.score = scores.score AND (excluded.max_tile > scores.max_tile OR (excluded.max_tile = scores.max_tile AND excluded.moves < scores.moves)))`)
+        .bind(b, p, uid, score, maxTile, eff, nowMs, run.id, look, JSON.stringify(items), flags, run.id, nonce));
+    }
+  }
+  let rs;
+  try { rs = await db.batch(stmts); }
+  catch (e) { if (run.isNew && /UNIQUE|constraint/i.test(e.message)) return { ok: false, error: 'conflict', seq: 0 }; throw e; }
+  if (!rs[0].meta || rs[0].meta.changes !== 1) return { ok: false, error: 'conflict', seq: run.seq };   // 并发：另一个请求先写了
+  if (newZ && (!rs[1].meta || rs[1].meta.changes !== 1)) {   // 极少见：同一时间库存被别处用掉
+    await db.prepare(`UPDATE runs SET status = 'void' WHERE id = ?`).bind(run.id).run();
+    return { ok: false, error: 'no_undo', void: true };
+  }
+  for (const [b, p] of targets) boardCache.delete(b + '|' + p);   // 成绩变了：本机缓存的榜单立即失效（其他节点最多 30 秒后刷新）
+  const res = { ok: true, seq, status, score, maxTile, flagged: flags > 0, inv: newZ ? await getInv(db, uid) : undefined };
+  if (status === 'done' && targets.length) res.rank = await myRank(db, targets[0][0], targets[0][1], uid);
+  return res;
+}
+
+async function myRank(db, board, period, uid) {
+  const me = await db.prepare(`SELECT score, max_tile, moves, at FROM scores WHERE board = ? AND period = ? AND user_id = ?`).bind(board, period, uid).first();
+  if (!me) return null;
+  const r = await db.prepare(`SELECT COUNT(*) n FROM scores WHERE board = ? AND period = ? AND hidden = 0 AND (score > ? OR (score = ? AND (max_tile > ? OR (max_tile = ? AND (moves < ? OR (moves = ? AND at < ?))))))`)
+    .bind(board, period, me.score, me.score, me.max_tile, me.max_tile, me.moves, me.moves, me.at).first();
+  return { rank: r.n + 1, board, period, score: me.score, max: me.max_tile, moves: me.moves };
+}
+
+/* ---------- 榜单 ---------- */
+const boardCache = new Map();
+async function apiBoard(db, env, user, body) {
+  const cfg = await getLbCfg(env);
+  const type = body.board === 'casual' ? 'casual' : 'challenge', kind = ['daily', 'weekly', 'all'].includes(body.period) ? body.period : 'daily';
+  const board = BOARD(cfg.world, type);
+  const ref = body.prev ? new Date(Date.now() - (kind === 'weekly' ? 7 : 1) * DAY).toISOString().slice(0, 10) : today();
+  const period = periodKey(kind, ref);
+  if (kind === 'weekly') await settleIfDue(db, env, cfg);
+  const ck = board + '|' + period;
+  let top = boardCache.get(ck);
+  if (!top || Date.now() - top.at > cfg.cacheSec * 1000) {
+    const [rows, cnt] = await Promise.all([
+      db.prepare(`SELECT s.user_id, s.score, s.max_tile, s.moves, s.look, s.items, s.flags, u.first_name, u.lb_public, u.lb_flag
+        FROM scores s LEFT JOIN users u ON u.id = s.user_id WHERE s.board = ? AND s.period = ? AND s.hidden = 0 ORDER BY ${ORDER} LIMIT ?`).bind(board, period, cfg.boardSize).all(),
+      db.prepare(`SELECT COUNT(*) n FROM scores WHERE board = ? AND period = ? AND hidden = 0`).bind(board, period).first(),
+    ]);
+    const list = [];
+    for (const [i, r] of (rows.results || []).entries()) {
+      list.push({ rank: i + 1, uid: r.user_id, name: r.lb_public && r.first_name ? String(r.first_name).slice(0, 24) : await anonName(env, r.user_id),
+        flag: r.lb_flag || null, look: r.look, score: r.score, max: r.max_tile, moves: r.moves, items: JSON.parse(r.items || '{}') });
+    }
+    top = { at: Date.now(), list, players: cnt ? cnt.n : 0 };
+    boardCache.set(ck, top);
+    if (boardCache.size > 50) boardCache.delete(boardCache.keys().next().value);
+  }
+  return { ok: true, board: type, period: kind, key: period, closesAt: deadline(period, cfg) === Infinity ? null : deadline(period, cfg),
+    players: top.players, top: top.list.map(x => Object.assign({}, x, { me: x.uid === user.id, uid: undefined })), me: await myRank(db, board, period, user.id),
+    cachedAt: top.at, honors: cfg.honors };
+}
+
+async function apiLbMe(db, env, user) {
+  const cfg = await getLbCfg(env), day = today();
+  const [u, hon, d] = await Promise.all([
+    db.prepare(`SELECT first_name, lb_public, lb_flag FROM users WHERE id = ?`).bind(user.id).first(),
+    db.prepare(`SELECT board, period, tier, rank, players FROM honors WHERE user_id = ? ORDER BY created_at DESC LIMIT 50`).bind(user.id).all(),
+    db.prepare(`SELECT status, score, max_tile FROM runs WHERE id = ?`).bind('D' + day + ':' + user.id).first(),
+  ]);
+  return { ok: true, profile: { public: !!(u && u.lb_public), flag: (u && u.lb_flag) || null, firstName: user.first_name || null, anon: await anonName(env, user.id) },
+    honors: hon.results || [], daily: { day, status: d ? d.status : 'none', score: d ? d.score : 0, closesAt: deadline('d:' + day, cfg) },
+    paused: !await quotaOK(env, 'newRuns') };
+}
+
+async function apiLbProfile(db, user, body) {
+  const flag = body.flag == null || body.flag === '' ? null : String(body.flag).toUpperCase();
+  if (flag && !/^[A-Z]{2}$/.test(flag)) return { ok: false, error: 'bad_flag' };
+  await db.prepare(`UPDATE users SET lb_public = ?, lb_flag = ? WHERE id = ?`).bind(body.public ? 1 : 0, flag, user.id).run();
+  boardCache.clear();
+  return { ok: true };
+}
+
+/* ---------- 周榜荣誉：上周截止（含宽限期）后，第一个查看周榜的请求顺手结算（幂等） ---------- */
+let settledKey = '';
+async function settleIfDue(db, env, cfg) {
+  const lastMon = mondayOf(new Date(Date.now() - 7 * DAY).toISOString().slice(0, 10)), period = 'w:' + lastMon;
+  if (settledKey === period || Date.now() < deadline(period, cfg)) return;
+  for (const type of ['challenge', 'casual']) await settleBoard(db, cfg, BOARD(cfg.world, type), period);
+  settledKey = period;
+}
+async function settleBoard(db, cfg, board, period) {
+  const done = await db.prepare(`SELECT 1 FROM settled WHERE board = ? AND period = ?`).bind(board, period).first();
+  if (done) return { already: true };
+  const cnt = await db.prepare(`SELECT COUNT(*) n FROM scores WHERE board = ? AND period = ? AND hidden = 0 AND flags = 0`).bind(board, period).first();
+  const players = cnt ? cnt.n : 0, tiers = Object.entries(cfg.honors).filter(([, h]) => players >= h.minPlayers).sort((a, b) => a[1].rank - b[1].rank);
+  const stmts = [db.prepare(`INSERT OR IGNORE INTO settled (board, period, players, created_at) VALUES (?, ?, ?, ?)`).bind(board, period, players, now())];
+  if (tiers.length) {
+    const maxRank = Math.max(...tiers.map(([, h]) => h.rank));
+    const rows = await db.prepare(`SELECT user_id FROM scores WHERE board = ? AND period = ? AND hidden = 0 AND flags = 0 ORDER BY ${ORDER} LIMIT ?`).bind(board, period, maxRank).all();
+    (rows.results || []).forEach((r, i) => {
+      const t = tiers.find(([, h]) => i + 1 <= h.rank);   // 取最高的那一档
+      if (t) stmts.push(db.prepare(`INSERT OR IGNORE INTO honors (user_id, board, period, tier, rank, players, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)`).bind(r.user_id, board, period, t[0], i + 1, players, now()));
+    });
+  }
+  await db.batch(stmts);
+  return { players, awarded: stmts.length - 1 };
 }
 
 /* ---------- 管理接口（只认请求头 X-Admin-Key） ---------- */
@@ -387,32 +1009,85 @@ async function admin(path, db, env, req, origin) {
     await db.batch(stmts);
     return { ok: true, usersAdjusted: (items.results || []).length };
   }
+  if (path === '/api/admin/quota') {
+    const cfg = await getLbCfg(env), rows = await db.prepare(`SELECT * FROM quota ORDER BY day DESC LIMIT 14`).all();
+    return { ok: true, limits: cfg.quota, days: rows.results };
+  }
+  // 对账：用 Telegram 的 Stars 流水核对是否每笔付款都已发货；body.fix = true 时补发
+  if (path === '/api/admin/reconcile') {
+    const tx = await tgApi(env, 'getStarTransactions', { offset: body.offset | 0, limit: Math.min(100, body.limit || 100) });
+    const out = [];
+    for (const t of (tx && tx.transactions) || []) {
+      const src = t.source || {};
+      if (src.type !== 'user' || !src.invoice_payload) continue;   // 只看玩家付款（退款等其他流水跳过）
+      const done = await db.prepare(`SELECT 1 FROM fulfill WHERE charge_id = ?`).bind(t.id).first();
+      const legacy = done ? null : await db.prepare(`SELECT 1 FROM orders WHERE tg_charge_id = ? AND status IN ('paid', 'refunded')`).bind(t.id).first();
+      if (done || legacy) continue;
+      const o = await db.prepare(`SELECT * FROM orders WHERE id = ?`).bind(src.invoice_payload).first();
+      const item = { charge: t.id, order: src.invoice_payload, amount: t.amount, user: src.user && src.user.id, date: t.date, found: !!o };
+      if (body.fix && o && o.status !== 'refunded') item.result = await fulfill(db, env, o, t.id);
+      out.push(item);
+    }
+    return { ok: true, missing: out, checked: ((tx && tx.transactions) || []).length };
+  }
+  if (path === '/api/admin/lb-flagged') {
+    const r = await db.prepare(`SELECT id, user_id, mode, day, score, max_tile, moves, flags, status, updated_at FROM runs WHERE flags > 0 ORDER BY updated_at DESC LIMIT 50`).all();
+    return { ok: true, runs: r.results };
+  }
+  if (path === '/api/admin/lb-hide') {   // 隐藏/恢复某人在某榜某周期的成绩
+    await db.prepare(`UPDATE scores SET hidden = ? WHERE board = ? AND period = ? AND user_id = ?`).bind(body.hidden === false ? 0 : 1, body.board, body.period, body.userId).run();
+    boardCache.clear();
+    return { ok: true };
+  }
+  if (path === '/api/admin/settle') {   // 手动结算某周荣誉（一般不需要，查看周榜时会自动结算）
+    const cfg = await getLbCfg(env);
+    return { ok: true, result: await settleBoard(db, cfg, body.board, body.period) };
+  }
   return { ok: false, error: 'not_found' };
 }
 
 /* ---------- 路由 ---------- */
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const headers = cors(env, req);
+    const acc = { r: 0, w: 0 };
+    try { return await route(req, env, headers, acc); }
+    finally { if (env.DB) { const p = flushUsage(env.DB, acc); if (ctx && ctx.waitUntil) ctx.waitUntil(p); else await p; } }
+  },
+};
+
+async function route(req, env, headers, acc) {
+  {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers });
     const url = new URL(req.url), path = url.pathname;
     try {
-      if (path === '/api/health') return json({ ok: true, db: !!env.DB, token: !!env.BOT_TOKEN, webhookSecret: !!env.WEBHOOK_SECRET,
-        testMode: env.SHOP_TEST_MODE === '1', paymentsEnabled: env.PAYMENTS_ENABLED === '1', testers: testers(env).length }, 200, headers);
       if (!env.DB) return json({ ok: false, error: 'db_not_bound' }, 500, headers);
       await ensureSchema(env.DB);
+      const db = metered(env.DB, acc);
+      if (path === '/api/health') {
+        const u = await getUsage(env.DB), q = (await getLbCfg(env)).quota;
+        return json({ ok: true, version: '0.5.0', db: true, token: !!env.BOT_TOKEN, webhookSecret: !!env.WEBHOOK_SECRET,
+          testMode: env.SHOP_TEST_MODE === '1', paymentsEnabled: env.PAYMENTS_ENABLED === '1', testers: testers(env).length,
+          engine: ENGINE.ENGINE_VERSION, quota: { day: u.day, writes: u.w, reads: u.r, writeLimit: q.writeLimit, readLimit: q.readLimit } }, 200, headers);
+      }
 
       // Telegram 推送：先验证 secret_token，再处理；无论结果都回 200，避免 Telegram 反复重推
       if (path === '/tg/webhook') {
         if (!env.WEBHOOK_SECRET || !safeEqual(req.headers.get('X-Telegram-Bot-Api-Secret-Token'), env.WEBHOOK_SECRET)) return new Response('forbidden', { status: 403 });
         const update = await req.json().catch(() => null);
-        if (update) { try { await handleUpdate(env.DB, env, update); } catch (e) { console.log('update_error', e.message); } }
+        if (update) {
+          try { await handleUpdate(db, env, update); }
+          catch (e) {
+            console.log('update_error', e.message);
+            if (e.retry) return new Response('retry', { status: 500 });   // 付款已成功但发货失败：返回 500 让 Telegram 重推
+          }
+        }
         return new Response('ok');
       }
 
       if (path.startsWith('/api/admin/')) {
         if (!env.ADMIN_KEY || !safeEqual(req.headers.get('X-Admin-Key'), env.ADMIN_KEY)) return json({ ok: false, error: 'forbidden' }, 403, headers);
-        return json(await admin(path, env.DB, env, req, url.origin), 200, headers);
+        return json(await admin(path, db, env, req, url.origin), 200, headers);
       }
 
       if (req.method !== 'POST') return json({ ok: false, error: 'method' }, 405, headers);
@@ -420,17 +1095,22 @@ export default {
       if (!user) return json({ ok: false, error: 'unauthorized' }, 401, headers);
       const body = await req.json().catch(() => ({}));
       let out;
-      if (path === '/api/me') out = await apiMe(env.DB, env, user);
-      else if (path === '/api/shop/buy') out = await apiBuy(env.DB, env, user, body);
-      else if (path === '/api/order') out = await apiOrder(env.DB, user, body);
-      else if (path === '/api/undo/use') out = await apiUndo(env.DB, user);
-      else if (path === '/api/achievements/claim') out = await apiClaim(env.DB, user, body);
-      else if (path === '/api/stats/game') out = await apiGame(env.DB, user);
+      if (path === '/api/me') out = await apiMe(db, env, user);
+      else if (path === '/api/shop/buy') out = await apiBuy(db, env, user, body);
+      else if (path === '/api/order') out = await apiOrder(db, user, body);
+      else if (path === '/api/undo/use') out = await apiUndo(db, env, user);
+      else if (path === '/api/achievements/claim') out = await apiClaim(db, env, user, body);
+      else if (path === '/api/stats/game') out = await apiGame(db, env, user);
+      else if (path === '/api/run/start') out = await apiRunStart(db, env, user, body);
+      else if (path === '/api/run/sync') out = await apiRunSync(db, env, user, body);
+      else if (path === '/api/lb/board') out = await apiBoard(db, env, user, body);
+      else if (path === '/api/lb/me') out = await apiLbMe(db, env, user);
+      else if (path === '/api/lb/profile') out = await apiLbProfile(db, user, body);
       else return json({ ok: false, error: 'not_found' }, 404, headers);
       return json(out, 200, headers);
     } catch (e) {
       console.log('server_error', e.message);
       return json({ ok: false, error: 'server_error' }, 500, headers);
     }
-  },
-};
+  }
+}

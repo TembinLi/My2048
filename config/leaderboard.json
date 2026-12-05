@@ -1,0 +1,29 @@
+{
+  "_说明": "排行榜参数。服务器每 5 分钟读一次，前端也读。改完上传 GitHub 即生效，不用重新部署 Worker。",
+  "world": "classic",
+  "segmentMoves": 500,
+  "idleSyncSec": 60,
+  "maxUndosPerGame": 3,
+  "graceHours": 2,
+  "maxMovesPerSync": 3000,
+  "maxRunMoves": 300000,
+  "firstSyncHours": 6,
+  "maxRate": 10,
+  "rateMinMoves": 100,
+  "boardSize": 100,
+  "cacheSec": 30,
+  "honors": {
+    "top1":   { "rank": 1,   "minPlayers": 20 },
+    "top10":  { "rank": 10,  "minPlayers": 100 },
+    "top100": { "rank": 100, "minPlayers": 1000 }
+  },
+  "quota": {
+    "_说明": "D1 每日额度保护线（占比）。超过 stats 停非必要统计；超过 newRuns 不再开新排名局；超过 runs 暂停进行中的排名局；超过 assets 暂停成就奖励等资产写入。支付永不拦截。",
+    "writeLimit": 100000,
+    "readLimit": 5000000,
+    "stats": 0.5,
+    "newRuns": 0.7,
+    "runs": 0.85,
+    "assets": 0.95
+  }
+}

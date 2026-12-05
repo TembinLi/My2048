@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 const S = window.So2048;
-const VERSION = '0.4.14';
+const VERSION = '0.5.0';
 
 /* ====== 配置：以后主要改这里 ====== */
 const CONFIG = {
@@ -41,9 +41,9 @@ const cloudOK = () => ver('6.9') && !!tg.CloudStorage;
  * 服务器是背包、已购商品、成就奖励的唯一权威。 */
 const Server = {
   get on() { return !!(CONFIG.API_BASE && tg && tg.initData); },
-  async call(path, body) {
+  async call(path, body, keepalive) {
     const r = await fetch(CONFIG.API_BASE.replace(/\/$/, '') + path, {
-      method:'POST', headers:{ 'Content-Type':'application/json', 'X-Init-Data':tg.initData }, body:JSON.stringify(body || {}),
+      method:'POST', headers:{ 'Content-Type':'application/json', 'X-Init-Data':tg.initData }, body:JSON.stringify(body || {}), keepalive:!!keepalive,
     });
     return r.json();
   },
@@ -231,6 +231,9 @@ function haptic(kind, style) {
 
 /* ====== 状态 ====== */
 let theme = null, game = null, world = WORLDS[0];
+// 排行榜：slot = 'main' 普通局（经典世界 = 休闲榜） | 'ch' 挑战局（每日挑战 / 挑战局，单独存档）
+let slot = 'main', starting = false, lastResult = null;
+const LB_WORLD = 'classic';
 let settings = { lang:'', skin:'classic', scheme:'auto', haptics:true, sound:true, world:'classic', mascotF:'bobo/default', mascotM:'rin/default', mascotSide:'f', mascotText:true, motion:1 };
 let ach = new Set(), seen = {}, rewarded = new Set(), inv = { undo:0 }, stats = { games:0 }, daily = {};
 const tileEls = new Map();
@@ -419,11 +422,20 @@ function nextToast() {
 /* ====== 游戏流程 ====== */
 let bestAtStart = 0, bestToldThisGame = false;
 const nameOf = k => { const i = theme.info && theme.info(k); return i ? L(i.name) : String(k); };
-function startNew(manual) {
+async function startNew(manual) {
+  if (slot === 'ch') return exitChallenge();   // 挑战中按“新游戏” = 结束挑战（会先确认）
+  if (starting) return; starting = true;
+  // 经典世界的普通局 = 休闲榜对局：用服务器发的种子（通常已提前领好，不用等）
+  let ticket = null;
+  try { if (world.id === LB_WORLD && Server.on) ticket = await runs.takeCasual(1500); } catch (e) {}
+  starting = false;
+  if (runs.alive() && game.meta.run.mode === 'casual' && game.log.length > game.meta.run.synced) runs.sync('newgame');   // 上一局剩下的操作补交
   busy = false; pending = null;
   bestAtStart = game.best; bestToldThisGame = false;
   clearTiles(); hideOverlay();
-  for (const n of game.start()) createTile(n.tile, n.r, n.c, 'new');
+  for (const n of game.start(ticket ? ticket.seed : undefined)) createTile(n.tile, n.r, n.c, 'new');
+  if (ticket) game.meta.run = { token:ticket.token, id:ticket.runId, mode:'casual', synced:0 };
+  runs.attach(game); applyMode();
   stats.games = (stats.games || 0) + 1; saveJSON(KEY_STATS, stats);
   if (Server.on) Server.call('/api/stats/game').catch(() => {});
   updateUI(); save();
@@ -463,6 +475,7 @@ function doMove(dir) {
   if (top >= 8) fx.bump();
   if (res.gained) showGain(res.gained);
   updateUI(); save();
+  runs.track();
   if (res.events.length) checkProgress(res.events);
   checkAchievements(res.events);
   mascotReact(res);
@@ -496,20 +509,145 @@ function checkEnd() {
     haptic('notify', 'error');
     fx.sound(snd('over'));
     mascot.emit('over', { score:game.score });
-    setTimeout(() => showOverlay('over'), 300);
+    lastResult = null;
+    const done = runs.alive() ? runs.sync('end', { end:true }).then(r => { lastResult = r; }).catch(() => {}) : Promise.resolve();
+    setTimeout(() => { showOverlay('over'); done.then(() => { if (!overlay.hidden && lastResult && lastResult.rank) showOverlay('over'); }); }, 300);
   }
 }
 
 function undo() {
   if (!game || busy || !game.prev) return;
+  const run = runs.alive() ? game.meta.run : null;
+  if (run && run.mode !== 'casual') return toast('🔒 ' + t('lb.noUndoChallenge'));   // 挑战局禁止任何道具
   if (game.undos <= 0) return toast(t('gameUndoCap'));
   if (inv.undo <= 0) { toast(t('noUndoLeft')); return openPage(pageShop, 'items'); }
   if (!game.undo()) return;
   inv.undo--; saveJSON(KEY_INV, inv);
-  if (Server.on) Server.call('/api/undo/use').then(d => { if (d && d.inv) { inv.undo = d.inv.undo; saveJSON(KEY_INV, inv); updateUI(); } }).catch(() => {});
+  if (run) runs.sync('item');   // 休闲榜对局：撤销算道具，立即同步，由服务器扣库存（扣过的不会退）
+  else if (Server.on) Server.call('/api/undo/use').then(d => { if (d && d.inv) { inv.undo = d.inv.undo; saveJSON(KEY_INV, inv); updateUI(); } }).catch(() => {});
   hideOverlay(); renderAll('fade'); updateUI(); save();
   haptic('select');
   mascot.emit('undo');
+}
+
+/* ====== 排行榜：对局上报 + 挑战模式 ====== */
+const runs = S.createRuns({
+  server:Server,
+  look:() => { try { return currentMascotId(); } catch (e) { return null; } },
+  save:() => save(),
+  onInv:d => { inv.undo = d.undo; saveJSON(KEY_INV, inv); updateUI(); },
+  onLost:reason => {
+    applyMode();
+    toast(reason === 'taken_over' ? '📱 ' + t('lb.takenOver') : reason === 'expired' ? '⌛ ' + t('lb.expired') : 'ℹ️ ' + t('lb.nowLocal'), reason === 'taken_over' ? '' : t('lb.nowLocalSub'));
+  },
+  onPaused:() => { if (!lbPausedTold) { lbPausedTold = true; toast('🛠️ ' + t('lb.paused')); } },
+});
+let lbPausedTold = false;
+// 顶部模式标签：普通局显示“休闲榜”，挑战中显示“每日挑战 / 挑战局 / 练习”，点一下结束挑战
+function applyMode() {
+  const chip = $('modeChip'), r = game && game.meta && game.meta.run;
+  body.dataset.slot = slot;
+  if (slot === 'ch') {
+    const m = game.meta.mode;
+    chip.textContent = (game.meta.practice ? '🎯 ' + t('lb.practice') : m === 'daily' ? '🏆 ' + t('lb.dailyShort') : '⚔️ ' + t('lb.rankedShort')) + (r && r.dead ? ' · ' + t('lb.local') : '') + ' · ' + t('lb.end');
+    chip.hidden = false;
+  } else if (world && world.id === LB_WORLD && Server.on) {
+    chip.textContent = r && !r.dead ? '☕ ' + t('lb.casual') : '📴 ' + t('lb.local');
+    chip.hidden = false;
+  } else chip.hidden = true;
+  if (game) updateUI();
+}
+async function enterChallenge(mode) {
+  if (!Server.on) return toast(t('lb.needTelegram'));
+  if (slot === 'ch') { if (!await leaveChallenge(true)) return; }
+  if (world.id !== LB_WORLD) await activateWorld(LB_WORLD);
+  const r = await runs.begin(mode, 8000);
+  if (!r || !r.ok) return toast('⚠️ ' + (r && r.error === 'lb_paused' ? t('lb.paused') : t('lb.netError')));
+  if (r.practice && !await modal.ask({ title:t('lb.dailyDone'), text:t('lb.dailyDoneText', { score:(r.best && r.best.score) || 0 }), ok:t('lb.practice'), cancel:t('cancel') })) return;
+  closePages();
+  save();                                    // 先保存普通局
+  slot = 'ch'; settings.slot = 'ch'; saveSettings();
+  game = new S.Game(theme, { maxUndos:CONFIG.MAX_UNDOS_PER_GAME });
+  busy = false; pending = null; lastResult = null; clearTiles(); hideOverlay();
+  if (r.resume) {   // 断线 / 关闭后回来 / 换设备：回到原来那一局
+    const local = loadJSON(KEY_SAVE(theme.id + '@ch'));
+    if (local && local.meta && local.meta.run && local.meta.run.id === r.runId && (local.log || '').startsWith(r.log)) {
+      game.restore(local); game.meta.run.token = r.token; game.meta.run.dead = null;
+    } else {
+      game.restore(Object.assign({}, r.state, { log:r.log, meta:{ t0:Date.now() } }));
+      game.meta.run = { token:r.token, id:r.runId, mode, synced:r.seq, needTakeover:r.device !== runs.device() };
+    }
+    renderAll('fade');
+  } else {
+    for (const n of game.start(r.seed)) createTile(n.tile, n.r, n.c, 'new');
+    game.meta.run = r.practice ? null : { token:r.token, id:r.runId, mode, synced:0 };
+    game.meta.practice = !!r.practice;
+  }
+  game.meta.mode = mode;
+  bestAtStart = game.best; bestToldThisGame = false;
+  runs.attach(game); applyMode(); save();
+  haptic('notify', 'success'); fx.sound(snd('newGame'));
+  toast(r.practice ? '🎯 ' + t('lb.practiceStart') : mode === 'daily' ? '🏆 ' + t('lb.dailyStart') : '⚔️ ' + t('lb.rankedStart'), r.practice ? t('lb.practiceSub') : t('lb.challengeSub'));
+  mascot.emit('newGame');
+  if (game.over) showOverlay('over');
+}
+// 关闭游戏后重新打开时回到挑战局（只读本地存档，下一次同步时与服务器核对）
+function resumeChallengeSlot() {
+  const local = loadJSON(KEY_SAVE(theme.id + '@ch'));
+  if (!local) { settings.slot = 'main'; saveSettings(); return; }
+  save(); slot = 'ch';
+  game = new S.Game(theme, { maxUndos:CONFIG.MAX_UNDOS_PER_GAME });
+  if (!game.restore(local)) { slot = 'main'; settings.slot = 'main'; saveSettings(); return activateWorld(LB_WORLD); }
+  afterRestore(); runs.attach(game); applyMode();
+}
+// 主动结束挑战：以当前分数结算（关闭游戏、切后台、断线都不算结束）
+async function exitChallenge() {
+  const r = runs.alive() ? game.meta.run : null;
+  if (r && !game.over) {
+    if (!await modal.ask({ title:t('lb.endTitle'), text:t('lb.endText', { score:game.score }), ok:t('lb.endOk'), cancel:t('cancel') })) return;
+    lastResult = await runs.sync('end', { end:true }).catch(() => null);
+    if (lastResult && lastResult.ok) toast('🏁 ' + t('lb.finalScore', { score:game.score }), lastResult.rank ? t('lb.rankIs', { rank:lastResult.rank.rank }) : '');
+    else if (!lastResult) toast('⚠️ ' + t('lb.endPending'));   // 没网：成绩保留在本机，恢复网络后自动提交
+  }
+  return leaveChallenge();
+}
+async function leaveChallenge(silent) {
+  if (slot !== 'ch') return true;
+  if (runs.alive() && runs.pending() > 0) await runs.sync('leave').catch(() => {});
+  save();
+  slot = 'main'; settings.slot = 'main'; saveSettings();
+  game = new S.Game(theme, { maxUndos:CONFIG.MAX_UNDOS_PER_GAME });
+  busy = false; pending = null; hideOverlay();
+  const at = game.restore(localSave(theme.id));
+  if (at) afterRestore(); else await startNew(false);
+  runs.attach(game); applyMode();
+  bestAtStart = game.best; bestToldThisGame = false;
+  if (!silent) haptic('select');
+  return true;
+}
+// 排行榜页面
+const lbState = { board:'challenge', period:'daily' };
+let lbMeCache = null;
+async function lbMe(fresh) {
+  if (!fresh && lbMeCache && Date.now() - lbMeCache.at < 20000) return lbMeCache.d;
+  const d = await Server.call('/api/lb/me').catch(() => null);
+  if (d && d.ok) lbMeCache = { at:Date.now(), d };
+  return d;
+}
+function lookAvatar(look) {
+  const ch = look && characters[look];
+  if (!ch) return '<span class="ava-dot">?</span>';
+  if (ch.style === 'jelly') return S.jellySVG(ch, 'happy');
+  const u = S.Assets.url(ch.dir + 'normal');
+  return u ? '<img src="' + u + '" alt="">' : '<span class="ava-dot">' + (ch.name || '?').slice(0, 1) + '</span>';
+}
+function renderLb() {
+  S.renderLeaderboard($('lbBody'), $('lbMeta'), {
+    t, haptic, toast, state:lbState, online:Server.on,
+    call:(path, b) => Server.call(path, b), lbMe,
+    avatar:lookAvatar, myLook:() => currentMascotId(),
+    onStart:mode => enterChallenge(mode),
+  });
 }
 
 /* ====== 成就 & 图鉴 ====== */
@@ -553,6 +691,7 @@ function updateUI() {
   bestEl.textContent = game.best;
   undoLeft.textContent = inv.undo;
   btnUndo.disabled = !game.prev || game.undos <= 0;
+  btnUndo.classList.toggle('locked', !!(runs.alive() && game.meta.run.mode !== 'casual'));
 }
 let ovActions = {};
 function showOverlay(mode) {
@@ -563,9 +702,15 @@ function showOverlay(mode) {
     $('ovPrimary').textContent = L(TT.keepGoing) || t('keepGoing');
     sec.textContent = t('newGame'); sec.hidden = false;
     ovActions = { p: () => { game.keep = true; hideOverlay(); save(); }, s: () => startNew(true) };
+  } else if (slot === 'ch') {   // 挑战结束：显示排名，回到普通游戏
+    $('ovTitle').textContent = game.meta.practice ? t('lb.practiceOver') : t('lb.challengeOver');
+    $('ovText').textContent = t('lb.finalScore', { score:game.score }) + (lastResult && lastResult.rank ? ' · ' + t('lb.rankIs', { rank:lastResult.rank.rank }) : '');
+    $('ovPrimary').textContent = '🏆 ' + t('leaderboard');
+    sec.textContent = t('lb.backToNormal'); sec.hidden = false;
+    ovActions = { p: () => { leaveChallenge(); openPage(pageLb); }, s: () => leaveChallenge() };
   } else {
     $('ovTitle').textContent = L(TT.overTitle) || t('overTitle');
-    $('ovText').textContent = (L(TT.overText) || t('overText')).replace('{score}', game.score);
+    $('ovText').textContent = (L(TT.overText) || t('overText')).replace('{score}', game.score) + (lastResult && lastResult.rank ? ' · ' + t('lb.casualRank', { rank:lastResult.rank.rank }) : '');
     $('ovPrimary').textContent = L(TT.tryAgain) || t('tryAgain');
     sec.textContent = t('undo') + ' (' + inv.undo + ')';
     sec.hidden = !(game.prev && game.undos > 0);
@@ -856,7 +1001,7 @@ function openSheet(el) {
   if (ver('6.1')) tg.BackButton.show();
 }
 /* ====== 全屏页面：成就 / 商店 ====== */
-const pageAch = $('pageAch'), pageShop = $('pageShop'), pages = [pageAch, pageShop];
+const pageAch = $('pageAch'), pageShop = $('pageShop'), pageLb = $('pageLb'), pages = [pageAch, pageShop, pageLb];
 const modal = S.createModal($('modal'));
 const celebration = S.Achievements.createCelebration($('cele'), { t, L, haptic, sound:n => Sound.play(n), reduced:() => reduced || settings.motion === 0 });
 let shopTab = 'items', products = [], catalog = null;
@@ -899,7 +1044,8 @@ async function openPage(pg, tab) {
     if (!products.length) { try { products = (await S.Assets.json('config/products.json')).products || []; } catch (e) { products = []; } }
     if (!catalog) { try { catalog = await S.Assets.json('config/catalog.json'); } catch (e) { catalog = null; } }
     renderShop(tab);
-  } else renderAchPage();
+  } else if (pg === pageLb) renderLb();
+  else renderAchPage();
   pg.classList.add('open');
   if (ver('6.1')) tg.BackButton.show();
   haptic('select');
@@ -932,7 +1078,7 @@ function saveJSON(k, obj) {
   try { localStorage.setItem(k, s); } catch (e) {}
   cloudSet(k, s);
 }
-const save = () => game && saveJSON(KEY_SAVE(theme.id), game.serialize());
+const save = () => game && saveJSON(KEY_SAVE(slot === 'ch' ? theme.id + '@ch' : theme.id), game.serialize());   // 挑战局单独存档，不覆盖普通局
 const saveSettings = () => saveJSON(KEY_SET, settings);
 function localSave(id) {
   let s = null;
@@ -944,7 +1090,7 @@ function afterRestore() {
   if (game.over) showOverlay('over');
 }
 function cloudSyncWorld(id, localAt) {
-  if (!cloudOK()) return;
+  if (!cloudOK() || slot === 'ch') return;
   const keys = [KEY_SAVE(id)];
   if (id === 'classic') keys.push(LEGACY_SAVE);
   try {
@@ -1016,8 +1162,11 @@ async function activateWorld(id, initial) {
   decor.className = 'decor';
   decor.innerHTML = th.decor || '';
   busy = false; pending = null; hideOverlay();
+  slot = 'main';
   const at = game.restore(localSave(w.id));
-  if (at) afterRestore(); else startNew(false);
+  if (at) afterRestore(); else await startNew(false);
+  runs.attach(game); applyMode();
+  if (initial && settings.slot === 'ch' && w.id === LB_WORLD) resumeChallengeSlot();   // 上次关闭时在挑战中：回到挑战局
   if (th.onEnter) th.onEnter(fx);
   bestAtStart = game.best; bestToldThisGame = false;
   mascot.setWorld(w.id);
@@ -1057,6 +1206,8 @@ addEventListener('keydown', () => Sound.unlock(), { once:true });
 $('btnNew').onclick = () => game && startNew(true);
 btnUndo.onclick = undo;
 $('btnAch').onclick = () => openPage(pageAch);
+$('btnLb').onclick = () => openPage(pageLb);
+$('modeChip').onclick = () => (slot === 'ch' ? exitChallenge() : openPage(pageLb));
 $('btnShop').onclick = () => openPage(pageShop);
 $('btnSettings').onclick = () => openSheet($('sheetSettings'));
 $('btnWorld').onclick = () => openSheet($('sheetWorlds'));
