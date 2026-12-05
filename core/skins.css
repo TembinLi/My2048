@@ -30,21 +30,36 @@ body[data-skin=classic][data-scheme=dark]{
   --board-shadow:0 10px 30px rgba(0,0,0,.4);--overlay:rgba(22,21,27,.75);--sheet:#1f1d26;
   --trace:rgba(205,185,164,.3);--trace-hot:#ffd76a;
 }
-/* ================= 皮肤：晶透 ================= */
+/* ================= 皮肤：晶透（iOS 26/27 Liquid Glass） ================= */
 body[data-skin=glass]{
-  --page:#0c1230;--text:#eef2ff;--title:#fff;--muted:rgba(255,255,255,.72);--hint:rgba(255,255,255,.6);
-  --panel:rgba(255,255,255,.14);--panel-text:#fff;--btn:rgba(255,255,255,.16);--btn-text:#fff;
-  --accent:linear-gradient(135deg,#ff7ac6,#7a8cff);--accent-solid:#ff7ac6;--accent-text:#fff;
-  --board-bg:rgba(255,255,255,.10);--cell-bg:rgba(255,255,255,.10);--chip:rgba(255,255,255,.18);--chip-text:#fff;
-  --board-shadow:0 20px 60px rgba(10,0,40,.45),inset 0 1px 0 rgba(255,255,255,.35);
-  --board-border:1px solid rgba(255,255,255,.25);
-  --panel-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 20px rgba(0,0,30,.25);
-  --tile-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -3px 8px rgba(0,0,0,.12),0 6px 18px var(--glow);
-  --round:.24;--blur:blur(18px) saturate(160%);
-  --overlay:rgba(12,18,48,.45);--sheet:rgba(30,36,80,.78);
-  --trace:rgba(255,255,255,.28);--trace-hot:#ffffff;
+  --page:#070d1f;--text:#f2f6ff;--title:#fff;--muted:rgba(255,255,255,.76);--hint:rgba(255,255,255,.64);
+  --panel:linear-gradient(155deg,rgba(255,255,255,.22),rgba(255,255,255,.07));--panel-text:#fff;
+  --btn:linear-gradient(155deg,rgba(255,255,255,.24),rgba(255,255,255,.08));--btn-text:#fff;
+  --accent:linear-gradient(135deg,rgba(255,122,198,.88),rgba(108,140,255,.9));--accent-solid:#7ea0ff;--accent-text:#fff;
+  --board-bg:linear-gradient(160deg,rgba(255,255,255,.18),rgba(255,255,255,.05));
+  --cell-bg:rgba(255,255,255,.07);--chip:rgba(255,255,255,.16);--chip-text:#fff;
+  --board-shadow:0 28px 70px rgba(4,8,28,.55),inset 0 1.5px 1px rgba(255,255,255,.62),inset 1px 0 1px rgba(255,255,255,.28),inset 0 -1px 2px rgba(255,255,255,.16);
+  --board-border:1px solid rgba(255,255,255,.32);
+  --panel-shadow:inset 0 1.5px 1px rgba(255,255,255,.55),inset 0 -1px 1px rgba(255,255,255,.14),0 8px 24px rgba(4,8,28,.32);
+  --tile-shadow:inset 0 1.5px 1px rgba(255,255,255,.78),inset 0 -2px 6px rgba(0,0,0,.18),0 8px 22px var(--glow);
+  --round:.28;--blur:blur(28px) saturate(210%) brightness(1.08);
+  --overlay:rgba(7,13,31,.42);--sheet:rgba(22,30,66,.58);
+  --trace:rgba(255,255,255,.34);--trace-hot:#ffffff;
 }
-body[data-skin=glass] .tile .in{text-shadow:0 1px 6px rgba(0,0,0,.25)}
+body[data-skin=glass] .btn,body[data-skin=glass] .score,body[data-skin=glass] .mode,body[data-skin=glass] .item-tray,body[data-skin=glass] .m-bubble{
+  border:1px solid rgba(255,255,255,.3);
+  backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+}
+body[data-skin=glass] .cells i{border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 3px rgba(0,0,0,.18)}
+body[data-skin=glass] .tile .in{
+  position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.46);
+  backdrop-filter:blur(12px) saturate(190%);-webkit-backdrop-filter:blur(12px) saturate(190%);
+  text-shadow:0 1px 8px rgba(0,0,0,.32);
+}
+body[data-skin=glass] .tile .in::before{
+  content:"";position:absolute;left:6%;right:6%;top:3%;height:42%;border-radius:999px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0));
+}
 /* ================= 皮肤：霓虹 ================= */
 body[data-skin=neon]{
   --page:#07060f;--text:#cfd6ff;--title:#fff;--muted:#7d7fb3;--hint:#6e6fa8;
@@ -663,3 +678,28 @@ body[data-slot=ch] .modechip{background:var(--accent);color:var(--accent-text);b
 .inv-it{display:inline-flex;align-items:center;gap:3px;font-size:12px}
 .inv-it b{font-weight:800;font-variant-numeric:tabular-nums}
 .lb-it{display:inline-flex;align-items:center;gap:2px;margin-right:4px}
+
+/* ====== v0.5.6 多语言商店排版对齐 & 启动高斯模糊加载遮罩 ====== */
+.tabs{gap:5px;padding-bottom:2px}
+.tabs button{flex:1 1 auto;padding:8px 8px;font-size:clamp(11px,3.1vw,13.5px);white-space:nowrap;text-align:center}
+.shop-card{height:100%;padding:16px 10px 12px}
+.shop-card b{line-height:1.25;min-height:1.25em}
+.shop-card small{flex:1;line-height:1.35;display:flex;align-items:flex-start;justify-content:center}
+.shop-card>.btn:first-of-type{margin-top:auto}
+.shop-card .btn.alt{margin-top:4px}
+
+.boot-mask{
+  position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:24px;
+  background:rgba(12,14,26,.46);backdrop-filter:blur(24px) saturate(150%);-webkit-backdrop-filter:blur(24px) saturate(150%);
+  pointer-events:all;transition:opacity .26s ease;
+}
+.boot-mask.out{opacity:0;pointer-events:none}
+.boot-card{
+  width:min(240px,78vw);padding:22px 20px 18px;border-radius:22px;text-align:center;
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.26);color:#fff;
+  box-shadow:0 20px 50px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.4);
+}
+.boot-logo{font-size:32px;font-weight:900;letter-spacing:-.04em;margin-bottom:14px}
+.boot-track{width:100%;height:6px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
+.boot-bar{width:0%;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff7ac6,#7a8cff,#4ff0ff);transition:width .2s ease}
+.boot-pct{display:block;margin-top:8px;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;opacity:.85}

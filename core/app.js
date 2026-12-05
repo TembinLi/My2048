@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 const S = window.So2048;
-const VERSION = '0.5.5';
+const VERSION = '0.5.6';
 
 /* ====== 配置：以后主要改这里 ====== */
 const CONFIG = {
@@ -105,8 +105,8 @@ function tileStyle(skin, lv) {
   }
   if (skin === 'glass') {
     const h = (200 + (i - 1) * 32) % 360;
-    return { bg:`linear-gradient(145deg,hsla(${h},95%,74%,.9),hsla(${(h+30)%360},90%,58%,.8))`, fg:'#fff',
-             glow:`hsla(${h},95%,60%,.45)`, solid:`hsl(${h},95%,72%)` };
+    return { bg:`linear-gradient(145deg,hsla(${h},95%,78%,.46),hsla(${(h+28)%360},90%,58%,.24))`, fg:'#fff',
+             glow:`hsla(${h},95%,64%,.42)`, solid:`hsl(${h},95%,72%)` };
   }
   if (skin === 'neon') {
     const h = i <= 11 ? NEON_HUES[i - 1] : (240 - (i - 11) * 30 + 720) % 360;
@@ -1427,7 +1427,9 @@ async function activateWorld(id, initial) {
 
 /* ====== 输入 ====== */
 const KEYS = { ArrowUp:0, w:0, W:0, ArrowRight:1, d:1, D:1, ArrowDown:2, s:2, S:2, ArrowLeft:3, a:3, A:3 };
+let bootReady = false;
 addEventListener('keydown', e => {
+  if (!bootReady) return;
   if (e.key === 'Escape') { if (modal.open) return modal.close(); if (pickMode) return cancelPick(); closePages(); return closeSheets(); }
   if ((e.key === 'z' || e.key === 'Z') && (e.ctrlKey || e.metaKey)) { e.preventDefault(); return undo(); }
   if (e.key in KEYS && !e.ctrlKey && !e.metaKey) { e.preventDefault(); doMove(KEYS[e.key]); }
@@ -1634,17 +1636,36 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if
 
 mascot.setMotion(settings.motion);
 mascot.setText(settings.mascotText);
+const bootMask = $('bootMask'), bootBar = $('bootBar'), bootPct = $('bootPct');
+function setBoot(p) {
+  if (bootBar) bootBar.style.width = p + '%';
+  if (bootPct) bootPct.textContent = p + '%';
+}
 (async () => {
-  const tgLang = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code;
-  await I18N.use(CONFIG.AUTO_DETECT_LANG ? I18N.detect(settings.lang, tgLang) : (I18N.normalize(settings.lang) || CONFIG.DEFAULT_LANG));
-  applyStatic(); renderEarlyAccess();
-  await activateWorld(settings.world || 'classic', true);
-  await grantGifts();
-  try { products = (await S.Assets.json('config/products.json')).products || []; } catch (e) {}
-  await loadCharacters();
-  migrateMascotSettings();
-  await applyMascot();
-  if (settings.mascotSide) setTimeout(() => mascot.emit('enter'), 400);
+  try {
+    setBoot(8);
+    const tgLang = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code;
+    await I18N.use(CONFIG.AUTO_DETECT_LANG ? I18N.detect(settings.lang, tgLang) : (I18N.normalize(settings.lang) || CONFIG.DEFAULT_LANG));
+    applyStatic(); renderEarlyAccess();
+    setBoot(25);
+    await activateWorld(settings.world || 'classic', true);
+    setBoot(48);
+    await Promise.race([grantGifts(), new Promise(r => setTimeout(r, 4000))]);
+    applySkin();
+    setBoot(68);
+    try { products = (await S.Assets.json('config/products.json')).products || []; } catch (e) {}
+    await loadCharacters();
+    setBoot(86);
+    migrateMascotSettings();
+    await applyMascot();
+    setBoot(100);
+  } catch (e) { setBoot(100); }
+  bootReady = true;
+  if (bootMask) {
+    bootMask.classList.add('out');
+    setTimeout(() => { bootMask.hidden = true; }, 280);
+  }
+  if (settings.mascotSide) setTimeout(() => mascot.emit('enter'), 350);
 })();
 cloudSyncGlobal(!!localSet);
 })();
