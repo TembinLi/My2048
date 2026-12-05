@@ -44,44 +44,62 @@
     },
     "bigMerge": {
       "en": [
-        "{name}! Gorgeous! Big sis approves!"
+        "{name}! Gorgeous! Big sis approves!",
+        "{name}! That's totally electric, darling~",
+        "Oh! Right on the beat—just like a Friday night drive!"
       ],
       "zh-CN": [
         "{name}！漂亮！姐姐给你点赞！",
-        "哇～这一下太帅了吧！"
+        "哇～这一下太帅了吧！",
+        "{name}！太有都市节拍感啦，漂亮！",
+        "漂亮！踩在鼓点上，像周五夜里兜风一样爽！"
       ],
       "zh-TW": [
         "{name}！漂亮！姐姐給你點贊！",
-        "哇～這一下太帥了吧！"
+        "哇～這一下太帥了吧！",
+        "{name}！太有都市節拍感啦，漂亮！",
+        "漂亮！踩在鼓點上，像週五夜裡兜風一樣爽！"
       ],
       "ja": [
-        "{name}！最高！お姉さんが褒めてあげる！"
+        "{name}！最高！お姉さんが褒めてあげる！",
+        "{name}！めっちゃシビれるじゃん！最高！",
+        "ビートにぴったり！金曜のドライブみたい！"
       ],
       "es": [
-        "¡{name}! ¡Precioso! ¡Tu hermana mayor lo aprueba!"
+        "¡{name}! ¡Precioso! ¡Tu hermana mayor lo aprueba!",
+        "¡{name}! ¡Eso tiene un ritmo increíble!",
+        "¡Justo al compás, como un paseo nocturno!"
       ],
       "ru": [
-        "{name}! Шикарно! Старшая сестра одобряет!"
+        "{name}! Шикарно! Старшая сестра одобряет!",
+        "{name}! Вот это настоящий ритм!",
+        "Прямо в такт, как ночная поездка в пятницу!"
       ]
     },
     "combo": {
       "en": [
-        "Combo! Shining like a disco ball!"
+        "Combo! Shining like a disco ball!",
+        "Combo fever! Turn up the city pop!"
       ],
       "zh-CN": [
-        "连击！像迪斯科的灯球一样闪耀！"
+        "连击！像迪斯科的灯球一样闪耀！",
+        "连击狂潮！把 City Pop 音量开到最大！"
       ],
       "zh-TW": [
-        "連擊！像迪斯科的燈球一樣閃耀！"
+        "連擊！像迪斯科的燈球一樣閃耀！",
+        "連擊狂潮！把 City Pop 音量開到最大！"
       ],
       "ja": [
-        "コンボ！ミラーボールみたいに輝いてる！"
+        "コンボ！ミラーボールみたいに輝いてる！",
+        "コンボフィーバー！シティポップ大音量で！"
       ],
       "es": [
-        "¡Combo! ¡Brillas como una bola de discoteca!"
+        "¡Combo! ¡Brillas como una bola de discoteca!",
+        "¡Fiebre de combos! ¡Sube la música!"
       ],
       "ru": [
-        "Комбо! Сияешь, как диско-шар!"
+        "Комбо! Сияешь, как диско-шар!",
+        "Комбо-лихорадка! Делай сити-поп погромче!"
       ]
     },
     "newBest": {
@@ -106,24 +124,30 @@
     },
     "danger": {
       "en": [
-        "Almost full! Don't worry, big sis is here!"
+        "Almost full! Don't worry, big sis is here!",
+        "Whoa, traffic jam on the board! Find a side street!"
       ],
       "zh-CN": [
         "格子快满了！别怕，姐姐陪你！",
-        "冷静冷静，我们一定能翻盘！"
+        "冷静冷静，我们一定能翻盘！",
+        "哎呀，棋盘堵车啦！快找条小路绕出去！"
       ],
       "zh-TW": [
         "格子快滿了！別怕，姐姐陪你！",
-        "冷靜冷靜，我們一定能翻盤！"
+        "冷靜冷靜，我們一定能翻盤！",
+        "哎呀，棋盤堵車啦！快找條小路繞出去！"
       ],
       "ja": [
-        "もうすぐ埋まる！大丈夫、お姉さんがついてる！"
+        "もうすぐ埋まる！大丈夫、お姉さんがついてる！",
+        "うわ、盤面が大渋滞！抜け道を探して！"
       ],
       "es": [
-        "¡Casi lleno! Tranquilo, aquí estoy."
+        "¡Casi lleno! Tranquilo, aquí estoy.",
+        "¡Atasco en el tablero! ¡Busca un atajo!"
       ],
       "ru": [
-        "Почти заполнено! Не бойся, я рядом!"
+        "Почти заполнено! Не бойся, я рядом!",
+        "Ой, пробка на поле! Ищи объезд!"
       ]
     },
     "undo": {
@@ -230,50 +254,62 @@
     },
     "idle": {
       "en": [
-        "Daydreaming~? Want to listen to a song?"
+        "Daydreaming~? Want to listen to a song?",
+        "Want me to flip the cassette while you think?"
       ],
       "zh-CN": [
         "发什么呆呀～要不要听首歌？",
-        "我的随身听都快没电了哦。"
+        "我的随身听都快没电了哦。",
+        "你慢慢想，姐姐顺手把磁带翻个面～"
       ],
       "zh-TW": [
         "發什麼呆呀～要不要聽首歌？",
-        "我的隨身聽都快沒電了哦。"
+        "我的隨身聽都快沒電了哦。",
+        "你慢慢想，姐姐順手把卡帶翻個面～"
       ],
       "ja": [
-        "ぼーっとしてどうしたの～？一曲聴く？"
+        "ぼーっとしてどうしたの～？一曲聴く？",
+        "考えてる間にカセット裏返しとくね〜"
       ],
       "es": [
-        "¿Soñando despierto~? ¿Escuchamos una canción?"
+        "¿Soñando despierto~? ¿Escuchamos una canción?",
+        "¿Le doy la vuelta al casete mientras piensas?"
       ],
       "ru": [
-        "Замечтался~? Послушаем песню?"
+        "Замечтался~? Послушаем песню?",
+        "Переверну кассету, пока ты думаешь~"
       ]
     },
     "tap": {
       "en": [
         "Hey, don't mess up my hair!",
-        "Hm? Asking me out for a drive?"
+        "Hm? Asking me out for a drive?",
+        "Careful with the earrings, they're brand new!"
       ],
       "zh-CN": [
         "哎呀，别弄乱我的发型！",
-        "嗯？想约我去兜风吗？"
+        "嗯？想约我去兜风吗？",
+        "小心碰掉姐姐新买的霓虹耳环哦～"
       ],
       "zh-TW": [
         "哎呀，別弄亂我的髮型！",
-        "嗯？想約我去兜風嗎？"
+        "嗯？想約我去兜風嗎？",
+        "小心碰掉姐姐新買的霓虹耳環喔～"
       ],
       "ja": [
         "ちょっと、髪型崩さないで！",
-        "ん？ドライブのお誘い？"
+        "ん？ドライブのお誘い？",
+        "新しいイヤリング、落とさないでね〜"
       ],
       "es": [
         "¡Oye, no me despeines!",
-        "¿Hm? ¿Me invitas a dar una vuelta?"
+        "¿Hm? ¿Me invitas a dar una vuelta?",
+        "¡Cuidado con los pendientes, son nuevos!"
       ],
       "ru": [
         "Эй, не порть мне причёску!",
-        "Хм? Зовёшь прокатиться?"
+        "Хм? Зовёшь прокатиться?",
+        "Осторожно с серьгами, они новенькие!"
       ]
     }
   },
@@ -316,6 +352,126 @@
       ],
       "ru": [
         "Замыкание~ берём новую плату и ещё раз!"
+      ]
+    },
+    "bigMerge": {
+      "en": [
+        "{name}! Feels like building an 80s boombox!"
+      ],
+      "zh-CN": [
+        "{name}！像在亲手装一台 80 年代大收录机！"
+      ],
+      "zh-TW": [
+        "{name}！像在親手裝一台 80 年代大收錄機！"
+      ],
+      "ja": [
+        "{name}！80年代のラジカセ組んでるみたい！"
+      ],
+      "es": [
+        "¡{name}! ¡Como armar un radiocasete ochentero!"
+      ],
+      "ru": [
+        "{name}! Прямо как собрать бумбокс из 80-х!"
+      ]
+    },
+    "combo": {
+      "en": [
+        "Neon sparks flying everywhere! Love it!"
+      ],
+      "zh-CN": [
+        "霓虹火花四溅！姐姐就喜欢这股冲劲！"
+      ],
+      "zh-TW": [
+        "霓虹火花四濺！姐姐就喜歡這股衝勁！"
+      ],
+      "ja": [
+        "ネオンの火花がバチバチ！最高！"
+      ],
+      "es": [
+        "¡Chispas de neón por todos lados! ¡Me encanta!"
+      ],
+      "ru": [
+        "Неоновые искры во все стороны! Обожаю!"
+      ]
+    },
+    "danger": {
+      "en": [
+        "Hold on, don't blow the fuse on my stereo!"
+      ],
+      "zh-CN": [
+        "稳住呀，别把姐姐音响的保险丝烧了！"
+      ],
+      "zh-TW": [
+        "穩住呀，別把姐姐音響的保險絲燒了！"
+      ],
+      "ja": [
+        "待って、ステレオのヒューズ飛ばさないで！"
+      ],
+      "es": [
+        "¡Espera, no fundas el fusible de mi equipo!"
+      ],
+      "ru": [
+        "Стой, не спали предохранитель на магнитофоне!"
+      ]
+    },
+    "idle": {
+      "en": [
+        "This green board glows nicer than disco lights~"
+      ],
+      "zh-CN": [
+        "这块绿板子一闪一闪的，比迪厅灯光还带感～"
+      ],
+      "zh-TW": [
+        "這塊綠板子一閃一閃的，比迪廳燈光還帶感～"
+      ],
+      "ja": [
+        "この緑の基板、ディスコのライトみたいだね〜"
+      ],
+      "es": [
+        "Esta placa brilla mejor que una discoteca~"
+      ],
+      "ru": [
+        "Эта плата светится круче диско-шара~"
+      ]
+    },
+    "tap": {
+      "en": [
+        "Hands off the dials, I just tuned the radio!"
+      ],
+      "zh-CN": [
+        "别乱拧旋钮，姐姐刚调好电台呢～"
+      ],
+      "zh-TW": [
+        "別亂擰旋鈕，姐姐剛調好電台呢～"
+      ],
+      "ja": [
+        "ツマミ触らないで、今チューニングしたばかり！"
+      ],
+      "es": [
+        "¡No toques los diales, acabo de sintonizar!"
+      ],
+      "ru": [
+        "Не крути ручки, я только настроила волну!"
+      ]
+    },
+    "win": {
+      "en": [
+        "System online! Tonight's party is on me!"
+      ],
+      "zh-CN": [
+        "开机点亮啦！今晚的霓虹派对姐姐请客！"
+      ],
+      "zh-TW": [
+        "開機點亮啦！今晚的霓虹派對姐姐請客！"
+      ],
+      "ja": [
+        "起動成功！今夜のパーティーは私のおごり！"
+      ],
+      "es": [
+        "¡Encendido! ¡La fiesta de esta noche corre por mi cuenta!"
+      ],
+      "ru": [
+        "Запустилось! Сегодняшняя вечеринка за мой счёт!"
       ]
     }
   }

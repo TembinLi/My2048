@@ -46,44 +46,62 @@
     },
     "bigMerge": {
       "en": [
-        "Oh? Even a broken clock is right sometimes."
+        "Oh? Even a broken clock is right sometimes.",
+        "{name}? Okay, I'll admit that wasn't total luck.",
+        "Look at you, actually using your brain!"
       ],
       "zh-CN": [
         "哟，瞎猫碰上死耗子？",
-        "哇哦，终于合了个像样的。"
+        "哇哦，终于合了个像样的。",
+        "{name}？行吧，这下勉强不算纯蒙的。",
+        "哟，难得看见你认真动脑子嘛。"
       ],
       "zh-TW": [
         "喲，瞎貓碰上死耗子？",
-        "哇哦，終於合了個像樣的。"
+        "哇哦，終於合了個像樣的。",
+        "{name}？行吧，這下勉強不算純蒙的。",
+        "喲，難得看見你認真動腦子嘛。"
       ],
       "ja": [
-        "へえ、まぐれ当たり？"
+        "へえ、まぐれ当たり？",
+        "{name}？まあ、まぐれじゃないと認めてあげる。",
+        "へえ、ちゃんと頭使ってるじゃん！"
       ],
       "es": [
-        "¿Oh? Hasta un reloj roto acierta a veces."
+        "¿Oh? Hasta un reloj roto acierta a veces.",
+        "¿{name}? Vale, admito que eso no fue solo suerte.",
+        "¡Mira tú, usando el cerebro al fin!"
       ],
       "ru": [
-        "О? Даже сломанные часы иногда правы."
+        "О? Даже сломанные часы иногда правы.",
+        "{name}? Ладно, признаю, это не просто везение.",
+        "Смотри-ка, ты всё-таки умеешь думать!"
       ]
     },
     "combo": {
       "en": [
-        "Combo? Are you cheating?"
+        "Combo? Are you cheating?",
+        "Show-off! Do that again if you dare."
       ],
       "zh-CN": [
-        "连击？你是不是偷偷开挂了？"
+        "连击？你是不是偷偷开挂了？",
+        "显摆什么呢！有本事再来一次啊。"
       ],
       "zh-TW": [
-        "連擊？你是不是偷偷開掛了？"
+        "連擊？你是不是偷偷開掛了？",
+        "顯擺什麼呢！有本事再來一次啊。"
       ],
       "ja": [
-        "コンボ？チートしてない？"
+        "コンボ？チートしてない？",
+        "ドヤ顔してるでしょ！もう一回やってみなよ。"
       ],
       "es": [
-        "¿Combo? ¿Estás haciendo trampa?"
+        "¿Combo? ¿Estás haciendo trampa?",
+        "¡Presumido! A ver si lo repites."
       ],
       "ru": [
-        "Комбо? Ты что, читеришь?"
+        "Комбо? Ты что, читеришь?",
+        "Выпендриваешься! Повтори, если сможешь."
       ]
     },
     "newBest": {
@@ -108,24 +126,30 @@
     },
     "danger": {
       "en": [
-        "Almost full~ Nervous yet?"
+        "Almost full~ Nervous yet?",
+        "Uh-oh, cornered yourself again?"
       ],
       "zh-CN": [
         "格子快满咯～慌不慌？",
-        "我已经准备好嘲笑你了。"
+        "我已经准备好嘲笑你了。",
+        "哟，又把自己逼进死胡同啦？"
       ],
       "zh-TW": [
         "格子快滿咯～慌不慌？",
-        "我已經準備好嘲笑你了。"
+        "我已經準備好嘲笑你了。",
+        "喲，又把自己逼進死胡同啦？"
       ],
       "ja": [
-        "マスがいっぱい～焦ってる？"
+        "マスがいっぱい～焦ってる？",
+        "あらら、また自分で詰ませた？"
       ],
       "es": [
-        "Casi lleno~ ¿Nervioso?"
+        "Casi lleno~ ¿Nervioso?",
+        "¿Otra vez te acorralaste tú solo?"
       ],
       "ru": [
-        "Почти заполнено~ Нервничаешь?"
+        "Почти заполнено~ Нервничаешь?",
+        "Опять загнал себя в угол?"
       ]
     },
     "undo": {
@@ -238,50 +262,62 @@
     },
     "idle": {
       "en": [
-        "Asleep?"
+        "Asleep?",
+        "Tick-tock. The tiles aren't gonna merge themselves."
       ],
       "zh-CN": [
         "睡着了？",
-        "你在思考人生吗？"
+        "你在思考人生吗？",
+        "滴答滴答，方块可不会自己撞一起哦。"
       ],
       "zh-TW": [
         "睡著了？",
-        "你在思考人生嗎？"
+        "你在思考人生嗎？",
+        "滴答滴答，方塊可不會自己撞一起喔。"
       ],
       "ja": [
-        "寝てるの？"
+        "寝てるの？",
+        "チクタク。タイルは勝手に合体しないよ？"
       ],
       "es": [
-        "¿Te dormiste?"
+        "¿Te dormiste?",
+        "Tic-tac. Las fichas no se fusionan solas."
       ],
       "ru": [
-        "Уснул?"
+        "Уснул?",
+        "Тик-так. Плитки сами не сложатся."
       ]
     },
     "tap": {
       "en": [
         "Hands off!",
-        "Next poke costs Stars."
+        "Next poke costs Stars.",
+        "Keep poking and I'll shuffle your board! Just kidding."
       ],
       "zh-CN": [
         "手拿开！",
-        "再戳就收费了啊。"
+        "再戳就收费了啊。",
+        "再戳我就把你棋盘搅乱哦！……才怪。"
       ],
       "zh-TW": [
         "手拿開！",
-        "再戳就收費了啊。"
+        "再戳就收費了啊。",
+        "再戳我就把你棋盤攪亂喔！……才怪。"
       ],
       "ja": [
         "触らないで！",
-        "次つついたら有料ね。"
+        "次つついたら有料ね。",
+        "これ以上つつくと盤面混ぜちゃうよ！冗談だけど。"
       ],
       "es": [
         "¡Manos fuera!",
-        "El próximo toque cuesta Stars."
+        "El próximo toque cuesta Stars.",
+        "¡Sigue tocando y te revuelvo el tablero! Es broma."
       ],
       "ru": [
         "Руки прочь!",
-        "Следующий тычок — платный."
+        "Следующий тычок — платный.",
+        "Ещё раз ткнёшь — перемешаю поле! Шучу."
       ]
     }
   },
@@ -346,6 +382,126 @@
       ],
       "ru": [
         "Криво припаял? Ой."
+      ]
+    },
+    "bigMerge": {
+      "en": [
+        "{name}? Don't tell me you actually read the datasheet."
+      ],
+      "zh-CN": [
+        "{name}？别告诉我你真看懂电路图了。"
+      ],
+      "zh-TW": [
+        "{name}？別告訴我你真看懂電路圖了。"
+      ],
+      "ja": [
+        "{name}？データシート読んだなんて言わないよね？"
+      ],
+      "es": [
+        "¿{name}? No me digas que leíste el manual."
+      ],
+      "ru": [
+        "{name}? Не говори, что ты правда читал схему."
+      ]
+    },
+    "combo": {
+      "en": [
+        "Okay, clean soldering. Barely passed inspection."
+      ],
+      "zh-CN": [
+        "焊点还算干净，勉强给你过质检吧。"
+      ],
+      "zh-TW": [
+        "焊點還算乾淨，勉強給你過質檢吧。"
+      ],
+      "ja": [
+        "まあ、ハンダ付けは悪くないね。ギリ合格。"
+      ],
+      "es": [
+        "Buena soldadura. Aprobado por los pelos."
+      ],
+      "ru": [
+        "Ладно, пайка чистая. Прошло проверку."
+      ]
+    },
+    "danger": {
+      "en": [
+        "Smells like burnt silicon. Hurry up!"
+      ],
+      "zh-CN": [
+        "闻到一股糊味儿了，快救场啊！"
+      ],
+      "zh-TW": [
+        "聞到一股糊味兒了，快救場啊！"
+      ],
+      "ja": [
+        "焦げ臭いよ！早くなんとかして！"
+      ],
+      "es": [
+        "Huele a silicio quemado. ¡Date prisa!"
+      ],
+      "ru": [
+        "Пахнет палёным кремнием, шевелись!"
+      ]
+    },
+    "idle": {
+      "en": [
+        "Staring at a resistor won't make it a CPU."
+      ],
+      "zh-CN": [
+        "盯着电阻发呆它也不会自己进化成 CPU 啊。"
+      ],
+      "zh-TW": [
+        "盯著電阻發呆它也不會自己進化成 CPU 啊。"
+      ],
+      "ja": [
+        "抵抗を見つめてもCPUにはならないよ。"
+      ],
+      "es": [
+        "Mirar una resistencia no la convierte en CPU."
+      ],
+      "ru": [
+        "От взгляда резистор в процессор не превратится."
+      ]
+    },
+    "tap": {
+      "en": [
+        "Watch the static! You'll fry my circuits."
+      ],
+      "zh-CN": [
+        "注意静电！摸坏了你赔得起吗？"
+      ],
+      "zh-TW": [
+        "注意靜電！摸壞了你賠得起嗎？"
+      ],
+      "ja": [
+        "静電気に気をつけて！壊れるでしょ！"
+      ],
+      "es": [
+        "¡Cuidado con la estática! Me vas a freír."
+      ],
+      "ru": [
+        "Осторожнее со статикой, спалишь меня!"
+      ]
+    },
+    "win": {
+      "en": [
+        "It actually booted?! Guess you're hired."
+      ],
+      "zh-CN": [
+        "居然真点亮了？！行吧，破格录用你。"
+      ],
+      "zh-TW": [
+        "居然真點亮了？！行吧，破格錄用你。"
+      ],
+      "ja": [
+        "本当に起動したの！？まあ、採用してあげる。"
+      ],
+      "es": [
+        "¿De verdad arrancó? Supongo que estás contratado."
+      ],
+      "ru": [
+        "Оно правда запустилось?! Ладно, принят."
       ]
     }
   }

@@ -48,44 +48,62 @@
     },
     "bigMerge": {
       "en": [
-        "Feature shipped. Tests passed."
+        "Feature shipped. Tests passed.",
+        "{name} deployed! Zero bugs so far.",
+        "Clean merge! No conflicts detected."
       ],
       "zh-CN": [
         "功能上线，测试通过。",
-        "这个合并我给满分。"
+        "这个合并我给满分。",
+        "{name} 已上线！目前零 Bug。",
+        "合并无冲突，直接通过！"
       ],
       "zh-TW": [
         "功能上線，測試透過。",
-        "這個合併我給滿分。"
+        "這個合併我給滿分。",
+        "{name} 已上線！目前零 Bug。",
+        "合併無衝突，直接通過！"
       ],
       "ja": [
-        "機能リリース、テスト通過。"
+        "機能リリース、テスト通過。",
+        "{name} デプロイ完了！今のところバグゼロ。",
+        "コンフリクトなしでマージ完了！"
       ],
       "es": [
-        "Función lanzada. Pruebas superadas."
+        "Función lanzada. Pruebas superadas.",
+        "¡{name} desplegado! Cero errores.",
+        "¡Fusión limpia! Sin conflictos."
       ],
       "ru": [
-        "Фича выпущена. Тесты пройдены."
+        "Фича выпущена. Тесты пройдены.",
+        "{name} в продакшене! Пока без багов.",
+        "Чистый мёрж! Конфликтов нет."
       ]
     },
     "combo": {
       "en": [
-        "Batch processed. Max efficiency!"
+        "Batch processed. Max efficiency!",
+        "Batch merge! Throughput just spiked!"
       ],
       "zh-CN": [
-        "批量处理，效率拉满！"
+        "批量处理，效率拉满！",
+        "批量合并！吞吐量直接拉满！"
       ],
       "zh-TW": [
-        "批次處理，效率拉滿！"
+        "批次處理，效率拉滿！",
+        "批次合併！吞吐量直接拉滿！"
       ],
       "ja": [
-        "バッチ処理、効率最大！"
+        "バッチ処理、効率最大！",
+        "バッチマージ！スループット爆上がり！"
       ],
       "es": [
-        "¡Procesado en lote! Máxima eficiencia."
+        "¡Procesado en lote! Máxima eficiencia.",
+        "¡Fusión en lote! ¡Rendimiento al máximo!"
       ],
       "ru": [
-        "Пакетная обработка! Максимум эффективности."
+        "Пакетная обработка! Максимум эффективности.",
+        "Пакетное слияние! Производительность на пике!"
       ]
     },
     "newBest": {
@@ -110,24 +128,30 @@
     },
     "danger": {
       "en": [
-        "Warning: memory almost full."
+        "Warning: memory almost full.",
+        "Memory at 95%! Garbage collection needed!"
       ],
       "zh-CN": [
         "内存占用过高，建议释放空间。",
-        "警告：资源即将耗尽。"
+        "警告：资源即将耗尽。",
+        "内存占用 95%！急需垃圾回收！"
       ],
       "zh-TW": [
         "記憶體佔用過高，建議釋放空間。",
-        "警告：資源即將耗盡。"
+        "警告：資源即將耗盡。",
+        "記憶體佔用 95%！急需垃圾回收！"
       ],
       "ja": [
-        "警告：メモリ残量わずか。"
+        "警告：メモリ残量わずか。",
+        "メモリ使用率95%！GCを急げ！"
       ],
       "es": [
-        "Aviso: memoria casi llena."
+        "Aviso: memoria casi llena.",
+        "¡Memoria al 95%! ¡Falta limpieza!"
       ],
       "ru": [
-        "Внимание: память почти заполнена."
+        "Внимание: память почти заполнена.",
+        "Память на 95%! Срочно чистим!"
       ]
     },
     "undo": {
@@ -234,50 +258,62 @@
     },
     "idle": {
       "en": [
-        "Waiting for a build?"
+        "Waiting for a build?",
+        "Is this thinking, or did the thread deadlock?"
       ],
       "zh-CN": [
         "在等编译吗？",
-        "摸鱼被我发现了。"
+        "摸鱼被我发现了。",
+        "你是在思考，还是主线程死锁了？"
       ],
       "zh-TW": [
         "在等編譯嗎？",
-        "摸魚被我發現了。"
+        "摸魚被我發現了。",
+        "你是在思考，還是主執行緒死鎖了？"
       ],
       "ja": [
-        "ビルド待ち？"
+        "ビルド待ち？",
+        "思考中？それともデッドロック？"
       ],
       "es": [
-        "¿Esperando la compilación?"
+        "¿Esperando la compilación?",
+        "¿Estás pensando o se colgó el hilo?"
       ],
       "ru": [
-        "Ждёшь сборку?"
+        "Ждёшь сборку?",
+        "Думаешь или словил дедлок?"
       ]
     },
     "tap": {
       "en": [
         "Don't twist me.",
-        "Please file a ticket."
+        "Please file a ticket.",
+        "Ping received. Latency: 1ms."
       ],
       "zh-CN": [
         "别拧我，我不是真螺丝。",
-        "需求请走工单。"
+        "需求请走工单。",
+        "收到 Ping，延迟 1 毫秒。"
       ],
       "zh-TW": [
         "別擰我，我不是真螺絲。",
-        "需求請走工單。"
+        "需求請走工單。",
+        "收到 Ping，延遲 1 毫秒。"
       ],
       "ja": [
         "回さないで、本物のボルトじゃない。",
-        "要望はチケットでどうぞ。"
+        "要望はチケットでどうぞ。",
+        "Ping受信。レイテンシ1ms。"
       ],
       "es": [
         "No me gires.",
-        "Abre un ticket, por favor."
+        "Abre un ticket, por favor.",
+        "Ping recibido. Latencia: 1ms."
       ],
       "ru": [
         "Не крути меня.",
-        "Пожалуйста, создайте тикет."
+        "Пожалуйста, создайте тикет.",
+        "Пинг принят. Задержка: 1 мс."
       ]
     }
   },
@@ -364,6 +400,86 @@
       ],
       "ru": [
         "SYSTEM ONLINE. Безупречная сдача."
+      ]
+    },
+    "combo": {
+      "en": [
+        "Multi-layer routing! Textbook layout."
+      ],
+      "zh-CN": [
+        "多层走线一气呵成，教科书级布板。"
+      ],
+      "zh-TW": [
+        "多層走線一氣呵成，教科書級佈板。"
+      ],
+      "ja": [
+        "多層配線が完璧だ。教科書レベル。"
+      ],
+      "es": [
+        "¡Enrutado multicapa de manual!"
+      ],
+      "ru": [
+        "Многослойная разводка! Как по учебнику."
+      ]
+    },
+    "danger": {
+      "en": [
+        "Thermal throttling! Clear some pads!"
+      ],
+      "zh-CN": [
+        "温度撞墙降频了！快清几个焊盘！"
+      ],
+      "zh-TW": [
+        "溫度撞牆降頻了！快清幾個焊盤！"
+      ],
+      "ja": [
+        "サーマルスロットリング発生！空きを作れ！"
+      ],
+      "es": [
+        "¡Sobrecalentamiento! ¡Despeja la placa!"
+      ],
+      "ru": [
+        "Троттлинг! Срочно освободи площадки!"
+      ]
+    },
+    "idle": {
+      "en": [
+        "Waiting for the soldering iron to heat up?"
+      ],
+      "zh-CN": [
+        "在等电烙铁升温吗？"
+      ],
+      "zh-TW": [
+        "在等電烙鐵升溫嗎？"
+      ],
+      "ja": [
+        "ハンダごての予熱待ち？"
+      ],
+      "es": [
+        "¿Esperando a que caliente el soldador?"
+      ],
+      "ru": [
+        "Ждёшь, пока паяльник нагреется?"
+      ]
+    },
+    "tap": {
+      "en": [
+        "Careful, ESD strap on!"
+      ],
+      "zh-CN": [
+        "小心点，先戴防静电手环！"
+      ],
+      "zh-TW": [
+        "小心點，先戴防靜電手環！"
+      ],
+      "ja": [
+        "静電気防止リストストラップ着けて！"
+      ],
+      "es": [
+        "¡Cuidado, ponte la pulsera antiestática!"
+      ],
+      "ru": [
+        "Надень антистатический браслет!"
       ]
     }
   }

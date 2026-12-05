@@ -234,5 +234,11 @@
   "pick.noPair": "棋盤上目前沒有可共鳴的相同方塊",
   "pick.cantMerge": "這兩個方塊無法合成",
   "smashConfirmTitle": "確認粉碎 {val}？",
-  "smashConfirmText": "將直接消除這個 {val} 方塊，且不會獲得分數。"
+  "smashConfirmText": "將直接消除這個 {val} 方塊，且不會獲得分數。",
+  "boot.lang": "正在載入語言…",
+  "boot.world": "正在恢復棋盤…",
+  "boot.sync": "正在同步帳號與皮膚…",
+  "boot.chars": "正在載入商店與角色…",
+  "boot.companion": "正在喚醒你的看板夥伴…",
+  "boot.ready": "準備就緒！"
 }

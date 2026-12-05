@@ -46,44 +46,62 @@
     },
     "bigMerge": {
       "en": [
-        "{name}. The clues fit."
+        "{name}. The clues fit.",
+        "{name}. The pieces are falling into place.",
+        "Sharp move. You've got an investigator's eye."
       ],
       "zh-CN": [
         "{name}。线索对上了。",
-        "不错的推理。"
+        "不错的推理。",
+        "{name}。拼图正在一块块对上。",
+        "干脆。你有当刑警的眼力。"
       ],
       "zh-TW": [
         "{name}。線索對上了。",
-        "不錯的推理。"
+        "不錯的推理。",
+        "{name}。拼圖正在一塊塊對上。",
+        "乾脆。你有當刑警的眼力。"
       ],
       "ja": [
-        "{name}。手がかりが繋がった。"
+        "{name}。手がかりが繋がった。",
+        "{name}。パズルが噛み合ってきたな。",
+        "鋭い一手だ。刑事の目を持っているな。"
       ],
       "es": [
-        "{name}. Las pistas encajan."
+        "{name}. Las pistas encajan.",
+        "{name}. Las piezas empiezan a encajar.",
+        "Jugada precisa. Tienes ojo de detective."
       ],
       "ru": [
-        "{name}. Улики сходятся."
+        "{name}. Улики сходятся.",
+        "{name}. Кусочки головоломки сходятся.",
+        "Точный ход. У тебя глаз следователя."
       ]
     },
     "combo": {
       "en": [
-        "Caught them all at once. Nice work."
+        "Caught them all at once. Nice work.",
+        "A chain of evidence. Case is cracking open."
       ],
       "zh-CN": [
-        "一网打尽。干得漂亮。"
+        "一网打尽。干得漂亮。",
+        "证据链串起来了。案子要破了。"
       ],
       "zh-TW": [
-        "一網打盡。幹得漂亮。"
+        "一網打盡。幹得漂亮。",
+        "證據鏈串起來了。案子要破了。"
       ],
       "ja": [
-        "一網打尽ね。やるじゃない。"
+        "一網打尽ね。やるじゃない。",
+        "証拠が繋がったな。事件が動くぞ。"
       ],
       "es": [
-        "Todos de una vez. Buen trabajo."
+        "Todos de una vez. Buen trabajo.",
+        "Cadena de pruebas. El caso se abre."
       ],
       "ru": [
-        "Всех разом. Отличная работа."
+        "Всех разом. Отличная работа.",
+        "Цепочка улик сложилась. Дело сдвинулось."
       ]
     },
     "newBest": {
@@ -108,24 +126,30 @@
     },
     "danger": {
       "en": [
-        "We're surrounded. Stay calm, find the exit."
+        "We're surrounded. Stay calm, find the exit.",
+        "Tight spot. Don't blink—there's still an exit."
       ],
       "zh-CN": [
         "被包围了。冷静，找出口。",
-        "别慌。慌张的人最先出错。"
+        "别慌。慌张的人最先出错。",
+        "陷入死角了。别眨眼，还有突破口。"
       ],
       "zh-TW": [
         "被包圍了。冷靜，找出口。",
-        "別慌。慌張的人最先出錯。"
+        "別慌。慌張的人最先出錯。",
+        "陷入死角了。別眨眼，還有突破口。"
       ],
       "ja": [
-        "囲まれたわ。落ち着いて、出口を探して。"
+        "囲まれたわ。落ち着いて、出口を探して。",
+        "追い詰められたな。目を逸らすな、まだ道はある。"
       ],
       "es": [
-        "Estamos rodeados. Calma, busca la salida."
+        "Estamos rodeados. Calma, busca la salida.",
+        "Situación límite. No parpadees, aún hay salida."
       ],
       "ru": [
-        "Нас окружили. Спокойно, ищи выход."
+        "Нас окружили. Спокойно, ищи выход.",
+        "Загнан в угол. Не моргай — выход ещё есть."
       ]
     },
     "undo": {
@@ -234,50 +258,62 @@
     },
     "idle": {
       "en": [
-        "...A stakeout takes patience."
+        "...A stakeout takes patience.",
+        "...Coffee's getting cold. Take your shot."
       ],
       "zh-CN": [
         "……盯梢也需要耐心。",
-        "在想什么？案情吗？"
+        "在想什么？案情吗？",
+        "……咖啡快凉了。该出招了。"
       ],
       "zh-TW": [
         "……盯梢也需要耐心。",
-        "在想什麼？案情嗎？"
+        "在想什麼？案情嗎？",
+        "……咖啡快涼了。該出招了。"
       ],
       "ja": [
-        "……張り込みには忍耐が必要よ。"
+        "……張り込みには忍耐が必要よ。",
+        "……コーヒーが冷めるぞ。次の一手は？"
       ],
       "es": [
-        "...Una vigilancia requiere paciencia."
+        "...Una vigilancia requiere paciencia.",
+        "...Se enfría el café. Haz tu jugada."
       ],
       "ru": [
-        "...Слежка требует терпения."
+        "...Слежка требует терпения.",
+        "...Кофе остывает. Делай ход."
       ]
     },
     "tap": {
       "en": [
         "...Don't touch the evidence.",
-        "Assaulting an officer is a felony."
+        "Assaulting an officer is a felony.",
+        "...Need backup, or just testing my patience?"
       ],
       "zh-CN": [
         "……别碰证物。",
-        "袭警可是重罪。"
+        "袭警可是重罪。",
+        "……需要支援，还是在试探我的底线？"
       ],
       "zh-TW": [
         "……別碰證物。",
-        "襲警可是重罪。"
+        "襲警可是重罪。",
+        "……需要支援，還是在試探我的底線？"
       ],
       "ja": [
         "……証拠品に触らないで。",
-        "公務執行妨害よ。"
+        "公務執行妨害よ。",
+        "……応援が必要か？それとも度胸試し？"
       ],
       "es": [
         "...No toques la evidencia.",
-        "Agredir a una agente es delito."
+        "Agredir a una agente es delito.",
+        "...¿Necesitas refuerzos o pruebas mi paciencia?"
       ],
       "ru": [
         "...Не трогай улики.",
-        "Нападение на полицейского — тяжкое."
+        "Нападение на полицейского — тяжкое.",
+        "...Нужно подкрепление или проверяешь моё терпение?"
       ]
     }
   },
@@ -300,6 +336,146 @@
       ],
       "ru": [
         "Электронная экспертиза. ...Не моё. Давай ты."
+      ]
+    },
+    "bigMerge": {
+      "en": [
+        "{name}. Forensics says this chip is clean."
+      ],
+      "zh-CN": [
+        "{name}。鉴识科说这块芯片没问题。"
+      ],
+      "zh-TW": [
+        "{name}。鑑識科說這塊晶片沒問題。"
+      ],
+      "ja": [
+        "{name}。鑑識によればこのチップはシロだ。"
+      ],
+      "es": [
+        "{name}. Forense dice que este chip está limpio."
+      ],
+      "ru": [
+        "{name}. Криминалисты говорят, чип чистый."
+      ]
+    },
+    "combo": {
+      "en": [
+        "Signal traced. We've got a lock."
+      ],
+      "zh-CN": [
+        "信号追踪成功，锁定目标。"
+      ],
+      "zh-TW": [
+        "訊號追蹤成功，鎖定目標。"
+      ],
+      "ja": [
+        "信号を追跡した。ロックオンだ。"
+      ],
+      "es": [
+        "Señal rastreada. Objetivo fijado."
+      ],
+      "ru": [
+        "Сигнал отслежен. Цель захвачена."
+      ]
+    },
+    "danger": {
+      "en": [
+        "Circuit's about to blow. Stay cool."
+      ],
+      "zh-CN": [
+        "电路要过载了。保持冷静。"
+      ],
+      "zh-TW": [
+        "電路要過載了。保持冷靜。"
+      ],
+      "ja": [
+        "過負荷寸前だ。冷静に対処しろ。"
+      ],
+      "es": [
+        "El circuito va a saltar. Mantén la calma."
+      ],
+      "ru": [
+        "Схема на грани перегрузки. Спокойно."
+      ]
+    },
+    "idle": {
+      "en": [
+        "...This blinking board reminds me of the wiretap room."
+      ],
+      "zh-CN": [
+        "……一闪一闪的板子，让我想起监听室了。"
+      ],
+      "zh-TW": [
+        "……一閃一閃的板子，讓我想起監聽室了。"
+      ],
+      "ja": [
+        "……点滅する基板、盗聴室を思い出すな。"
+      ],
+      "es": [
+        "...Esta placa me recuerda a la sala de escuchas."
+      ],
+      "ru": [
+        "...Эта мигающая плата напоминает комнату прослушки."
+      ]
+    },
+    "tap": {
+      "en": [
+        "Don't leave fingerprints on the hardware."
+      ],
+      "zh-CN": [
+        "别在硬件上乱留指纹。"
+      ],
+      "zh-TW": [
+        "別在硬體上亂留指紋。"
+      ],
+      "ja": [
+        "機材に指紋を残すな。"
+      ],
+      "es": [
+        "No dejes huellas en el hardware."
+      ],
+      "ru": [
+        "Не оставляй отпечатки на оборудовании."
+      ]
+    },
+    "over": {
+      "en": [
+        "Dead end. Reboot the board and trace it again."
+      ],
+      "zh-CN": [
+        "死胡同了。重启板子，重新查一遍。"
+      ],
+      "zh-TW": [
+        "死胡同了。重啟板子，重新查一遍。"
+      ],
+      "ja": [
+        "行き止まりだ。再起動して最初から洗い直すぞ。"
+      ],
+      "es": [
+        "Callejón sin salida. Reinicia y rastrea otra vez."
+      ],
+      "ru": [
+        "Тупик. Перезапусти плату и проверь заново."
+      ]
+    },
+    "win": {
+      "en": [
+        "System online. Case closed."
+      ],
+      "zh-CN": [
+        "系统上线。结案。"
+      ],
+      "zh-TW": [
+        "系統上線。結案。"
+      ],
+      "ja": [
+        "システム起動。これにて一件落着だ。"
+      ],
+      "es": [
+        "Sistema en línea. Caso cerrado."
+      ],
+      "ru": [
+        "Система в сети. Дело закрыто."
       ]
     }
   }

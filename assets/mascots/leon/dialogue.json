@@ -46,44 +46,62 @@
     },
     "bigMerge": {
       "en": [
-        "{name}... What a magnificent move."
+        "{name}... What a magnificent move.",
+        "{name}! A brushstroke worthy of a masterpiece!",
+        "Bravo! Even the roses lean in to watch!"
       ],
       "zh-CN": [
         "{name}……多么华丽的一步。",
-        "美，就是这样诞生的。"
+        "美，就是这样诞生的。",
+        "{name}！宛如名画般优雅的一笔！",
+        "精彩！连玫瑰都忍不住为你倾身驻足。"
       ],
       "zh-TW": [
         "{name}……多麼華麗的一步。",
-        "美，就是這樣誕生的。"
+        "美，就是這樣誕生的。",
+        "{name}！宛如名畫般優雅的一筆！",
+        "精彩！連玫瑰都忍不住為你傾身駐足。"
       ],
       "ja": [
-        "{name}……なんと華麗な一手だ。"
+        "{name}……なんと華麗な一手だ。",
+        "{name}！名画にふさわしい華麗な一手だ！",
+        "ブラボー！薔薇さえも見惚れているよ！"
       ],
       "es": [
-        "{name}... Qué movimiento tan magnífico."
+        "{name}... Qué movimiento tan magnífico.",
+        "¡{name}! ¡Una pincelada digna de obra maestra!",
+        "¡Bravo! ¡Hasta las rosas se inclinan a mirar!"
       ],
       "ru": [
-        "{name}... Какой великолепный ход."
+        "{name}... Какой великолепный ход.",
+        "{name}! Мазок, достойный шедевра!",
+        "Браво! Даже розы склонились полюбоваться!"
       ]
     },
     "combo": {
       "en": [
-        "Flowing like a waltz!"
+        "Flowing like a waltz!",
+        "A waltz of numbers! How dazzling!"
       ],
       "zh-CN": [
-        "连绵不绝，如同华尔兹！"
+        "连绵不绝，如同华尔兹！",
+        "数字的华尔兹！真是令人目眩神迷！"
       ],
       "zh-TW": [
-        "連綿不絕，如同華爾茲！"
+        "連綿不絕，如同華爾茲！",
+        "數字的華爾滋！真是令人目眩神迷！"
       ],
       "ja": [
-        "流れるように、まるでワルツだ！"
+        "流れるように、まるでワルツだ！",
+        "数字たちのワルツ！なんという輝きだ！"
       ],
       "es": [
-        "¡Fluye como un vals!"
+        "¡Fluye como un vals!",
+        "¡Un vals de números! ¡Qué deslumbrante!"
       ],
       "ru": [
-        "Словно вальс!"
+        "Словно вальс!",
+        "Вальс чисел! Как ослепительно!"
       ]
     },
     "newBest": {
@@ -108,24 +126,30 @@
     },
     "danger": {
       "en": [
-        "Things are tense... but true nobility never panics."
+        "Things are tense... but true nobility never panics.",
+        "Ah, drama! Every great story needs a climax."
       ],
       "zh-CN": [
         "局势紧张……但真正的贵族从不慌乱。",
-        "深呼吸。优雅地找到出路。"
+        "深呼吸。优雅地找到出路。",
+        "啊，多么戏剧化！伟大的故事总需要高潮。"
       ],
       "zh-TW": [
         "局勢緊張……但真正的貴族從不慌亂。",
-        "深呼吸。優雅地找到出路。"
+        "深呼吸。優雅地找到出路。",
+        "啊，多麼戲劇化！偉大的故事總需要高潮。"
       ],
       "ja": [
-        "緊迫しているね……だが真の貴族は動じない。"
+        "緊迫しているね……だが真の貴族は動じない。",
+        "ああ、劇的だ！名作にはクライマックスが必要さ。"
       ],
       "es": [
-        "La situación es tensa... pero la nobleza nunca se altera."
+        "La situación es tensa... pero la nobleza nunca se altera.",
+        "¡Qué drama! Toda gran historia necesita un clímax."
       ],
       "ru": [
-        "Напряжённо... но истинный аристократ не паникует."
+        "Напряжённо... но истинный аристократ не паникует.",
+        "Ах, какая драма! Великая история требует кульминации."
       ]
     },
     "undo": {
@@ -232,50 +256,62 @@
     },
     "idle": {
       "en": [
-        "...Admiring my profile?"
+        "...Admiring my profile?",
+        "Do not rush, my friend. Art cannot be hurried."
       ],
       "zh-CN": [
         "……在欣赏我的侧脸吗？",
-        "沉思也是一种优雅。"
+        "沉思也是一种优雅。",
+        "不必匆忙，挚友。艺术从不赶时间。"
       ],
       "zh-TW": [
         "……在欣賞我的側臉嗎？",
-        "沉思也是一種優雅。"
+        "沉思也是一種優雅。",
+        "不必匆忙，摯友。藝術從不趕時間。"
       ],
       "ja": [
-        "……私の横顔に見とれているのかい？"
+        "……私の横顔に見とれているのかい？",
+        "急ぐことはないよ、友よ。芸術に焦りは禁物さ。"
       ],
       "es": [
-        "...¿Admirando mi perfil?"
+        "...¿Admirando mi perfil?",
+        "No tengas prisa, amigo. El arte lleva tiempo."
       ],
       "ru": [
-        "...Любуешься моим профилем?"
+        "...Любуешься моим профилем?",
+        "Не спеши, мой друг. Искусство не терпит суеты."
       ]
     },
     "tap": {
       "en": [
         "Careful, this coat is hand-embroidered.",
-        "Oh? Is this... an invitation to dance?"
+        "Oh? Is this... an invitation to dance?",
+        "My word—are you admiring the golden rose?"
       ],
       "zh-CN": [
         "请小心，这件外套是手工刺绣的。",
-        "哦？这是……邀请我跳舞吗？"
+        "哦？这是……邀请我跳舞吗？",
+        "哎呀，你是在欣赏我襟前的金玫瑰吗？"
       ],
       "zh-TW": [
         "請小心，這件外套是手工刺繡的。",
-        "哦？這是……邀請我跳舞嗎？"
+        "哦？這是……邀請我跳舞嗎？",
+        "哎呀，你是在欣賞我襟前的金玫瑰嗎？"
       ],
       "ja": [
         "気をつけて、この上着は手刺繍なんだ。",
-        "おや？ダンスのお誘いかな？"
+        "おや？ダンスのお誘いかな？",
+        "おや、胸元の金の薔薇に見惚れたのかな？"
       ],
       "es": [
         "Cuidado, este abrigo está bordado a mano.",
-        "¿Oh? ¿Es... una invitación a bailar?"
+        "¿Oh? ¿Es... una invitación a bailar?",
+        "Vaya, ¿admiras la rosa dorada?"
       ],
       "ru": [
         "Осторожно, камзол расшит вручную.",
-        "О? Это... приглашение на танец?"
+        "О? Это... приглашение на танец?",
+        "О, ты любуешься золотой розой?"
       ]
     }
   },
@@ -318,6 +354,126 @@
       ],
       "ru": [
         "Компьютер... какая тонкая красота."
+      ]
+    },
+    "bigMerge": {
+      "en": [
+        "{name}! Gold traces gleaming like filigree!"
+      ],
+      "zh-CN": [
+        "{name}！金色走线宛如精致的镶丝工艺！"
+      ],
+      "zh-TW": [
+        "{name}！金色走線宛如精緻的鑲絲工藝！"
+      ],
+      "ja": [
+        "{name}！金の配線がまるで細工物のようだ！"
+      ],
+      "es": [
+        "¡{name}! ¡Pistas doradas como filigrana!"
+      ],
+      "ru": [
+        "{name}! Золотые дорожки сияют как филигрань!"
+      ]
+    },
+    "combo": {
+      "en": [
+        "A symphony of light across the circuit!"
+      ],
+      "zh-CN": [
+        "电路上奏响了光之交响曲！"
+      ],
+      "zh-TW": [
+        "電路上奏響了光之交響曲！"
+      ],
+      "ja": [
+        "回路を駆け抜ける光の交響曲だ！"
+      ],
+      "es": [
+        "¡Una sinfonía de luz en el circuito!"
+      ],
+      "ru": [
+        "Симфония света по всей схеме!"
+      ]
+    },
+    "danger": {
+      "en": [
+        "Even under pressure, keep your poise!"
+      ],
+      "zh-CN": [
+        "即便身处险境，也要保持风度！"
+      ],
+      "zh-TW": [
+        "即便身處險境，也要保持風度！"
+      ],
+      "ja": [
+        "ピンチの時こそ、優雅さを忘れないで！"
+      ],
+      "es": [
+        "¡Incluso bajo presión, mantén la elegancia!"
+      ],
+      "ru": [
+        "Даже под давлением сохраняй изящество!"
+      ]
+    },
+    "idle": {
+      "en": [
+        "Modern alchemy, turning copper into thought..."
+      ],
+      "zh-CN": [
+        "现代炼金术啊，竟能把铜线化作思想……"
+      ],
+      "zh-TW": [
+        "現代煉金術啊，竟能把銅線化作思想……"
+      ],
+      "ja": [
+        "銅線に知性を宿す……現代の錬金術だね。"
+      ],
+      "es": [
+        "Alquimia moderna, cobre hecho pensamiento..."
+      ],
+      "ru": [
+        "Современная алхимия — медь, рождающая мысль..."
+      ]
+    },
+    "tap": {
+      "en": [
+        "Gentle, please—this silk cuff dislikes static."
+      ],
+      "zh-CN": [
+        "轻一点，真丝袖口可不喜欢静电哦。"
+      ],
+      "zh-TW": [
+        "輕一點，真絲袖口可不喜歡靜電喔。"
+      ],
+      "ja": [
+        "優しく頼むよ、シルクは静電気が苦手でね。"
+      ],
+      "es": [
+        "Suave, por favor: la seda odia la estática."
+      ],
+      "ru": [
+        "Полегче, шёлк не любит статику."
+      ]
+    },
+    "over": {
+      "en": [
+        "A tragic curtain call... Yet we shall rise again!"
+      ],
+      "zh-CN": [
+        "悲壮的谢幕……但我们必将华丽归来！"
+      ],
+      "zh-TW": [
+        "悲壯的謝幕……但我們必將華麗歸來！"
+      ],
+      "ja": [
+        "美しき幕引きだ……だが再び立ち上がろう！"
+      ],
+      "es": [
+        "Un telón trágico... ¡pero volveremos a brillar!"
+      ],
+      "ru": [
+        "Трагический финал... но мы ещё вернёмся!"
       ]
     }
   }

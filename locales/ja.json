@@ -234,5 +234,11 @@
   "pick.noPair": "合体できる同じタイルがありません",
   "pick.cantMerge": "この2つは合体できません",
   "smashConfirmTitle": "{val} を破壊しますか？",
-  "smashConfirmText": "タイル {val} を消去します（スコアは増えません）。"
+  "smashConfirmText": "タイル {val} を消去します（スコアは増えません）。",
+  "boot.lang": "言語を読み込み中…",
+  "boot.world": "盤面を復元中…",
+  "boot.sync": "アカウントを同期中…",
+  "boot.chars": "ショップとキャラを読込中…",
+  "boot.companion": "コンパニオンを準備中…",
+  "boot.ready": "準備完了！"
 }

@@ -46,46 +46,64 @@
     },
     "bigMerge": {
       "en": [
-        "Wow, a {name}! Amazing!"
+        "Wow, a {name}! Amazing!",
+        "Yay! {name} looks so cozy there~",
+        "You're doing amazing! Want a snack break?"
       ],
       "zh-CN": [
         "哇，合成 {name} 了！好棒！",
-        "越来越厉害了呢～"
+        "越来越厉害了呢～",
+        "哇呀！{name} 放在那里好可爱呀～",
+        "好厉害呀！要不要奖励自己吃颗糖～"
       ],
       "zh-TW": [
         "哇，合成 {name} 了！好棒！",
-        "越來越厲害了呢～"
+        "越來越厲害了呢～",
+        "哇呀！{name} 放在那裡好可愛呀～",
+        "好厲害呀！要不要獎勵自己吃顆糖～"
       ],
       "ja": [
-        "わぁ、{name} ができた！すごい！"
+        "わぁ、{name} ができた！すごい！",
+        "わぁ！{name}、そこにぴったりだね〜！",
+        "すごいよ！ご褒美にお菓子食べる？"
       ],
       "es": [
-        "¡Guau, un {name}! ¡Increíble!"
+        "¡Guau, un {name}! ¡Increíble!",
+        "¡Bieeen! ¡{name} queda súper lindo ahí!",
+        "¡Lo haces genial! ¿Un descansito dulce?"
       ],
       "ru": [
-        "Ух ты, {name}! Здорово!"
+        "Ух ты, {name}! Здорово!",
+        "Ура! {name} так уютно смотрится~",
+        "Ты молодец! Может, перекус за успехи?"
       ]
     },
     "combo": {
       "en": [
-        "Combo! So cool!"
+        "Combo! So cool!",
+        "So many merges at once! Like fireworks~"
       ],
       "zh-CN": [
         "连续合并！好帅！",
-        "一口气合了好多呀～"
+        "一口气合了好多呀～",
+        "一下合了好多！像小烟花一样噼里啪啦～"
       ],
       "zh-TW": [
         "連續合併！好帥！",
-        "一口氣合了好多呀～"
+        "一口氣合了好多呀～",
+        "一下合了好多！像小煙火一樣劈哩啪啦～"
       ],
       "ja": [
-        "連続合体！かっこいい！"
+        "連続合体！かっこいい！",
+        "一気にいっぱい合体！花火みたい〜！"
       ],
       "es": [
-        "¡Combo! ¡Qué genial!"
+        "¡Combo! ¡Qué genial!",
+        "¡Tantas fusiones juntas! ¡Como fuegos artificiales!"
       ],
       "ru": [
-        "Комбо! Как круто!"
+        "Комбо! Как круто!",
+        "Столько слияний сразу! Прямо как салют~"
       ]
     },
     "newBest": {
@@ -112,24 +130,30 @@
     },
     "danger": {
       "en": [
-        "Almost full... take it slow~"
+        "Almost full... take it slow~",
+        "Ooh, it's getting crowded! Don't panic, take it slow~"
       ],
       "zh-CN": [
         "格子快满了…慢慢来，别着急哦",
-        "深呼吸，我们一起想办法～"
+        "深呼吸，我们一起想办法～",
+        "唔，快挤满啦！别慌，慢慢看肯定有办法～"
       ],
       "zh-TW": [
         "格子快滿了…慢慢來，彆著急哦",
-        "深呼吸，我們一起想辦法～"
+        "深呼吸，我們一起想辦法～",
+        "唔，快擠滿啦！別慌，慢慢看肯定有辦法～"
       ],
       "ja": [
-        "マスがいっぱい…ゆっくりでいいよ"
+        "マスがいっぱい…ゆっくりでいいよ",
+        "うぅ、いっぱいになってきた！落ち着いていこう〜"
       ],
       "es": [
-        "Casi lleno... con calma~"
+        "Casi lleno... con calma~",
+        "¡Uy, se llena! Sin pánico, con calma~"
       ],
       "ru": [
-        "Почти заполнено... не спеши~"
+        "Почти заполнено... не спеши~",
+        "Ой, уже тесно! Не паникуй, найдём выход~"
       ]
     },
     "undo": {
@@ -242,52 +266,64 @@
     },
     "idle": {
       "en": [
-        "What are you thinking about?"
+        "What are you thinking about?",
+        "Momo said not to rush you, so I'll wait quietly~"
       ],
       "zh-CN": [
         "在想什么呢？",
-        "嗯…下一步往哪边呢…"
+        "嗯…下一步往哪边呢…",
+        "墨墨说别催你，那我就乖乖陪你等～"
       ],
       "zh-TW": [
         "在想什麼呢？",
-        "嗯…下一步往哪邊呢…"
+        "嗯…下一步往哪邊呢…",
+        "墨墨說別催你，那我就乖乖陪你等～"
       ],
       "ja": [
-        "何を考えてるの？"
+        "何を考えてるの？",
+        "モモに急かしちゃダメって言われたから待ってるね〜"
       ],
       "es": [
-        "¿En qué piensas?"
+        "¿En qué piensas?",
+        "Momo dijo que no te apure, así que espero~"
       ],
       "ru": [
-        "О чём задумался?"
+        "О чём задумался?",
+        "Момо сказал не торопить тебя, так что жду~"
       ]
     },
     "tap": {
       "en": [
         "Hehe~",
-        "Hey, that tickles!"
+        "Hey, that tickles!",
+        "Hehe, my ribbon is soft, right?"
       ],
       "zh-CN": [
         "诶嘿～",
         "戳我干嘛呀～",
-        "好痒！"
+        "好痒！",
+        "嘿嘿，蝴蝶结软乎乎的吧～"
       ],
       "zh-TW": [
         "誒嘿～",
         "戳我幹嘛呀～",
-        "好癢！"
+        "好癢！",
+        "嘿嘿，蝴蝶結軟乎乎的吧～"
       ],
       "ja": [
         "えへへ～",
-        "くすぐったい！"
+        "くすぐったい！",
+        "えへへ、リボンふわふわでしょ？"
       ],
       "es": [
         "¡Jeje~!",
-        "¡Oye, eso hace cosquillas!"
+        "¡Oye, eso hace cosquillas!",
+        "Jeje, mi lazo es suavecito, ¿verdad?"
       ],
       "ru": [
         "Хи-хи~",
-        "Щекотно!"
+        "Щекотно!",
+        "Хе-хе, бантик мягкий, правда?"
       ]
     }
   },
@@ -352,6 +388,106 @@
       ],
       "ru": [
         "Компьютер загорелся! Ты молодец!"
+      ]
+    },
+    "bigMerge": {
+      "en": [
+        "{name}! Tiny parts turning into something big!"
+      ],
+      "zh-CN": [
+        "{name}！小小零件拼在一起变厉害啦！"
+      ],
+      "zh-TW": [
+        "{name}！小小零件拼在一起變厲害啦！"
+      ],
+      "ja": [
+        "{name}！小さなパーツがどんどんすごくなるね！"
+      ],
+      "es": [
+        "¡{name}! ¡Piezas pequeñitas haciéndose grandes!"
+      ],
+      "ru": [
+        "{name}! Маленькие детали становятся чем-то большим!"
+      ]
+    },
+    "combo": {
+      "en": [
+        "Sparkle sparkle! The board is so happy!"
+      ],
+      "zh-CN": [
+        "一闪一闪的！电路板好像很开心呢～"
+      ],
+      "zh-TW": [
+        "一閃一閃的！電路板好像很開心呢～"
+      ],
+      "ja": [
+        "ピカピカ！基板も喜んでるみたい！"
+      ],
+      "es": [
+        "¡Chispitas! ¡La placa está súper feliz!"
+      ],
+      "ru": [
+        "Искорки! Плата прямо сияет от радости!"
+      ]
+    },
+    "danger": {
+      "en": [
+        "Whoa, wires everywhere! Let's untangle a corner~"
+      ],
+      "zh-CN": [
+        "哇，线要缠在一起啦！先理一理角落吧～"
+      ],
+      "zh-TW": [
+        "哇，線要纏在一起啦！先理一理角落吧～"
+      ],
+      "ja": [
+        "わわ、配線が絡まりそう！角から整理しよ〜"
+      ],
+      "es": [
+        "¡Cables por todos lados! Desenredemos una esquina~"
+      ],
+      "ru": [
+        "Ой, всё запуталось! Распутаем с уголка~"
+      ]
+    },
+    "idle": {
+      "en": [
+        "Which tiny shiny chip should we connect next?"
+      ],
+      "zh-CN": [
+        "下一个要接哪颗亮晶晶的小芯片呢？"
+      ],
+      "zh-TW": [
+        "下一個要接哪顆亮晶晶的小晶片呢？"
+      ],
+      "ja": [
+        "次はどのキラキラなチップをつなぐ？"
+      ],
+      "es": [
+        "¿Qué chip brillante conectamos ahora?"
+      ],
+      "ru": [
+        "Какой блестящий чип соединим дальше?"
+      ]
+    },
+    "tap": {
+      "en": [
+        "Careful, don't burn your fingers on the iron!"
+      ],
+      "zh-CN": [
+        "小心别被电烙铁烫到手手哦～"
+      ],
+      "zh-TW": [
+        "小心別被電烙鐵燙到手手喔～"
+      ],
+      "ja": [
+        "ハンダごて、やけどに気をつけてね〜"
+      ],
+      "es": [
+        "¡Cuidado de no quemarte con el soldador!"
+      ],
+      "ru": [
+        "Осторожно, не обожги пальчики о паяльник!"
       ]
     }
   }

@@ -234,5 +234,11 @@
   "pick.noPair": "No matching pair available on the board",
   "pick.cantMerge": "These two tiles can't merge",
   "smashConfirmTitle": "Smash {val}?",
-  "smashConfirmText": "This removes the {val} tile with no score gained."
+  "smashConfirmText": "This removes the {val} tile with no score gained.",
+  "boot.lang": "Loading language…",
+  "boot.world": "Restoring board…",
+  "boot.sync": "Syncing account…",
+  "boot.chars": "Loading worlds & items…",
+  "boot.companion": "Preparing your companion…",
+  "boot.ready": "Ready!"
 }

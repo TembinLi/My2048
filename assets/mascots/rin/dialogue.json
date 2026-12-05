@@ -49,44 +49,62 @@
     "bigMerge": {
       "en": [
         "Not bad.",
-        "...Interesting."
+        "...Interesting.",
+        "{name}. Clean and efficient.",
+        "Good rhythm. Keep the corner locked."
       ],
       "zh-CN": [
         "还行。",
-        "……有点意思。"
+        "……有点意思。",
+        "{name}。干净利落。",
+        "节奏不错。守好角落。"
       ],
       "zh-TW": [
         "還行。",
-        "……有點意思。"
+        "……有點意思。",
+        "{name}。乾淨俐落。",
+        "節奏不錯。守好角落。"
       ],
       "ja": [
-        "悪くない。"
+        "悪くない。",
+        "{name}。無駄がないな。",
+        "悪くない流れだ。角を崩すな。"
       ],
       "es": [
-        "Nada mal."
+        "Nada mal.",
+        "{name}. Limpio y eficiente.",
+        "Buen ritmo. Mantén la esquina."
       ],
       "ru": [
-        "Неплохо."
+        "Неплохо.",
+        "{name}. Чётко и эффективно.",
+        "Хороший темп. Держи угол."
       ]
     },
     "combo": {
       "en": [
-        "Hmph. Lucky."
+        "Hmph. Lucky.",
+        "Multiple merges. Calculated."
       ],
       "zh-CN": [
-        "哼，运气不错。"
+        "哼，运气不错。",
+        "连续合并。算得很准。"
       ],
       "zh-TW": [
-        "哼，運氣不錯。"
+        "哼，運氣不錯。",
+        "連續合併。算得很準。"
       ],
       "ja": [
-        "ふん、運がいいな。"
+        "ふん、運がいいな。",
+        "連鎖か。計算通りだな。"
       ],
       "es": [
-        "Hmph. Suerte."
+        "Hmph. Suerte.",
+        "Múltiples fusiones. Bien calculado."
       ],
       "ru": [
-        "Хм. Повезло."
+        "Хм. Повезло.",
+        "Серия слияний. Точный расчёт."
       ]
     },
     "newBest": {
@@ -111,24 +129,30 @@
     },
     "danger": {
       "en": [
-        "Board's filling up. Stay calm."
+        "Board's filling up. Stay calm.",
+        "Board is tight. Stay calm."
       ],
       "zh-CN": [
         "格子要满了。冷静。",
-        "想清楚再动。"
+        "想清楚再动。",
+        "棋盘很紧。冷静点。"
       ],
       "zh-TW": [
         "格子要滿了。冷靜。",
-        "想清楚再動。"
+        "想清楚再動。",
+        "棋盤很緊。冷靜點。"
       ],
       "ja": [
-        "マスが埋まる。落ち着け。"
+        "マスが埋まる。落ち着け。",
+        "盤面が狭い。落ち着いて見ろ。"
       ],
       "es": [
-        "Se está llenando. Calma."
+        "Se está llenando. Calma.",
+        "El tablero está justo. Mantén la calma."
       ],
       "ru": [
-        "Поле заполняется. Спокойно."
+        "Поле заполняется. Спокойно.",
+        "Поле зажато. Сохраняй спокойствие."
       ]
     },
     "undo": {
@@ -239,47 +263,59 @@
     },
     "idle": {
       "en": [
-        "...Still there?"
+        "...Still there?",
+        "Thinking two steps ahead? Good."
       ],
       "zh-CN": [
         "……还在吗？",
-        "发呆也要有个限度。"
+        "发呆也要有个限度。",
+        "在算后面两步？不错。"
       ],
       "zh-TW": [
         "……還在嗎？",
-        "發呆也要有個限度。"
+        "發呆也要有個限度。",
+        "在算後面兩步？不錯。"
       ],
       "ja": [
-        "……まだいるのか？"
+        "……まだいるのか？",
+        "二歩先を読んでいるのか。いいだろう。"
       ],
       "es": [
-        "...¿Sigues ahí?"
+        "...¿Sigues ahí?",
+        "¿Pensando dos pasos adelante? Bien."
       ],
       "ru": [
-        "...Ты ещё здесь?"
+        "...Ты ещё здесь?",
+        "Просчитываешь на два хода вперёд? Хорошо."
       ]
     },
     "tap": {
       "en": [
         "Don't touch.",
-        "...What."
+        "...What.",
+        "...Focus on the tiles."
       ],
       "zh-CN": [
         "别碰。",
-        "……干嘛。"
+        "……干嘛。",
+        "……专心看棋盘。"
       ],
       "zh-TW": [
         "別碰。",
-        "……幹嘛。"
+        "……幹嘛。",
+        "……專心看棋盤。"
       ],
       "ja": [
-        "触るな。"
+        "触るな。",
+        "……盤面に集中しろ。"
       ],
       "es": [
-        "No me toques."
+        "No me toques.",
+        "...Concéntrate en las fichas."
       ],
       "ru": [
-        "Не трогай."
+        "Не трогай.",
+        "...Сосредоточься на плитках."
       ]
     }
   },
@@ -342,6 +378,106 @@
       ],
       "ru": [
         "Система запущена. ...Хорошая работа."
+      ]
+    },
+    "bigMerge": {
+      "en": [
+        "{name}. Signal is stable."
+      ],
+      "zh-CN": [
+        "{name}。信号很稳。"
+      ],
+      "zh-TW": [
+        "{name}。訊號很穩。"
+      ],
+      "ja": [
+        "{name}。信号は安定している。"
+      ],
+      "es": [
+        "{name}. La señal es estable."
+      ],
+      "ru": [
+        "{name}. Сигнал стабильный."
+      ]
+    },
+    "combo": {
+      "en": [
+        "Parallel bus. Efficient."
+      ],
+      "zh-CN": [
+        "并行总线。效率很高。"
+      ],
+      "zh-TW": [
+        "並行匯流排。效率很高。"
+      ],
+      "ja": [
+        "並列処理か。効率的だ。"
+      ],
+      "es": [
+        "Bus en paralelo. Eficiente."
+      ],
+      "ru": [
+        "Параллельная шина. Эффективно."
+      ]
+    },
+    "danger": {
+      "en": [
+        "Buffer nearly full. Clear space now."
+      ],
+      "zh-CN": [
+        "缓冲区快满了。立刻腾位。"
+      ],
+      "zh-TW": [
+        "緩衝區快滿了。立刻騰位。"
+      ],
+      "ja": [
+        "バッファが限界だ。空きを作れ。"
+      ],
+      "es": [
+        "Búfer casi lleno. Libera espacio."
+      ],
+      "ru": [
+        "Буфер почти полон. Освободи место."
+      ]
+    },
+    "idle": {
+      "en": [
+        "...Clock is ticking."
+      ],
+      "zh-CN": [
+        "……时钟还在走。"
+      ],
+      "zh-TW": [
+        "……時鐘還在走。"
+      ],
+      "ja": [
+        "……クロックは止まらないぞ。"
+      ],
+      "es": [
+        "...El reloj sigue corriendo."
+      ],
+      "ru": [
+        "...Тактовая частота не ждёт."
+      ]
+    },
+    "tap": {
+      "en": [
+        "Don't touch live pins."
+      ],
+      "zh-CN": [
+        "别乱碰通电的引脚。"
+      ],
+      "zh-TW": [
+        "別亂碰通電的引腳。"
+      ],
+      "ja": [
+        "通電中のピンに触るな。"
+      ],
+      "es": [
+        "No toques los pines con corriente."
+      ],
+      "ru": [
+        "Не трогай контакты под напряжением."
       ]
     }
   }

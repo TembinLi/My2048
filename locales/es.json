@@ -234,5 +234,11 @@
   "pick.noPair": "No hay fichas iguales para fusionar",
   "pick.cantMerge": "Estas dos fichas no se pueden fusionar",
   "smashConfirmTitle": "¿Romper {val}?",
-  "smashConfirmText": "Se eliminará la ficha {val} sin sumar puntos."
+  "smashConfirmText": "Se eliminará la ficha {val} sin sumar puntos.",
+  "boot.lang": "Cargando idioma…",
+  "boot.world": "Restaurando tablero…",
+  "boot.sync": "Sincronizando cuenta…",
+  "boot.chars": "Cargando tienda y personajes…",
+  "boot.companion": "Preparando a tu compañero…",
+  "boot.ready": "¡Listo!"
 }

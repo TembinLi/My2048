@@ -44,44 +44,62 @@
     },
     "bigMerge": {
       "en": [
-        "{name}... That's wonderful."
+        "{name}... That's wonderful.",
+        "{name}... It's like turning to a favorite page.",
+        "So gentle and steady... I knew you could do it."
       ],
       "zh-CN": [
         "{name}……好厉害。",
-        "像雪花落在一起一样。"
+        "像雪花落在一起一样。",
+        "{name}……就像翻到了最喜欢的那一页。",
+        "好温柔又稳重的节奏……我就知道你可以的。"
       ],
       "zh-TW": [
         "{name}……好厲害。",
-        "像雪花落在一起一樣。"
+        "像雪花落在一起一樣。",
+        "{name}……就像翻到了最喜歡的那一頁。",
+        "好溫柔又穩重的節奏……我就知道你可以的。"
       ],
       "ja": [
-        "{name}……すごい。"
+        "{name}……すごい。",
+        "{name}……お気に入りのページをめくったみたい。",
+        "穏やかで確かだね……きっとできると思ってた。"
       ],
       "es": [
-        "{name}... Qué maravilla."
+        "{name}... Qué maravilla.",
+        "{name}... Como pasar a mi página favorita.",
+        "Tan suave y constante... sabía que podrías."
       ],
       "ru": [
-        "{name}... Чудесно."
+        "{name}... Чудесно.",
+        "{name}... Словно открыла любимую страницу.",
+        "Так мягко и уверенно... я знала, что получится."
       ]
     },
     "combo": {
       "en": [
-        "One, two, three... too many merges to count."
+        "One, two, three... too many merges to count.",
+        "Oh! Like winter chimes ringing all at once..."
       ],
       "zh-CN": [
-        "一、二、三……好多次合并，我数不过来了。"
+        "一、二、三……好多次合并，我数不过来了。",
+        "呀！像冬天的风铃一起响了起来……"
       ],
       "zh-TW": [
-        "一、二、三……好多次合併，我數不過來了。"
+        "一、二、三……好多次合併，我數不過來了。",
+        "呀！像冬天的風鈴一起響了起來……"
       ],
       "ja": [
-        "いち、に、さん……数えきれないよ。"
+        "いち、に、さん……数えきれないよ。",
+        "あっ……冬の風鈴が一斉に鳴ったみたい……"
       ],
       "es": [
-        "Uno, dos, tres... demasiadas para contarlas."
+        "Uno, dos, tres... demasiadas para contarlas.",
+        "¡Oh! Como campanillas de invierno sonando juntas..."
       ],
       "ru": [
-        "Раз, два, три... не сосчитать."
+        "Раз, два, три... не сосчитать.",
+        "Ох! Как зимние колокольчики зазвенели вместе..."
       ]
     },
     "newBest": {
@@ -106,22 +124,28 @@
     },
     "danger": {
       "en": [
-        "It's almost full... it's okay, take your time."
+        "It's almost full... it's okay, take your time.",
+        "It's almost full... Let's breathe and look closely."
       ],
       "zh-CN": [
-        "格子快满了……不、不要紧的，慢慢想。"
+        "格子快满了……不、不要紧的，慢慢想。",
+        "快填满了……深呼吸，我们一起仔细看看。"
       ],
       "zh-TW": [
-        "格子快滿了……不、不要緊的，慢慢想。"
+        "格子快滿了……不、不要緊的，慢慢想。",
+        "快填滿了……深呼吸，我們一起仔細看看。"
       ],
       "ja": [
-        "もうすぐ埋まっちゃう……だ、大丈夫、ゆっくり考えて。"
+        "もうすぐ埋まっちゃう……だ、大丈夫、ゆっくり考えて。",
+        "もうすぐいっぱい……深呼吸して、よく見よう。"
       ],
       "es": [
-        "Casi está lleno... está bien, tómate tu tiempo."
+        "Casi está lleno... está bien, tómate tu tiempo.",
+        "Casi se llena... Respiremos y miremos bien."
       ],
       "ru": [
-        "Почти заполнено... н-ничего, не торопись."
+        "Почти заполнено... н-ничего, не торопись.",
+        "Почти заполнено... Вдохнём и посмотрим внимательно."
       ]
     },
     "undo": {
@@ -228,50 +252,62 @@
     },
     "idle": {
       "en": [
-        "...Are you lost in thought too? Me too."
+        "...Are you lost in thought too? Me too.",
+        "Quiet moments like this are nice too..."
       ],
       "zh-CN": [
         "……你也在发呆吗？我也是。",
-        "窗外，好像下雪了。"
+        "窗外，好像下雪了。",
+        "这样安安静静待一会儿，也挺好的呢……"
       ],
       "zh-TW": [
         "……你也在發呆嗎？我也是。",
-        "窗外，好像下雪了。"
+        "窗外，好像下雪了。",
+        "這樣安安靜靜待一會兒，也挺好的呢……"
       ],
       "ja": [
-        "……あなたもぼんやり？私も。"
+        "……あなたもぼんやり？私も。",
+        "こんな静かな時間も、悪くないね……"
       ],
       "es": [
-        "...¿Tú también estás distraído? Yo también."
+        "...¿Tú también estás distraído? Yo también.",
+        "Los momentos tranquilos así también son bonitos..."
       ],
       "ru": [
-        "...Ты тоже задумался? Я тоже."
+        "...Ты тоже задумался? Я тоже.",
+        "Такие тихие мгновения тоже приятны..."
       ]
     },
     "tap": {
       "en": [
         "Eek...! Y-you startled me.",
-        "P-please don't poke me suddenly..."
+        "P-please don't poke me suddenly...",
+        "Ah... my bookmark almost slipped out."
       ],
       "zh-CN": [
         "呀……！吓、吓我一跳。",
-        "请、请不要突然戳我……"
+        "请、请不要突然戳我……",
+        "呀……书签差点滑出来了。"
       ],
       "zh-TW": [
         "呀……！嚇、嚇我一跳。",
-        "請、請不要突然戳我……"
+        "請、請不要突然戳我……",
+        "呀……書籤差點滑出來了。"
       ],
       "ja": [
         "ひゃっ……！び、びっくりした。",
-        "きゅ、急につつかないで……"
+        "きゅ、急につつかないで……",
+        "あっ……しおりが落ちそうになっちゃった。"
       ],
       "es": [
         "¡Ay...! M-me asustaste.",
-        "P-por favor, no me toques de repente..."
+        "P-por favor, no me toques de repente...",
+        "Ah... casi se cae mi marcapáginas."
       ],
       "ru": [
         "Ой...! Т-ты меня напугал.",
-        "П-пожалуйста, не тыкай так внезапно..."
+        "П-пожалуйста, не тыкай так внезапно...",
+        "Ах... закладка чуть не выпала."
       ]
     }
   },
@@ -314,6 +350,126 @@
       ],
       "ru": [
         "Компьютер засветился... как окно снежной ночью."
+      ]
+    },
+    "bigMerge": {
+      "en": [
+        "{name}... Tiny lights in the winter dark."
+      ],
+      "zh-CN": [
+        "{name}……像冬夜里亮起的小小微光。"
+      ],
+      "zh-TW": [
+        "{name}……像冬夜裡亮起的小小微光。"
+      ],
+      "ja": [
+        "{name}……冬の闇に灯る小さな光みたい。"
+      ],
+      "es": [
+        "{name}... Pequeñas luces en la noche invernal."
+      ],
+      "ru": [
+        "{name}... Маленькие огоньки в зимней темноте."
+      ]
+    },
+    "combo": {
+      "en": [
+        "Like frost patterns spreading across glass..."
+      ],
+      "zh-CN": [
+        "像窗玻璃上一下子蔓延开的冰花……"
+      ],
+      "zh-TW": [
+        "像窗玻璃上一下子蔓延開的冰花……"
+      ],
+      "ja": [
+        "窓ガラスに霜が広がっていくみたい……"
+      ],
+      "es": [
+        "Como escarcha extendiéndose por el cristal..."
+      ],
+      "ru": [
+        "Словно морозный узор по стеклу..."
+      ]
+    },
+    "danger": {
+      "en": [
+        "The circuit looks tangled... don't rush."
+      ],
+      "zh-CN": [
+        "电路快绕满啦……别着急，一步一步来。"
+      ],
+      "zh-TW": [
+        "電路快繞滿啦……別著急，一步一步來。"
+      ],
+      "ja": [
+        "回路が混み合ってきた……焦らないで。"
+      ],
+      "es": [
+        "El circuito se enreda... sin prisas."
+      ],
+      "ru": [
+        "Схема запуталась... не спеши."
+      ]
+    },
+    "idle": {
+      "en": [
+        "Circuit traces look a bit like snowy city maps..."
+      ],
+      "zh-CN": [
+        "电路板上的走线，有点像下雪的城市地图呢……"
+      ],
+      "zh-TW": [
+        "電路板上的走線，有點像下雪的城市地圖呢……"
+      ],
+      "ja": [
+        "基板の配線、雪の街の地図みたいだね……"
+      ],
+      "es": [
+        "Las pistas parecen un mapa nevado..."
+      ],
+      "ru": [
+        "Дорожки на плате похожи на карту заснеженного города..."
+      ]
+    },
+    "tap": {
+      "en": [
+        "Ah! Your fingertips are warm..."
+      ],
+      "zh-CN": [
+        "呀！你的指尖暖暖的……"
+      ],
+      "zh-TW": [
+        "呀！你的指尖暖暖的……"
+      ],
+      "ja": [
+        "あっ……指先、温かいね……"
+      ],
+      "es": [
+        "¡Ah! Tus dedos están calentitos..."
+      ],
+      "ru": [
+        "Ой! У тебя тёплые пальцы..."
+      ]
+    },
+    "over": {
+      "en": [
+        "The screen went dark... Let's try again together."
+      ],
+      "zh-CN": [
+        "屏幕暗下去了……没关系，我们再点亮一次吧。"
+      ],
+      "zh-TW": [
+        "螢幕暗下去了……沒關係，我們再點亮一次吧。"
+      ],
+      "ja": [
+        "画面が消えちゃった……また一緒にやり直そう。"
+      ],
+      "es": [
+        "Se apagó la pantalla... Intentémoslo de nuevo."
+      ],
+      "ru": [
+        "Экран погас... Попробуем ещё раз вместе."
       ]
     }
   }

@@ -46,46 +46,64 @@
     },
     "bigMerge": {
       "en": [
-        "Wow, a {name}! Amazing!"
+        "Wow, a {name}! Amazing!",
+        "Boing! {name} popped right out!",
+        "So bouncy! You're on a roll~"
       ],
       "zh-CN": [
         "哇，合成 {name} 了！好棒！",
-        "越来越厉害了呢～"
+        "越来越厉害了呢～",
+        "啵叽！{name} 蹦出来啦！",
+        "QQ弹弹的节奏，手感越来越好啦～"
       ],
       "zh-TW": [
         "哇，合成 {name} 了！好棒！",
-        "越來越厲害了呢～"
+        "越來越厲害了呢～",
+        "啵嘰！{name} 蹦出來啦！",
+        "QQ彈彈的節奏，手感越來越好啦～"
       ],
       "ja": [
-        "わぁ、{name} ができた！すごい！"
+        "わぁ、{name} ができた！すごい！",
+        "ぽよん！{name} が飛び出したよ！",
+        "ぷるぷる好調だね〜！"
       ],
       "es": [
-        "¡Guau, un {name}! ¡Increíble!"
+        "¡Guau, un {name}! ¡Increíble!",
+        "¡Boing! ¡Salió {name}!",
+        "¡Qué ritmo tan saltador!"
       ],
       "ru": [
-        "Ух ты, {name}! Здорово!"
+        "Ух ты, {name}! Здорово!",
+        "Прыг! Получилось {name}!",
+        "Как бодро идёт!"
       ]
     },
     "combo": {
       "en": [
-        "Combo! So cool!"
+        "Combo! So cool!",
+        "Pop-pop-pop! Like bubble wrap!"
       ],
       "zh-CN": [
         "连续合并！好帅！",
-        "一口气合了好多呀～"
+        "一口气合了好多呀～",
+        "啵啵啵连响，像捏泡泡纸一样解压！"
       ],
       "zh-TW": [
         "連續合併！好帥！",
-        "一口氣合了好多呀～"
+        "一口氣合了好多呀～",
+        "啵啵啵連響，像捏泡泡紙一樣解壓！"
       ],
       "ja": [
-        "連続合体！かっこいい！"
+        "連続合体！かっこいい！",
+        "ぽこぽこ連続！プチプチみたい！"
       ],
       "es": [
-        "¡Combo! ¡Qué genial!"
+        "¡Combo! ¡Qué genial!",
+        "¡Pop-pop-pop! ¡Como burbujas!"
       ],
       "ru": [
-        "Комбо! Как круто!"
+        "Комбо! Как круто!",
+        "Чпок-чпок-чпок, прямо как пузырьки!"
       ]
     },
     "newBest": {
@@ -112,24 +130,30 @@
     },
     "danger": {
       "en": [
-        "Almost full... take it slow~"
+        "Almost full... take it slow~",
+        "Squishy alert! We're running out of space!"
       ],
       "zh-CN": [
         "格子快满了…慢慢来，别着急哦",
-        "深呼吸，我们一起想办法～"
+        "深呼吸，我们一起想办法～",
+        "挤成一团啦！快给果冻留点呼吸空间～"
       ],
       "zh-TW": [
         "格子快滿了…慢慢來，彆著急哦",
-        "深呼吸，我們一起想辦法～"
+        "深呼吸，我們一起想辦法～",
+        "擠成一團啦！快給果凍留點呼吸空間～"
       ],
       "ja": [
-        "マスがいっぱい…ゆっくりでいいよ"
+        "マスがいっぱい…ゆっくりでいいよ",
+        "ぎゅうぎゅうだよ！スペース空けよう！"
       ],
       "es": [
-        "Casi lleno... con calma~"
+        "Casi lleno... con calma~",
+        "¡Qué apretado! ¡Necesitamos espacio!"
       ],
       "ru": [
-        "Почти заполнено... не спеши~"
+        "Почти заполнено... не спеши~",
+        "Тесновато! Надо освободить место!"
       ]
     },
     "undo": {
@@ -242,52 +266,64 @@
     },
     "idle": {
       "en": [
-        "What are you thinking about?"
+        "What are you thinking about?",
+        "Bouncing gently while you think~"
       ],
       "zh-CN": [
         "在想什么呢？",
-        "嗯…下一步往哪边呢…"
+        "嗯…下一步往哪边呢…",
+        "我在这儿一弹一弹地陪你想～"
       ],
       "zh-TW": [
         "在想什麼呢？",
-        "嗯…下一步往哪邊呢…"
+        "嗯…下一步往哪邊呢…",
+        "我在這兒一彈一彈地陪你想～"
       ],
       "ja": [
-        "何を考えてるの？"
+        "何を考えてるの？",
+        "ぽよぽよしながら待ってるね〜"
       ],
       "es": [
-        "¿En qué piensas?"
+        "¿En qué piensas?",
+        "Rebotando despacito mientras piensas~"
       ],
       "ru": [
-        "О чём задумался?"
+        "О чём задумался?",
+        "Тихонько прыгаю, пока ты думаешь~"
       ]
     },
     "tap": {
       "en": [
         "Hehe~",
-        "Hey, that tickles!"
+        "Hey, that tickles!",
+        "Squish! I'm 100% strawberry jelly!"
       ],
       "zh-CN": [
         "诶嘿～",
         "戳我干嘛呀～",
-        "好痒！"
+        "好痒！",
+        "duang～人家可是纯正草莓味果冻！"
       ],
       "zh-TW": [
         "誒嘿～",
         "戳我幹嘛呀～",
-        "好癢！"
+        "好癢！",
+        "duang～人家可是純正草莓味果凍！"
       ],
       "ja": [
         "えへへ～",
-        "くすぐったい！"
+        "くすぐったい！",
+        "ぷにっ！いちごゼリー100%だよ！"
       ],
       "es": [
         "¡Jeje~!",
-        "¡Oye, eso hace cosquillas!"
+        "¡Oye, eso hace cosquillas!",
+        "¡Blandito! ¡Soy gelatina de fresa!"
       ],
       "ru": [
         "Хи-хи~",
-        "Щекотно!"
+        "Щекотно!",
+        "Плюх! Я на 100% клубничное желе!"
       ]
     }
   },
@@ -352,6 +388,106 @@
       ],
       "ru": [
         "Компьютер загорелся! Ты молодец!"
+      ]
+    },
+    "bigMerge": {
+      "en": [
+        "Whoa, {name}! It's glowing so bright!"
+      ],
+      "zh-CN": [
+        "哇，{name} 亮晶晶的，好像小星星！"
+      ],
+      "zh-TW": [
+        "哇，{name} 亮晶晶的，好像小星星！"
+      ],
+      "ja": [
+        "わあ、{name} がキラキラ光ってる！"
+      ],
+      "es": [
+        "¡Guau, {name}! ¡Brilla muchísimo!"
+      ],
+      "ru": [
+        "Ого, {name}! Так ярко светится!"
+      ]
+    },
+    "combo": {
+      "en": [
+        "Bzz-bzz! All the little circuits lit up!"
+      ],
+      "zh-CN": [
+        "滋滋滋～一串小电路全亮起来啦！"
+      ],
+      "zh-TW": [
+        "滋滋滋～一串小電路全亮起來啦！"
+      ],
+      "ja": [
+        "ビリビリ！回路が一気に光ったよ！"
+      ],
+      "es": [
+        "¡Bzz! ¡Se iluminaron todos los circuitos!"
+      ],
+      "ru": [
+        "Бзз! Вся цепочка засветилась!"
+      ]
+    },
+    "danger": {
+      "en": [
+        "Careful! Don't overheat the board!"
+      ],
+      "zh-CN": [
+        "小心哦！板子快塞满发热啦！"
+      ],
+      "zh-TW": [
+        "小心喔！板子快塞滿發熱啦！"
+      ],
+      "ja": [
+        "気をつけて！基板が熱くなりそう！"
+      ],
+      "es": [
+        "¡Cuidado! ¡La placa se va a recalentar!"
+      ],
+      "ru": [
+        "Осторожно, плата перегревается!"
+      ]
+    },
+    "idle": {
+      "en": [
+        "Do jelly blobs conduct electricity? Probably not~"
+      ],
+      "zh-CN": [
+        "果冻会导电吗？应该不会吧嘿嘿～"
+      ],
+      "zh-TW": [
+        "果凍會導電嗎？應該不會吧嘿嘿～"
+      ],
+      "ja": [
+        "ゼリーって電気通すのかな…？"
+      ],
+      "es": [
+        "¿La gelatina conduce electricidad? Mejor no probar~"
+      ],
+      "ru": [
+        "Желе проводит ток? Надеюсь, нет~"
+      ]
+    },
+    "tap": {
+      "en": [
+        "Bzzt! Static electricity tickles!"
+      ],
+      "zh-CN": [
+        "呀！被静电弹了一下，好痒～"
+      ],
+      "zh-TW": [
+        "呀！被靜電彈了一下，好癢～"
+      ],
+      "ja": [
+        "ぱちっ！静電気がくすぐったい〜"
+      ],
+      "es": [
+        "¡Chispa! ¡La estática da cosquillas!"
+      ],
+      "ru": [
+        "Ой! Статика щекочется!"
       ]
     }
   }

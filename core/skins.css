@@ -689,17 +689,31 @@ body[data-slot=ch] .modechip{background:var(--accent);color:var(--accent-text);b
 .shop-card .btn.alt{margin-top:4px}
 
 .boot-mask{
-  position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:24px;
-  background:rgba(12,14,26,.46);backdrop-filter:blur(24px) saturate(150%);-webkit-backdrop-filter:blur(24px) saturate(150%);
-  pointer-events:all;transition:opacity .26s ease;
+  position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;
+  background:radial-gradient(circle at 30% 25%,rgba(130,96,230,.42),rgba(20,16,44,.64) 65%,rgba(12,10,28,.74));
+  backdrop-filter:blur(26px) saturate(165%);-webkit-backdrop-filter:blur(26px) saturate(165%);
+  color:#fff;pointer-events:all;transition:opacity .3s ease;
 }
 .boot-mask.out{opacity:0;pointer-events:none}
-.boot-card{
-  width:min(240px,78vw);padding:22px 20px 18px;border-radius:22px;text-align:center;
-  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.26);color:#fff;
-  box-shadow:0 20px 50px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.4);
+.boot-stage{width:min(280px,82vw);display:flex;flex-direction:column;align-items:center;text-align:center}
+.boot-emblem{
+  display:grid;grid-template-columns:repeat(2,44px);gap:7px;padding:10px;border-radius:24px;margin-bottom:20px;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.32);
+  box-shadow:0 16px 40px rgba(8,4,28,.35),inset 0 1.5px 1px rgba(255,255,255,.5);
 }
-.boot-logo{font-size:32px;font-weight:900;letter-spacing:-.04em;margin-bottom:14px}
-.boot-track{width:100%;height:6px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
-.boot-bar{width:0%;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff7ac6,#7a8cff,#4ff0ff);transition:width .2s ease}
-.boot-pct{display:block;margin-top:8px;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;opacity:.85}
+.boot-emblem .bt{
+  width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:18px;font-weight:900;color:#271e3d;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 4px 12px rgba(0,0,0,.18);
+  animation:btPulse 2.2s ease-in-out infinite;
+}
+.boot-emblem .bt2{background:linear-gradient(145deg,#d8c2f8,#bea4eb);animation-delay:0s}
+.boot-emblem .bt4{background:linear-gradient(145deg,#efc4d6,#d8a4bc);animation-delay:.22s}
+.boot-emblem .bt8{background:linear-gradient(145deg,#bcc9fa,#9db0f2);animation-delay:.44s}
+.boot-emblem .bt16{background:linear-gradient(145deg,#ffffff,#efeaff);animation-delay:.66s}
+@keyframes btPulse{0%,100%{transform:scale(1);opacity:.94}50%{transform:scale(1.05);opacity:1}}
+.boot-logo{font-size:36px;font-weight:900;letter-spacing:-.03em;line-height:1.1;text-shadow:0 4px 20px rgba(0,0,0,.28)}
+.boot-tag{margin-top:6px;font-size:14px;font-weight:500;letter-spacing:.03em;color:rgba(255,255,255,.76)}
+.boot-track{width:100%;height:7px;margin-top:26px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.25)}
+.boot-bar{width:0%;height:100%;border-radius:99px;background:linear-gradient(90deg,#f5c6e8,#ffd5e5,#ffffff);transition:width .22s ease}
+.boot-status{display:block;margin-top:12px;font-size:13px;font-weight:600;color:rgba(255,255,255,.84);font-variant-numeric:tabular-nums;min-height:18px}
+.boot-ver{position:fixed;bottom:calc(max(env(safe-area-inset-bottom),var(--tg-safe-area-inset-bottom,0px)) + 24px);font-size:12px;font-weight:600;color:rgba(255,255,255,.5);letter-spacing:.02em}

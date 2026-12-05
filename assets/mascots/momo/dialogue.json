@@ -46,44 +46,62 @@
     },
     "bigMerge": {
       "en": [
-        "{name}? ...N-not bad, I guess."
+        "{name}? ...N-not bad, I guess.",
+        "{name}... Not bad at all. Keep it up.",
+        "Tch, okay, that move was actually pretty smooth."
       ],
       "zh-CN": [
         "{name}？……还、还行吧。",
-        "哼，这步我也能想到。"
+        "哼，这步我也能想到。",
+        "{name}……还真让你合出来了。继续保持。",
+        "切……好吧，刚才那步确实挺帅的。"
       ],
       "zh-TW": [
         "{name}？……還、還行吧。",
-        "哼，這步我也能想到。"
+        "哼，這步我也能想到。",
+        "{name}……還真讓你合出來了。繼續保持。",
+        "切……好吧，剛才那步確實挺帥的。"
       ],
       "ja": [
-        "{name}？……ま、まあまあだな。"
+        "{name}？……ま、まあまあだな。",
+        "{name}……やるじゃん。その調子だ。",
+        "ちっ、まあ……今の動きはちょっとカッコよかった。"
       ],
       "es": [
-        "¿{name}? ...N-no está mal, supongo."
+        "¿{name}? ...N-no está mal, supongo.",
+        "{name}... Nada mal. Sigue así.",
+        "Bueno... admito que ese movimiento estuvo genial."
       ],
       "ru": [
-        "{name}? ...Н-ну, неплохо."
+        "{name}? ...Н-ну, неплохо.",
+        "{name}... А ведь неплохо. Продолжай.",
+        "Ладно... признаю, этот ход был крутым."
       ]
     },
     "combo": {
       "en": [
-        "A combo? ...Okay, that was kind of cool."
+        "A combo? ...Okay, that was kind of cool.",
+        "Whoa—I mean, nice chain. Don't get cocky."
       ],
       "zh-CN": [
-        "连击？……刚才那下有点帅。"
+        "连击？……刚才那下有点帅。",
+        "哇——咳，连得不错，别骄傲啊。"
       ],
       "zh-TW": [
-        "連擊？……剛才那下有點帥。"
+        "連擊？……剛才那下有點帥。",
+        "哇——咳，連得不錯，別驕傲啊。"
       ],
       "ja": [
-        "コンボ？……今のはちょっとカッコよかった。"
+        "コンボ？……今のはちょっとカッコよかった。",
+        "うおっ……コホン、いい連鎖だ。調子に乗るなよ。"
       ],
       "es": [
-        "¿Un combo? ...Vale, eso estuvo genial."
+        "¿Un combo? ...Vale, eso estuvo genial.",
+        "¡Guau! Digo, buena cadena. No te confíes."
       ],
       "ru": [
-        "Комбо? ...Ладно, это было круто."
+        "Комбо? ...Ладно, это было круто.",
+        "Ого... кхм, хорошая серия. Не зазнавайся."
       ]
     },
     "newBest": {
@@ -109,24 +127,30 @@
     "danger": {
       "en": [
         "Hey, it's almost full. ...Want me to help?",
-        "Calm down. I'm here."
+        "Calm down. I'm here.",
+        "Hey, watch the edges! Need a second to think?"
       ],
       "zh-CN": [
         "喂，格子快满了。……要不要我帮你想？",
-        "冷静。我在呢。"
+        "冷静。我在呢。",
+        "喂，看紧边角啊！深呼吸想一步再滑。"
       ],
       "zh-TW": [
         "喂，格子快滿了。……要不要我幫你想？",
-        "冷靜。我在呢。"
+        "冷靜。我在呢。",
+        "喂，看緊邊角啊！深呼吸想一步再滑。"
       ],
       "ja": [
-        "おい、もうすぐ埋まるぞ。……手伝おうか？"
+        "おい、もうすぐ埋まるぞ。……手伝おうか？",
+        "おい、端が危ないぞ！一息ついて考えろ。"
       ],
       "es": [
-        "Oye, casi está lleno. ...¿Te ayudo?"
+        "Oye, casi está lleno. ...¿Te ayudo?",
+        "¡Oye, cuidado con los bordes! Piénsalo bien."
       ],
       "ru": [
-        "Эй, почти заполнено. ...Помочь?"
+        "Эй, почти заполнено. ...Помочь?",
+        "Эй, следи за краями! Подумай перед ходом."
       ]
     },
     "undo": {
@@ -248,53 +272,65 @@
     "idle": {
       "en": [
         "...Spacing out? I won't wait forever.",
-        "Nono was asking where you went."
+        "Nono was asking where you went.",
+        "Take your time... I'm not bored or anything."
       ],
       "zh-CN": [
         "……在发呆？我可不会一直等你。",
-        "糯糯刚才问你去哪了。"
+        "糯糯刚才问你去哪了。",
+        "慢慢想呗……我也没在无聊。"
       ],
       "zh-TW": [
         "……在發呆？我可不會一直等你。",
-        "糯糯剛才問你去哪了。"
+        "糯糯剛才問你去哪了。",
+        "慢慢想唄……我也沒在無聊。"
       ],
       "ja": [
         "……ぼーっとしてる？ずっとは待たないぞ。",
-        "ノノがどこ行ったって聞いてたぞ。"
+        "ノノがどこ行ったって聞いてたぞ。",
+        "ゆっくり考えろよ……別に退屈してないし。"
       ],
       "es": [
         "...¿Distraído? No esperaré para siempre.",
-        "Nono preguntaba dónde estabas."
+        "Nono preguntaba dónde estabas.",
+        "Tómate tu tiempo... tampoco estoy aburrido."
       ],
       "ru": [
         "...Задумался? Я не буду ждать вечно.",
-        "Ноно спрашивала, куда ты пропал."
+        "Ноно спрашивала, куда ты пропал.",
+        "Не торопись... мне вовсе не скучно."
       ]
     },
     "tap": {
       "en": [
         "W-why'd you poke me?!",
-        "...Don't touch the sunglasses."
+        "...Don't touch the sunglasses.",
+        "Hey! Quit poking me, go poke Nono instead."
       ],
       "zh-CN": [
         "干、干嘛突然戳我！",
-        "……墨镜别碰，会掉。"
+        "……墨镜别碰，会掉。",
+        "喂！别总戳我，去戳糯糯啦。"
       ],
       "zh-TW": [
         "幹、幹嘛突然戳我！",
-        "……墨鏡別碰，會掉。"
+        "……墨鏡別碰，會掉。",
+        "喂！別總戳我，去戳糯糯啦。"
       ],
       "ja": [
         "な、なんだよ急に！",
-        "……サングラスには触るな。"
+        "……サングラスには触るな。",
+        "おい！俺じゃなくノノをつつけよ。"
       ],
       "es": [
         "¡¿P-por qué me tocas?!",
-        "...No toques las gafas de sol."
+        "...No toques las gafas de sol.",
+        "¡Oye! Deja de molestarme, ve con Nono."
       ],
       "ru": [
         "Ч-чего тычешь?!",
-        "...Очки не трогай."
+        "...Очки не трогай.",
+        "Эй! Хватит тыкать, иди к Ноно."
       ]
     }
   },
@@ -357,6 +393,106 @@
       ],
       "ru": [
         "Компьютер включился. ...Вот это правда круто."
+      ]
+    },
+    "bigMerge": {
+      "en": [
+        "{name}. Looks like a real custom rig now."
+      ],
+      "zh-CN": [
+        "{name}。越来越像一台像样的改装机了。"
+      ],
+      "zh-TW": [
+        "{name}。越來越像一台像樣的改裝機了。"
+      ],
+      "ja": [
+        "{name}。本格的な自作マシンっぽくなってきたな。"
+      ],
+      "es": [
+        "{name}. Ya parece un equipo profesional."
+      ],
+      "ru": [
+        "{name}. Уже похоже на серьёзную сборку."
+      ]
+    },
+    "combo": {
+      "en": [
+        "Clean circuit chain. Not half bad."
+      ],
+      "zh-CN": [
+        "这一串电路接得挺顺，有点东西。"
+      ],
+      "zh-TW": [
+        "這一串電路接得挺順，有點東西。"
+      ],
+      "ja": [
+        "綺麗な配線だな。悪くない。"
+      ],
+      "es": [
+        "Buena cadena de circuitos. Nada mal."
+      ],
+      "ru": [
+        "Чистая цепочка. Очень даже неплохо."
+      ]
+    },
+    "danger": {
+      "en": [
+        "Board's getting packed... don't let it short out!"
+      ],
+      "zh-CN": [
+        "板子快满了……别在这时候短路啊！"
+      ],
+      "zh-TW": [
+        "板子快滿了……別在這時候短路啊！"
+      ],
+      "ja": [
+        "基板がいっぱいだ……ここでショートさせるなよ！"
+      ],
+      "es": [
+        "Se llena la placa... ¡que no haga cortocircuito!"
+      ],
+      "ru": [
+        "Плата забита... только не замкни сейчас!"
+      ]
+    },
+    "idle": {
+      "en": [
+        "Checking the traces? Good habit."
+      ],
+      "zh-CN": [
+        "在查走线吗？这习惯不错。"
+      ],
+      "zh-TW": [
+        "在查走線嗎？這習慣不錯。"
+      ],
+      "ja": [
+        "配線チェックか？いい習慣だ。"
+      ],
+      "es": [
+        "¿Revisando las pistas? Buen hábito."
+      ],
+      "ru": [
+        "Проверяешь дорожки? Хорошая привычка."
+      ]
+    },
+    "tap": {
+      "en": [
+        "Hands off, I'm holding a screwdriver."
+      ],
+      "zh-CN": [
+        "别闹，我手里还拿着螺丝刀呢。"
+      ],
+      "zh-TW": [
+        "別鬧，我手裡還拿著螺絲起子呢。"
+      ],
+      "ja": [
+        "危ないだろ、ドライバー持ってるんだから。"
+      ],
+      "es": [
+        "Quietos, que tengo un destornillador."
+      ],
+      "ru": [
+        "Осторожно, у меня в руках отвёртка."
       ]
     }
   }

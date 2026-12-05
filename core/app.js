@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 const S = window.So2048;
-const VERSION = '0.5.6';
+const VERSION = '0.5.7';
 
 /* ====== 配置：以后主要改这里 ====== */
 const CONFIG = {
@@ -1636,34 +1636,36 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if
 
 mascot.setMotion(settings.motion);
 mascot.setText(settings.mascotText);
-const bootMask = $('bootMask'), bootBar = $('bootBar'), bootPct = $('bootPct');
-function setBoot(p) {
+const bootMask = $('bootMask'), bootBar = $('bootBar'), bootStatus = $('bootStatus'), bootVer = $('bootVer');
+function setBoot(p, msg) {
   if (bootBar) bootBar.style.width = p + '%';
-  if (bootPct) bootPct.textContent = p + '%';
+  if (bootStatus) bootStatus.textContent = (msg ? msg + ' ' : '') + p + '%';
 }
+if (bootVer) bootVer.textContent = 'v' + VERSION + (payMode !== 'stars' ? ' · Early Access' : '');
 (async () => {
   try {
-    setBoot(8);
+    setBoot(8, 'Loading…');
     const tgLang = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code;
     await I18N.use(CONFIG.AUTO_DETECT_LANG ? I18N.detect(settings.lang, tgLang) : (I18N.normalize(settings.lang) || CONFIG.DEFAULT_LANG));
     applyStatic(); renderEarlyAccess();
-    setBoot(25);
+    setBoot(25, t('boot.world'));
     await activateWorld(settings.world || 'classic', true);
-    setBoot(48);
+    setBoot(48, t('boot.sync'));
     await Promise.race([grantGifts(), new Promise(r => setTimeout(r, 4000))]);
     applySkin();
-    setBoot(68);
+    if (bootVer) bootVer.textContent = 'v' + VERSION + (payMode !== 'stars' ? ' · Early Access' : '');
+    setBoot(68, t('boot.chars'));
     try { products = (await S.Assets.json('config/products.json')).products || []; } catch (e) {}
     await loadCharacters();
-    setBoot(86);
+    setBoot(86, t('boot.companion'));
     migrateMascotSettings();
     await applyMascot();
-    setBoot(100);
-  } catch (e) { setBoot(100); }
+    setBoot(100, t('boot.ready'));
+  } catch (e) { setBoot(100, t('boot.ready')); }
   bootReady = true;
   if (bootMask) {
     bootMask.classList.add('out');
-    setTimeout(() => { bootMask.hidden = true; }, 280);
+    setTimeout(() => { bootMask.hidden = true; }, 300);
   }
   if (settings.mascotSide) setTimeout(() => mascot.emit('enter'), 350);
 })();
