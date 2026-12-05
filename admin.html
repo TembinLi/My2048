@@ -56,6 +56,8 @@
       <button class="primary" id="reconcileFix">对账并补发</button>
       <button id="quota">数据库用量</button>
       <button id="flagged">可疑排行榜成绩</button>
+      <button class="primary" id="growth">增长统计（来源 / 留存）</button>
+      <button id="starBal">Bot 真实 Stars 余额</button>
     </div>
     <small>对账：用 Telegram 的 Stars 流水逐笔核对是否已发货（v0.5.0）。数据库用量：免费版每天写入上限 10 万行，超过 70% 排行榜会暂停新局，支付不受影响。设置推送由服务器自己完成，Bot Token 不会离开 Cloudflare。清理测试资产：删除测试来源的角色/皮肤、扣回测试购买的撤销、测试订单标记为 purged；成就和真实付款的商品保留。</small>
     <pre id="out">（操作结果会显示在这里）</pre>
@@ -73,7 +75,7 @@ async function call(path, body) {
   });
   return r.json();
 }
-const show = d => { $('out').textContent = JSON.stringify(d, null, 2); };
+const show = d => { $('out').style.whiteSpace = ''; $('out').textContent = JSON.stringify(d, null, 2); };
 const time = s => new Date(s * 1000).toLocaleString();
 async function refresh() {
   localStorage.setItem('so2048_admin_key', $('key').value);
@@ -101,6 +103,20 @@ $('reconcile').onclick = async () => show(await call('/api/admin/reconcile', {})
 $('reconcileFix').onclick = async () => { if (confirm('对照 Telegram 的 Stars 流水，给“付了钱但没发货”的订单补发？已发货的不会重复发。')) { show(await call('/api/admin/reconcile', { fix:true })); refresh(); } };
 $('quota').onclick = async () => show(await call('/api/admin/quota'));
 $('flagged').onclick = async () => show(await call('/api/admin/lb-flagged'));
+$('starBal').onclick = async () => { const d = await call('/api/admin/star-balance'); $('out').textContent = d.ok ? `Bot 当前 Stars 余额：${d.balance.amount} ⭐` + (d.balance.nanostar_amount ? `（+${d.balance.nanostar_amount / 1e9}）` : '') : JSON.stringify(d); };
+$('growth').onclick = async () => {
+  const d = await call('/api/admin/growth');
+  if (!d.ok) return show(d);
+  const esc = x => String(x).replace(/[&<>]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;' }[c]));
+  const src = (list) => list.map(r => `<tr><td>${esc(r.src)}</td><td>${r.n}</td></tr>`).join('');
+  const pct = (n, r) => n == null ? '<span style="opacity:.5">未到</span>' : `${n}（${r}%）`;
+  $('out').style.whiteSpace = 'normal';
+  $('out').innerHTML = `<b>获客来源（全部）</b><table>${src(d.sources)}</table>
+    <b>获客来源（最近 30 天）</b><table>${src(d.sources30d)}</table>
+    <b>留存（按注册日）</b><table><tr><th>注册日</th><th>新增</th><th>次日</th><th>7 日</th><th></th></tr>${d.retention.map(r =>
+      `<tr><td>${r.day}</td><td>${r.newUsers}</td><td>${pct(r.d1, r.d1Rate)}</td><td>${pct(r.d7, r.d7Rate)}</td><td>${r.incomplete ? '⚠️ 数据不完整' : ''}</td></tr>`).join('')}</table>
+    <small>来源 = 链接里的 startapp 参数（direct = 直接打开）。“数据不完整”= 那天数据库额度紧张，暂停过活跃统计，留存会偏低。</small>`;
+};
 $('purge').onclick = async () => { if (confirm('确定清理全部测试资产？这个操作不能撤销。')) { show(await call('/api/admin/purge-test', {})); refresh(); } };
 if ($('key').value) refresh();
 </script>

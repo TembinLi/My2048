@@ -169,6 +169,12 @@ window.So2048 = window.So2048 || {};
     if (data.me) {
       const mine = data.top.find(x => x.me) || { rank: data.me.rank, name: me ? (me.profile.public && me.profile.firstName ? me.profile.firstName : me.profile.anon) : '—', flag: me && me.profile.flag, look: ctx.myLook(), score: data.me.score, max: data.me.max, me: true };
       const bar = row(mine, 'sticky'); bar.querySelector('.lb-rank').textContent = '#' + data.me.rank;
+      if (ctx.shareRank) {   // 分享我的名次（服务器数据，注明是分享时的名次）
+        const sb = el('button', 'lb-share', '📤'); sb.setAttribute('aria-label', t('share.btn'));
+        const snap = Object.assign({}, data.me), b = st.board, p = st.period;
+        sb.onclick = () => ctx.shareRank(snap, b, p);
+        bar.appendChild(sb);
+      }
       body.appendChild(bar);
     } else {
       body.appendChild(el('div', 'lb-row sticky none', `<span class="lb-name"><small>${esc(t('lb.noScore'))}</small></span>`));

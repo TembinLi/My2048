@@ -1,7 +1,7 @@
 # So 2048! · 开发交接文档
 
 > 给接手的 Claude 会话：请先通读本文件，再开始工作。本文件记录了代码里看不出来的东西：工作方式、已做的决定、当前进度和约定。
-> 最后更新：2026-12-05 · 当前版本 **v0.5.0**
+> 最后更新：2026-12-05 · 当前版本 **v0.5.1**
 
 ---
 
@@ -67,6 +67,8 @@ IMAGE_GUIDE.md        美术规格（给 GPT 和老板看）
 tools/align_portraits.py  半身立绘六表情自动对齐脚本
 tools/make_face_frames.py 眨眼帧 + 口型帧生成
 tools/sync_engine.py      把 core/engine.js 复制进 worker.js（排行榜重放用同一份规则）
+tools/promo_shots.py      宣传截图（真实游戏画面，1170×2532，无文字）
+tools/promo_lb_demo.py    排行榜演示截图（本地测试服务器造数据，自动打“演示数据”标记）
 ```
 
 ---
@@ -142,6 +144,14 @@ tools/sync_engine.py      把 core/engine.js 复制进 worker.js（排行榜重�
 
 ## 5. 已定的产品决定
 
+**社区与推广（v0.5.1）**
+- 官方频道：https://t.me/So2048Game（@So2048Game）；游戏：https://t.me/So2048Bot/play
+- 不做邀请返利、不强制订阅频道、暂不开放公开支付。
+- startapp 来源只用于营销归因，不作为奖励凭证（任何人都能构造链接）。
+- 宣传素材必须来自真实游戏画面；测试/演示数据必须标注“演示数据”，不得冒充真实玩家成绩。
+- 抢先体验提示文案：模拟购买不扣 Stars；正式商业化时清理模拟购买内容；分数、成就、排行榜保留。
+- 第一轮运营目标（ChatGPT 拟定）：100 名真实玩家、频道 30 订阅、次日留存 30%+、广告预算 $0。
+
 **排行榜规则（v0.5.0，老板与 ChatGPT 共同确认）**
 - 两个入口：🏆 挑战榜（禁止撤销和任何道具）、☕ 休闲榜（可用道具，显示道具种类与次数，不区分免费/付费来源）。各有 每日 / 每周 / 历史最高。
 - 每日挑战全球同一种子，**第一次有效移动后**消耗资格，之后只能练习；关闭游戏、切后台、断线**不算结束**，可回到原局；主动结束按当前分数结算。周榜/历史挑战榜用独立种子（挑战局）。
@@ -182,6 +192,8 @@ tools/sync_engine.py      把 core/engine.js 复制进 worker.js（排行榜重�
 
 ## 7. 当前状态与待办（按优先级）
 
+**v0.5.1 已完成（社区更新）**：官方频道 @So2048Game 入口（首页底部、设置“社区”）；分享游戏 / 成绩 / 每日挑战 / 名次 / 成就（各带 `sh_…` 来源参数，成绩只用服务器验证过的数据，名次注明“分享时”）；推广来源追踪（注册时记录 `users.src`）；后台增长统计（来源、次日/7 日留存、数据不完整标记）与 Bot Stars 余额；可关闭的抢先体验提示（测试员不显示）；付款窗口取消 → `cancelled`、超时 → `expired`（不影响真实付款履约）。宣传截图脚本 `tools/promo_shots.py`（真实画面）与 `tools/promo_lb_demo.py`（排行榜演示数据，自动打“演示数据”标记）。
+
 **v0.5.0 已完成**：全球排行榜（挑战榜/休闲榜 × 日/周/历史、领奖台、角色头像、匿名/公开昵称、自选国旗、周榜荣誉）；服务器重放验证 + 分段同步 + 断线恢复 + 换设备接管；D1 额度分级保护；支付加固（事务履约、重推、对账）。需要重新部署 Worker（见 DEPLOY.md 末尾）。
 
 **v0.4.14 已完成**：眨眼（秋奈 6 个表情、小雪/莱昂/黑泽各 4）；口型（秋奈、莱昂、黑泽 6 个表情全部，小雪 4）。头歪的角色（黑泽）自动分组会把眼睛和嘴混在一起，JOBS 里可手动给眼睛框/嘴框。
@@ -213,7 +225,7 @@ tools/sync_engine.py      把 core/engine.js 复制进 worker.js（排行榜重�
 
 - **前端**：本地 `python3 -m http.server 8765` + Playwright 截图。注入假的 `window.Telegram.WebApp` 可模拟 Telegram 环境（含 `initData`、`HapticFeedback`、`openInvoice`）。看板娘一直在呼吸动画，Playwright 点击要加 `force=True`。
 - **立绘对齐**：`python3 tools/align_portraits.py <角色ID> <PNG文件夹> <输出高度>`，会输出预览图到 /tmp，务必看一眼
-- **服务端**：见 `server/test/README.md`（wrangler 本地 D1 + 模拟 Telegram API）。应全部通过：`api_test.mjs`、`pay_test.mjs`（26）、`pay2_test.mjs`（8）、`lb_test.mjs`（44）、`quota_test.mjs`（5，需第二个低额度 Worker）。先跑 `python3 tools/sync_engine.py --check`。
+- **服务端**：见 `server/test/README.md`（wrangler 本地 D1 + 模拟 Telegram API）。应全部通过：`api_test.mjs`、`pay_test.mjs`（26）、`pay2_test.mjs`（8）、`lb_test.mjs`（44）、`growth_test.mjs`（9）、`quota_test.mjs`（5，需第二个低额度 Worker）。先跑 `python3 tools/sync_engine.py --check`。
 - **排行榜前端**：Playwright 注入假 Telegram（签名用假 Token），并把生产 API 地址代理到本地 wrangler（8787）。
 - 测试时用假 Token；**绝不**在任何地方使用或索要真实的 Bot Token。
 

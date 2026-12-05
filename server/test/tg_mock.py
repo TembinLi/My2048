@@ -12,6 +12,7 @@ class H(BaseHTTPRequestHandler):
         result = True
         if method == 'createInvoiceLink': result = 'https://t.me/$mockinvoice_' + body['payload']
         if method == 'getWebhookInfo': result = {'url': 'mock', 'pending_update_count': 0}
+        if method == 'getMyStarBalance': result = {'amount': 1, 'nanostar_amount': 0}
         if method == 'getStarTransactions':   # 对账测试：从 star_tx.json 读模拟流水
             f = '/tmp/tgmock/star_tx.json'
             result = {'transactions': json.load(open(f)) if os.path.exists(f) else []}

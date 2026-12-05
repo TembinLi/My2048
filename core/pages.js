@@ -49,6 +49,7 @@ window.So2048 = window.So2048 || {};
         if (a.reward && a.reward.undo) tags.appendChild(el('span', 'chip reward', ctx.t('rewardUndo', { n: a.reward.undo })));
         txt.appendChild(tags);
         card.append(icon, txt);
+        if (done && ctx.share) { const sb = el('button', 'ach-share', '📤'); sb.setAttribute('aria-label', ctx.t('share.btn')); sb.onclick = () => ctx.share(a); card.appendChild(sb); }
         grid.appendChild(card);
       }
       body.appendChild(grid);

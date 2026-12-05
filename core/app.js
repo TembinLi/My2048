@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 const S = window.So2048;
-const VERSION = '0.5.0';
+const VERSION = '0.5.1';
 
 /* ====== 配置：以后主要改这里 ====== */
 const CONFIG = {
@@ -530,6 +530,47 @@ function undo() {
   mascot.emit('undo');
 }
 
+/* ====== 社区：官方频道、分享、抢先体验提示（v0.5.1） ======
+ * 分享链接带来源参数（startapp），服务器在新玩家注册时记录首次来源，用于营销归因（不作为奖励凭证）：
+ *   sh_game 分享游戏 · sh_score 普通局成绩 · sh_daily 每日挑战 · sh_ranked 挑战局 · sh_rank 排行榜名次 · sh_ach 成就
+ * 成绩类分享只用服务器验证过的数据，排名注明“分享时”。 */
+const CHANNEL = 'So2048Game', PLAY_URL = 'https://t.me/So2048Bot/play';
+function openTg(url) {
+  try { if (tg && tg.openTelegramLink) return tg.openTelegramLink(url); } catch (e) {}
+  window.open(url, '_blank');
+}
+function openChannel() { haptic('select'); openTg('https://t.me/' + CHANNEL); }
+function share(src, text) {
+  const url = PLAY_URL + '?startapp=' + src;
+  haptic('select');
+  if (tg && tg.openTelegramLink) return openTg('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text));
+  if (navigator.share) return navigator.share({ text, url }).catch(() => {});
+  try { navigator.clipboard.writeText(text + '\n' + url); toast('📋 ' + t('share.copied')); } catch (e) {}
+}
+const fmtN = n => Number(n || 0).toLocaleString();
+// 根据服务器返回的结算结果生成分享文案
+function shareResult(res, mode) {
+  if (!res || !res.ok) return;
+  const v = { score:fmtN(res.score), max:fmtN(res.maxTile), rank:res.rank ? res.rank.rank : '' };
+  if (mode === 'daily') return share('sh_daily', t('share.daily', Object.assign(v, { day:(res.rank && res.rank.period || '').slice(2) })) + (v.rank ? '\n' + t('share.rankNow', v) : ''));
+  if (mode === 'ranked') return share('sh_ranked', t('share.ranked', v) + (v.rank ? '\n' + t('share.rankWeek', v) : ''));
+  return share('sh_score', t('share.score', v));
+}
+function shareAchievement(a) { share('sh_ach', t('share.ach', { name:L(a.name), desc:L(a.desc) })); }
+function shareRank(d, board, period) {
+  share('sh_rank', t('share.rank', { board:t(board === 'casual' ? 'lb.casual' : 'lb.challenge'), period:t('lb.' + period), rank:d.rank, score:fmtN(d.score) }));
+}
+// 抢先体验提示：测试模式（模拟购买）时显示，可关闭；测试员（真实扣款）不显示
+function renderEarlyAccess() {
+  const el = $('eaBanner');
+  el.hidden = !!settings.eaClosed || payMode === 'stars';
+  if (!el.hidden) $('eaText').textContent = '🧪 ' + t('ea.short');
+}
+// 点提示：弹出完整说明，可以直接去官方频道
+async function showEarlyAccess() {
+  if (await modal.ask({ title:'🧪 ' + t('ea.title'), text:t('ea.text'), ok:'📢 ' + t('channel'), cancel:t('ea.ok') })) openChannel();
+}
+
 /* ====== 排行榜：对局上报 + 挑战模式 ====== */
 const runs = S.createRuns({
   server:Server,
@@ -606,8 +647,8 @@ async function exitChallenge() {
   if (r && !game.over) {
     if (!await modal.ask({ title:t('lb.endTitle'), text:t('lb.endText', { score:game.score }), ok:t('lb.endOk'), cancel:t('cancel') })) return;
     lastResult = await runs.sync('end', { end:true }).catch(() => null);
-    if (lastResult && lastResult.ok) toast('🏁 ' + t('lb.finalScore', { score:game.score }), lastResult.rank ? t('lb.rankIs', { rank:lastResult.rank.rank }) : '');
-    else if (!lastResult) toast('⚠️ ' + t('lb.endPending'));   // 没网：成绩保留在本机，恢复网络后自动提交
+    if (lastResult && lastResult.ok) { haptic('notify', 'success'); showOverlay('over'); return; }   // 先显示结算（可查看排行榜 / 分享），再由按钮返回普通游戏
+    if (!lastResult) toast('⚠️ ' + t('lb.endPending'));   // 没网：成绩保留在本机，恢复网络后自动提交
   }
   return leaveChallenge();
 }
@@ -647,6 +688,7 @@ function renderLb() {
     call:(path, b) => Server.call(path, b), lbMe,
     avatar:lookAvatar, myLook:() => currentMascotId(),
     onStart:mode => enterChallenge(mode),
+    shareRank,
   });
 }
 
@@ -695,7 +737,8 @@ function updateUI() {
 }
 let ovActions = {};
 function showOverlay(mode) {
-  const TT = theme.texts || {}, sec = $('ovSecondary');
+  const TT = theme.texts || {}, sec = $('ovSecondary'), shb = $('ovShare');
+  shb.hidden = true;
   if (mode === 'win') {
     $('ovTitle').textContent = L(TT.winTitle) || t('winTitle');
     $('ovText').textContent = L(TT.winText) || t('winText');
@@ -708,6 +751,7 @@ function showOverlay(mode) {
     $('ovPrimary').textContent = '🏆 ' + t('leaderboard');
     sec.textContent = t('lb.backToNormal'); sec.hidden = false;
     ovActions = { p: () => { leaveChallenge(); openPage(pageLb); }, s: () => leaveChallenge() };
+    if (lastResult && lastResult.ok && !game.meta.practice) { const m = game.meta.mode, r = lastResult; shb.hidden = false; shb.textContent = '📤 ' + t('share.btnScore'); shb.onclick = () => shareResult(r, m); }
   } else {
     $('ovTitle').textContent = L(TT.overTitle) || t('overTitle');
     $('ovText').textContent = (L(TT.overText) || t('overText')).replace('{score}', game.score) + (lastResult && lastResult.rank ? ' · ' + t('lb.casualRank', { rank:lastResult.rank.rank }) : '');
@@ -715,6 +759,7 @@ function showOverlay(mode) {
     sec.textContent = t('undo') + ' (' + inv.undo + ')';
     sec.hidden = !(game.prev && game.undos > 0);
     ovActions = { p: () => startNew(true), s: undo };
+    if (lastResult && lastResult.ok) { const r = lastResult; shb.hidden = false; shb.textContent = '📤 ' + t('share.btnScore'); shb.onclick = () => shareResult(r, 'casual'); }   // 只分享服务器验证过的成绩
   }
   overlay.hidden = false;
 }
@@ -855,7 +900,7 @@ async function purchase(p, name) {
     if (!d || !d.ok) { toast('⚠️ ' + serverErr(d)); return false; }
     if (d.mode === 'stars') {
       const status = await openInvoice(d.link);
-      if (status === 'cancelled') { toast(t('payCancelled')); return false; }
+      if (status === 'cancelled') { Server.call('/api/order/cancel', { orderId:d.orderId }).catch(() => {}); toast(t('payCancelled')); return false; }   // 只改“仍在等待付款”的订单；真付了照样发货
       if (status === 'failed') { toast('⚠️ ' + t('payFailed')); return false; }
       toast('⏳ ' + t('payProcessing'));
       if (!await waitOrderPaid(d.orderId)) { toast('⚠️ ' + t('payPending')); return false; }
@@ -1010,7 +1055,7 @@ async function renderAchPage() {
   for (const w of WORLDS.filter(w => !w.soon)) {
     try { const th = await loadWorld(w); if (th.achievements && th.achievements.length) sections.push({ title:worldName(w), list:th.achievements }); } catch (e) {}
   }
-  S.renderAchievementsPage($('achBody'), $('achMeta'), { t, L, has:id => ach.has(id), sections:() => sections });
+  S.renderAchievementsPage($('achBody'), $('achMeta'), { t, L, has:id => ach.has(id), sections:() => sections, share:shareAchievement });
 }
 function renderShop(tab) {
   if (tab) shopTab = tab;
@@ -1207,6 +1252,11 @@ $('btnNew').onclick = () => game && startNew(true);
 btnUndo.onclick = undo;
 $('btnAch').onclick = () => openPage(pageAch);
 $('btnLb').onclick = () => openPage(pageLb);
+$('btnChannel').onclick = openChannel;
+$('btnChannel2').onclick = openChannel;
+$('btnShareGame').onclick = () => share('sh_game', t('share.game'));
+$('eaClose').onclick = () => { settings.eaClosed = true; saveSettings(); renderEarlyAccess(); haptic('select'); };
+$('eaText').onclick = showEarlyAccess;
 $('modeChip').onclick = () => (slot === 'ch' ? exitChallenge() : openPage(pageLb));
 $('btnShop').onclick = () => openPage(pageShop);
 $('btnSettings').onclick = () => openSheet($('sheetSettings'));
@@ -1279,7 +1329,7 @@ const buysToday = () => (daily.buyDate === today() ? daily.buys || 0 : 0);
 function addBuys(n) { if (daily.buyDate !== today()) { daily.buyDate = today(); daily.buys = 0; } daily.buys += n; saveJSON(KEY_DAILY, daily); }
 function applyServerState(d) {
   if (!d || !d.ok) return;
-  if (d.payMode) { payMode = d.payMode; isTester = !!d.tester; }
+  if (d.payMode) { payMode = d.payMode; isTester = !!d.tester; renderEarlyAccess(); }
   if (d.inv) { Object.assign(inv, { undo:0 }, d.inv); saveJSON(KEY_INV, inv); }   // 原地更新，页面持有的引用不会过期
   if (d.owned) { owned.clear(); d.owned.forEach(x => owned.add(x)); saveJSON(KEY_OWNED, [...owned]); }
   if (d.rewarded) { d.rewarded.forEach(x => rewarded.add(x)); saveJSON(KEY_REWARDED, [...rewarded]); }
@@ -1360,7 +1410,7 @@ mascot.setText(settings.mascotText);
 (async () => {
   const tgLang = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code;
   await I18N.use(CONFIG.AUTO_DETECT_LANG ? I18N.detect(settings.lang, tgLang) : (I18N.normalize(settings.lang) || CONFIG.DEFAULT_LANG));
-  applyStatic();
+  applyStatic(); renderEarlyAccess();
   await activateWorld(settings.world || 'classic', true);
   await grantGifts();
   try { products = (await S.Assets.json('config/products.json')).products || []; } catch (e) {}

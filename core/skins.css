@@ -582,3 +582,16 @@ body[data-slot=ch] .modechip{background:var(--accent);color:var(--accent-text);b
 .lb-honor small{font-weight:600;opacity:.8}
 .lb-honor.top10{background:linear-gradient(135deg,#e7ecf2,#aab4c0);color:#2b3440}
 .lb-honor.top100{background:linear-gradient(135deg,#f3c9a4,#c47f4a);color:#3d1f08}
+
+/* ===== 社区（v0.5.1）：抢先体验提示、频道链接、分享按钮 ===== */
+.ea{display:flex;align-items:center;gap:8px;margin:0 auto 6px;padding:7px 8px 7px 12px;border-radius:12px;max-width:100%;
+  background:rgba(127,127,127,.12);font-size:12px;line-height:1.35;color:var(--text)}
+.ea-txt{flex:1;cursor:pointer}
+.ea-x{flex:none;width:26px;height:26px;border-radius:50%;border:0;background:rgba(127,127,127,.18);color:var(--text);font-size:12px}
+.chlink{display:block;margin:2px auto 0;padding:3px 10px;border:0;border-radius:999px;background:transparent;color:var(--hint);font-size:12px;font-weight:700}
+.chlink:active{background:rgba(127,127,127,.15)}
+.ov-share{margin-top:8px;height:36px;font-size:13px;background:rgba(255,255,255,.85);color:#5a4a3a}
+.ach-card{position:relative}
+.ach-share{position:absolute;right:8px;top:8px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(127,127,127,.15);font-size:14px}
+.lb-share{flex:none;width:34px;height:34px;border:0;border-radius:50%;background:var(--accent);color:var(--accent-text);font-size:15px}
+.m-text{white-space:pre-line}

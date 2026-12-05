@@ -1,4 +1,4 @@
-/* So 2048! · Cloudflare Worker 服务端（v0.5.0 · Telegram Stars 支付 + 全球排行榜）
+/* So 2048! · Cloudflare Worker 服务端（v0.5.1 · Telegram Stars 支付 + 全球排行榜 + 社区增长统计）
  *
  * 部署：Cloudflare 后台 → Workers → so2048-api → Edit code → 整份替换粘贴 → Deploy
  * 绑定与变量（Worker → Settings）：
@@ -65,6 +65,8 @@ const SCHEMA = [
 const MIGRATIONS = [
   `ALTER TABLE users ADD COLUMN lb_public INTEGER DEFAULT 0`,
   `ALTER TABLE users ADD COLUMN lb_flag TEXT`,
+  `ALTER TABLE users ADD COLUMN src TEXT`,                   // v0.5.1 首次获客来源（只在注册时记录，之后不覆盖）
+  `ALTER TABLE quota ADD COLUMN stats_off INTEGER DEFAULT 0`, // v0.5.1 当天因额度保护停过活跃统计 → 留存数据不完整
 ];
 let schemaReady = false;
 async function ensureSchema(db) {
@@ -118,7 +120,14 @@ async function verifyInitData(initData, botToken) {
   if (!safeEqual(hex, hash)) return null;
   const authDate = Number(params.get('auth_date'));
   if (!authDate || now() - authDate > INIT_DATA_MAX_AGE) return null;
-  try { const u = JSON.parse(params.get('user') || 'null'); return u && u.id ? u : null; } catch (e) { return null; }
+  try {
+    const u = JSON.parse(params.get('user') || 'null');
+    if (!u || !u.id) return null;
+    // 推广来源：t.me/So2048Bot/play?startapp=xxx。在签名范围内，玩家无法篡改，但任何人都能自己构造这种链接 → 只用于营销归因，不作为奖励凭证
+    const sp = params.get('start_param');
+    u._start = sp && /^[A-Za-z0-9_-]{1,64}$/.test(sp) ? sp : null;
+    return u;
+  } catch (e) { return null; }
 }
 
 // Telegram Bot API（TG_API_BASE 只用于本地测试，正式环境不用设置）
@@ -197,8 +206,8 @@ async function apiMe(db, env, user) {
   const gifts = { welcome: 0, daily: 0 };
   const stmts = [];
   if (!existing) {
-    stmts.push(db.prepare(`INSERT INTO users (id, username, first_name, lang, created_at, last_seen) VALUES (?, ?, ?, ?, ?, ?)`)
-      .bind(uid, user.username || null, user.first_name || null, user.language_code || null, t, t));
+    stmts.push(db.prepare(`INSERT INTO users (id, username, first_name, lang, created_at, last_seen, src) VALUES (?, ?, ?, ?, ?, ?, ?)`)
+      .bind(uid, user.username || null, user.first_name || null, user.language_code || null, t, t, user._start || 'direct'));
     stmts.push(addItem(db, uid, 'undo', WELCOME_UNDOS));
     stmts.push(db.prepare(`INSERT OR IGNORE INTO daily (user_id, day, free_claimed) VALUES (?, ?, 1)`).bind(uid, day));
     gifts.welcome = WELCOME_UNDOS;
@@ -213,6 +222,7 @@ async function apiMe(db, env, user) {
     }
   }
   if (await quotaOK(env, 'stats')) stmts.push(db.prepare(`INSERT OR IGNORE INTO activity (day, user_id, games) VALUES (?, ?, 0)`).bind(day, uid));   // 非必要统计：额度紧张时最先停
+  else await markStatsOff(db);
   await db.batch(stmts);
   const [inv, owned, rewarded] = await Promise.all([
     getInv(db, uid), ownedList(db, uid),
@@ -256,6 +266,24 @@ async function apiBuy(db, env, user, body) {
   }
 }
 
+// 额度保护停掉活跃统计时，在 quota 表里记一笔（每个节点每天只记一次），后台据此标注“数据不完整”
+let statsOffDay = '';
+async function markStatsOff(db) {
+  const day = today();
+  if (statsOffDay === day) return;
+  statsOffDay = day;
+  await db.prepare(`INSERT INTO quota (day, r, w, stats_off) VALUES (?, 0, 0, 1) ON CONFLICT(day) DO UPDATE SET stats_off = 1`).bind(day).run().catch(() => {});
+}
+
+// 玩家在 Telegram 付款窗口点了取消：只把“仍在等待付款”的订单标记为 cancelled。
+// 不影响履约：若付款其实已经成功（通知延迟 / 取消与付款同时发生），successful_payment 到达时 fulfill() 不看状态，照样发货并改为 paid。
+async function apiOrderCancel(db, user, body) {
+  await db.prepare(`UPDATE orders SET status = 'cancelled' WHERE id = ? AND user_id = ? AND status = 'pending' AND source = 'stars'`).bind(body.orderId, user.id).run();
+  return { ok: true };
+}
+// 超过 1 小时仍未付款的订单 → expired（付款前确认本来就会拒绝它们；这里只是让后台显示清楚）
+const expireOrders = db => db.prepare(`UPDATE orders SET status = 'expired' WHERE status = 'pending' AND source = 'stars' AND created_at < ?`).bind(now() - ORDER_TTL).run();
+
 async function apiOrder(db, user, body) {
   const o = await db.prepare(`SELECT id, product_id, status FROM orders WHERE id = ? AND user_id = ?`).bind(body.orderId, user.id).first();
   if (!o) return { ok: false, error: 'not_found' };
@@ -279,7 +307,7 @@ async function apiClaim(db, env, user, body) {
 }
 
 async function apiGame(db, env, user) {
-  if (!await quotaOK(env, 'stats')) return { ok: true, skipped: true };
+  if (!await quotaOK(env, 'stats')) { await markStatsOff(db); return { ok: true, skipped: true }; }
   await db.prepare(`INSERT INTO activity (day, user_id, games) VALUES (?, ?, 1) ON CONFLICT(day, user_id) DO UPDATE SET games = games + 1`).bind(today(), user.id).run();
   return { ok: true };
 }
@@ -963,6 +991,7 @@ async function settleBoard(db, cfg, board, period) {
 
 /* ---------- 管理接口（只认请求头 X-Admin-Key） ---------- */
 async function apiStats(db) {
+  await expireOrders(db).catch(() => {});
   const day = today(), weekAgo = new Date(Date.now() - 6 * 864e5).toISOString().slice(0, 10);
   const q = (sql, ...a) => db.prepare(sql).bind(...a).first();
   const [users, newToday, dau, wau, games, orders, byProduct] = await Promise.all([
@@ -977,10 +1006,41 @@ async function apiStats(db) {
   return { ok: true, day, users: users.n, newToday: newToday.n, dau: dau.n, wau: wau.n, gamesToday: games.n, orders: orders.results, topProducts: byProduct.results };
 }
 
+/* 增长统计：获客来源 + 次日/7 日留存（按注册日分组，最近 30 天）
+ * 留存 = 注册当天之后第 N 天有活跃记录的比例；活跃记录来自 /api/me。
+ * 若涉及的某天因额度保护停过统计（quota.stats_off），标记 incomplete，避免误判流失。 */
+async function apiGrowth(db) {
+  const since = Math.floor(Date.now() / 1000) - 30 * 86400;
+  const D = `date(u.created_at, 'unixepoch')`;
+  const [src, src30, cohorts, d1, d7, off] = await Promise.all([
+    db.prepare(`SELECT COALESCE(src, 'unknown') src, COUNT(*) n FROM users GROUP BY src ORDER BY n DESC LIMIT 50`).all(),
+    db.prepare(`SELECT COALESCE(src, 'unknown') src, COUNT(*) n FROM users WHERE created_at >= ? GROUP BY src ORDER BY n DESC LIMIT 50`).bind(since).all(),
+    db.prepare(`SELECT ${D} d, COUNT(*) n FROM users u WHERE u.created_at >= ? GROUP BY d ORDER BY d DESC`).bind(since).all(),
+    db.prepare(`SELECT ${D} d, COUNT(*) n FROM users u JOIN activity a ON a.user_id = u.id AND a.day = date(u.created_at, 'unixepoch', '+1 day') WHERE u.created_at >= ? GROUP BY d`).bind(since).all(),
+    db.prepare(`SELECT ${D} d, COUNT(*) n FROM users u JOIN activity a ON a.user_id = u.id AND a.day = date(u.created_at, 'unixepoch', '+7 day') WHERE u.created_at >= ? GROUP BY d`).bind(since).all(),
+    db.prepare(`SELECT day FROM quota WHERE stats_off = 1 AND day >= date(?, 'unixepoch')`).bind(since).all(),
+  ]);
+  const m1 = {}, m7 = {}, offDays = new Set((off.results || []).map(r => r.day)), t = today();
+  for (const r of d1.results || []) m1[r.d] = r.n;
+  for (const r of d7.results || []) m7[r.d] = r.n;
+  const plus = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+  const rows = (cohorts.results || []).map(c => {
+    const a1 = plus(c.d, 1), a7 = plus(c.d, 7);
+    return {
+      day: c.d, newUsers: c.n,
+      d1: a1 < t ? m1[c.d] || 0 : null, d1Rate: a1 < t ? Math.round(1000 * (m1[c.d] || 0) / c.n) / 10 : null,   // 第二天还没过完 → null
+      d7: a7 < t ? m7[c.d] || 0 : null, d7Rate: a7 < t ? Math.round(1000 * (m7[c.d] || 0) / c.n) / 10 : null,
+      incomplete: [c.d, a1, a7].some(x => offDays.has(x)),
+    };
+  });
+  return { ok: true, sources: src.results, sources30d: src30.results, retention: rows, statsOffDays: [...offDays] };
+}
+
 async function admin(path, db, env, req, origin) {
   const body = req.method === 'POST' ? await req.json().catch(() => ({})) : {};
   if (path === '/api/admin/stats') return apiStats(db);
   if (path === '/api/admin/orders') {
+    await expireOrders(db).catch(() => {});
     const r = await db.prepare(`SELECT o.*, u.username, u.first_name FROM orders o LEFT JOIN users u ON u.id = o.user_id ORDER BY o.created_at DESC LIMIT 50`).all();
     return { ok: true, orders: r.results };
   }
@@ -1008,6 +1068,11 @@ async function admin(path, db, env, req, origin) {
     stmts.push(db.prepare(`UPDATE orders SET status = 'purged' WHERE source = 'test'`));
     await db.batch(stmts);
     return { ok: true, usersAdjusted: (items.results || []).length };
+  }
+  if (path === '/api/admin/growth') return apiGrowth(db);
+  if (path === '/api/admin/star-balance') {   // Bot 真实 Stars 余额（Telegram 官方接口）
+    const b = await tgApi(env, 'getMyStarBalance', {});
+    return { ok: true, balance: b };
   }
   if (path === '/api/admin/quota') {
     const cfg = await getLbCfg(env), rows = await db.prepare(`SELECT * FROM quota ORDER BY day DESC LIMIT 14`).all();
@@ -1066,7 +1131,7 @@ async function route(req, env, headers, acc) {
       const db = metered(env.DB, acc);
       if (path === '/api/health') {
         const u = await getUsage(env.DB), q = (await getLbCfg(env)).quota;
-        return json({ ok: true, version: '0.5.0', db: true, token: !!env.BOT_TOKEN, webhookSecret: !!env.WEBHOOK_SECRET,
+        return json({ ok: true, version: '0.5.1', db: true, token: !!env.BOT_TOKEN, webhookSecret: !!env.WEBHOOK_SECRET,
           testMode: env.SHOP_TEST_MODE === '1', paymentsEnabled: env.PAYMENTS_ENABLED === '1', testers: testers(env).length,
           engine: ENGINE.ENGINE_VERSION, quota: { day: u.day, writes: u.w, reads: u.r, writeLimit: q.writeLimit, readLimit: q.readLimit } }, 200, headers);
       }
@@ -1098,6 +1163,7 @@ async function route(req, env, headers, acc) {
       if (path === '/api/me') out = await apiMe(db, env, user);
       else if (path === '/api/shop/buy') out = await apiBuy(db, env, user, body);
       else if (path === '/api/order') out = await apiOrder(db, user, body);
+      else if (path === '/api/order/cancel') out = await apiOrderCancel(db, user, body);
       else if (path === '/api/undo/use') out = await apiUndo(db, env, user);
       else if (path === '/api/achievements/claim') out = await apiClaim(db, env, user, body);
       else if (path === '/api/stats/game') out = await apiGame(db, env, user);

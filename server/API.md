@@ -1,4 +1,4 @@
-# So 2048! 服务端接口文档（v0.5.0）
+# So 2048! 服务端接口文档（v0.5.1）
 
 基址：`https://so2048-api.tembinli888.workers.dev`
 
@@ -15,6 +15,7 @@
 | `/api/me` | — | 登录：建号、见面礼、每日免费撤销；返回 `inv`、`owned`、`rewarded`、`payMode`、`tester` |
 | `/api/shop/buy` | `{ productId, title?, description? }` | 测试模式直接发货；真实支付返回 `link`（`tg.openInvoice` 打开） |
 | `/api/order` | `{ orderId }` | 查询订单状态（真实支付后轮询） |
+| `/api/order/cancel` | `{ orderId }` | v0.5.1：玩家在付款窗口点了取消 → 只把仍为 `pending` 的订单改为 `cancelled`。**不影响履约**：若付款其实已成功（通知延迟 / 同时发生），`successful_payment` 到达时照样发货并改为 `paid`；已取消的发票再拿去付款，会在付款前确认被拒绝（不扣钱） |
 | `/api/undo/use` | — | 普通（非排行榜）局使用撤销：扣 1 |
 | `/api/achievements/claim` | `{ id }` | 领取成就奖励（每人每个成就一次） |
 | `/api/stats/game` | — | 统计开局数（额度紧张时跳过） |
@@ -99,6 +100,13 @@
 
 挑战榜、休闲榜分别结算、分别记录。门槛写在 `config/leaderboard.json`。
 
+## 二点五、推广来源与订单状态（v0.5.1）
+
+- **来源**：玩家通过 `https://t.me/So2048Bot/play?startapp=<来源>` 打开时，`start_param` 包含在 Telegram 签名的 initData 里，服务器在**新玩家注册时**记入 `users.src`（之后不覆盖；无参数或格式不对 = `direct`）。格式：字母、数字、`_`、`-`，最长 64。
+  - ⚠️ 签名只能证明参数没被中途篡改，但任何人都可以自己构造带参数的链接 → **只用于营销归因，不能作为邀请奖励的凭证**。
+  - 游戏内分享自动使用：`sh_game` 分享游戏、`sh_score` 普通局成绩、`sh_daily` 每日挑战、`sh_ranked` 挑战局、`sh_rank` 排行榜名次、`sh_ach` 成就。推广时自己约定，例如 `reddit`、`x`、`yt`、`bili`、`ch_post1`（频道第 1 篇）。
+- **订单状态**：`pending` 等待付款 → `paid` / `cancelled`（玩家取消）/ `expired`（超过 1 小时未付；后台查看订单或统计时自动标记）/ `failed`（发票创建失败）/ `refunded` / `purged`（测试订单清理）。
+
 ## 三、D1 额度保护
 
 每个请求累计 D1 返回的 `rows_read` / `rows_written`，结束时记入 `quota` 表（按 UTC 日）。按占当日额度的比例分级降级（`config/leaderboard.json` → `quota`）：
@@ -130,6 +138,8 @@
 | `/api/admin/refund` `{ orderId }` | 退款（Stars 订单会调用 Telegram 退款） |
 | `/api/admin/purge-test` | 清理测试资产 |
 | `/api/admin/quota` | 最近 14 天 D1 用量与额度设置 |
+| `/api/admin/growth` | v0.5.1：获客来源（全部 / 最近 30 天）+ 按注册日的次日、7 日留存；`incomplete: true` = 涉及的某天因额度保护停过活跃统计，留存偏低 |
+| `/api/admin/star-balance` | v0.5.1：Bot 当前真实 Stars 余额（Telegram `getMyStarBalance`） |
 | `/api/admin/reconcile` `{ fix?, offset?, limit? }` | Stars 流水对账 / 补发 |
 | `/api/admin/lb-flagged` | 最近被风控标记的排名局 |
 | `/api/admin/lb-hide` `{ board, period, userId, hidden? }` | 隐藏 / 恢复某条成绩（`board` 如 `classic:challenge`，`period` 如 `d:2026-12-05`、`w:2026-11-30`、`all`） |
@@ -139,13 +149,13 @@
 
 | 表 | 用途 |
 |---|---|
-| `users` | 玩家（v0.5.0 新增列 `lb_public`、`lb_flag`） |
+| `users` | 玩家（v0.5.0 新增列 `lb_public`、`lb_flag`；v0.5.1 新增 `src` 首次来源） |
 | `inventory` `owned` `orders` `daily` `rewards` `activity` | 背包、所有权、订单、每日限额、成就奖励、活跃统计 |
 | `fulfill` | 支付履约幂等（流水号主键） |
 | `runs` | 排名局：检查点状态、完整操作日志、设备、道具、风控标记 |
 | `scores` | 各榜各周期每人最好成绩（索引按排名顺序） |
 | `honors` `settled` | 周榜荣誉与结算记录 |
-| `quota` | 每日 D1 读写计数 |
+| `quota` | 每日 D1 读写计数（v0.5.1 新增 `stats_off`：当天停过活跃统计） |
 
 ## 七、引擎同步
 

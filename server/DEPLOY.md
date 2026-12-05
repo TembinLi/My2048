@@ -197,3 +197,26 @@ Cloudflare 后台 → Workers → **so2048-api** → **Edit code** → 用新的
 - **数据库出问题时不会收钱**：付款前确认出现任何异常都会明确拒绝，玩家不会被扣 Stars
 - **付了钱一定能拿到**：标记已付和发货在同一个事务里；发货失败会让 Telegram 自动重推；还可以用对账工具补发
 - **不会重复发货**：同一笔支付流水号只能发货一次（新增 `fulfill` 表做保证）
+
+---
+
+# v0.5.1 升级：社区更新（官方频道、分享、来源追踪、留存统计）
+
+同样**不需要新增变量**，数据库自动升级（`users` 加 `src` 列，`quota` 加 `stats_off` 列）。
+
+1. Cloudflare：`server/worker.js` 整份替换 → Deploy。`/api/health` 应显示 `"version":"0.5.1"`。
+2. GitHub：按原路径上传其余文件。
+3. 管理后台新增两个按钮：「增长统计（来源 / 留存）」「Bot 真实 Stars 余额」。
+
+## 推广链接怎么用
+每个渠道用不同的来源参数，后台「增长统计」就能看到每个渠道带来多少新玩家：
+
+| 渠道 | 链接 |
+|---|---|
+| 官方频道第 1 篇 | `https://t.me/So2048Bot/play?startapp=ch_post1` |
+| Reddit | `https://t.me/So2048Bot/play?startapp=reddit` |
+| X（推特） | `https://t.me/So2048Bot/play?startapp=x` |
+| YouTube | `https://t.me/So2048Bot/play?startapp=yt` |
+| B 站 | `https://t.me/So2048Bot/play?startapp=bili` |
+
+参数只能用字母、数字、`_`、`-`（最长 64）。只记录玩家**第一次**进来的来源。玩家在游戏里分享时会自动带上 `sh_…` 来源。
