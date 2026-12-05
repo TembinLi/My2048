@@ -18,7 +18,7 @@ window.So2048 = window.So2048 || {};
   }
   function flake(g, x, y, s, rot) {
     g.save(); g.translate(x, y); g.rotate(rot);
-    g.strokeStyle = g.fillStyle; g.lineWidth = Math.max(1, s * .12); g.lineCap = 'round';
+    g.strokeStyle = g.fillStyle; g.lineWidth = Math.max(1.2, s * .13); g.lineCap = 'round';
     g.beginPath();
     for (let i = 0; i < 6; i++) {
       const a = i * Math.PI / 3, c = Math.cos(a), si = Math.sin(a), r = s * .5;
@@ -36,10 +36,16 @@ window.So2048 = window.So2048 || {};
     g.bezierCurveTo(12, -16, 18, -2, 0, 10);
     g.fill(); g.restore();
   }
+  function diamond(g, x, y, s, rot) {
+    g.save(); g.translate(x, y); g.rotate(rot);
+    g.beginPath(); g.moveTo(0, -s * .6); g.lineTo(s * .32, 0); g.lineTo(0, s * .6); g.lineTo(-s * .32, 0);
+    g.closePath(); g.fill(); g.restore();
+  }
   S.drawShape = function (g, shape, x, y, s, rot) {
     if (shape === 3) petal(g, x, y, s, rot);
     else if (shape === 4) flake(g, x, y, s, rot);
     else if (shape === 5) heart(g, x, y, s, rot);
+    else if (shape === 6) diamond(g, x, y, s, rot);
     else if (shape === 2) {
       g.beginPath();
       for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, rr = i % 2 ? s * .19 : s * .5; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
@@ -170,17 +176,18 @@ window.So2048 = window.So2048 || {};
         x += pad; y += pad;
         const n = o.n || 20, cols = Array.isArray(o.colors) ? o.colors : [o.colors || RAINBOW[0]];
         const sp = o.speed || 260, size = o.size || 6, shapes = o.shapes || [0, 1];
+        const drag = o.drag != null ? o.drag : .93, lifeK = o.life || 1, vrK = o.vr != null ? o.vr : 1;
         for (let i = 0; i < n; i++) {
           const a = Math.random() * TAU, v = sp * (.35 + Math.random() * .85);
-          ps.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - sp * .25, grav: o.grav != null ? o.grav : 620, drag: .93,
-                    t: 0, life: .42 + Math.random() * .43, size: size * (.55 + Math.random() * .8),
+          ps.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - sp * .25, grav: o.grav != null ? o.grav : 620, drag,
+                    t: 0, life: (.42 + Math.random() * .43) * lifeK, size: size * (.55 + Math.random() * .8),
                     color: cols[(Math.random() * cols.length) | 0], shape: shapes[(Math.random() * shapes.length) | 0],
-                    rot: Math.random() * TAU, vr: (Math.random() - .5) * 18 });
+                    rot: Math.random() * TAU, vr: (Math.random() - .5) * 18 * vrK });
         }
         for (let i = 0; i < (o.stars || 0); i++) {
           const a = Math.random() * TAU, v = sp * (.2 + Math.random() * .5);
-          ps.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - sp * .15, grav: 120, drag: .9, t: 0, life: .7 + Math.random() * .4,
-                    size: size * (.9 + Math.random() * .7), color: '#fff8d0', shape: 2, rot: 0, vr: 0 });
+          ps.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - sp * .15, grav: 120, drag: .9, t: 0, life: (.7 + Math.random() * .4) * lifeK,
+                    size: size * (.9 + Math.random() * .7), color: o.starColor || '#fff8d0', shape: 2, rot: 0, vr: 0 });
         }
         start();
       },

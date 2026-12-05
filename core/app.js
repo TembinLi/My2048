@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 const S = window.So2048;
-const VERSION = '0.5.1';
+const VERSION = '0.5.2';
 
 /* ====== 配置：以后主要改这里 ====== */
 const CONFIG = {
@@ -66,19 +66,24 @@ const SKINS = {
   neon:    { header:'#07060f', preview:'#0c0a1d', dark:true },
   littledays: { product:'skin.littledays', header:'#fff0f5', preview:'#ffd9e6', sound:'squeak', shapes:[5, 5, 0],
     pal:['#fff6fa','#ffe3ee','#ffd0e1','#ffc2a8','#ffd59e','#fff0a0','#c8f0b8','#b5e6ff','#c9c2ff','#ffb3d1','#ff8fb8'],
-    ambient:{ shape:5, colors:['#ffb3cb','#ffd0df','#ffc78e'], n:12, speed:-16, sway:14, size:13 } },
-  millennium: { product:'skin.millennium', header:'#e4e3f6', preview:'linear-gradient(160deg,#f2f1fc,#c9d4f2)', sound:'chime', shapes:[4, 4, 0], gloss:true,
+    ambient:{ shape:5, colors:['#ffb3cb','#ffd0df','#ffc78e'], n:12, speed:-16, sway:14, size:13 },
+    burst:{ colors:['#ff8fb8','#ffb3d1','#ffc2a8','#ffe38e','#ffffff'], shapes:[5, 5, 0], sizeK:1.35, speedK:.92, grav:420, drag:.92, life:1.05, vr:.55, starColor:'#fff0a8', waveColor:'#ff8fb8' } },
+  millennium: { product:'skin.millennium', header:'#e4e3f6', preview:'linear-gradient(160deg,#f2f1fc,#c9d4f2)', sound:'chime', shapes:[4, 4, 2, 0], gloss:true,
     pal:['#ffffff','#f1f2ff','#e2e6ff','#cfd6ff','#bcc5ff','#c3b2ff','#d2a8f4','#e5a5df','#f2a9c6','#9fb4ff','#7d8fff'],
-    ambient:{ shape:4, colors:['#ffffff','#d6dcfb','#bfcaf3'], n:28, speed:20, sway:16, size:10 } },
-  heisei: { product:'skin.heisei', header:'#1f2b33', preview:'#d8ccb4', dark:true, sound:'epiano', shapes:[3, 3, 0],
+    ambient:{ shape:4, colors:['#ffffff','#d6dcfb','#a8befa','#c9d6ff'], n:52, speed:20, sway:18, size:11 },
+    burst:{ colors:['#7b96ff','#a8b8ff','#c59bff','#62c4ff','#ffffff'], shapes:[4, 4, 2, 0], sizeK:1.45, speedK:.85, grav:180, drag:.90, life:1.35, vr:.35, starColor:'#b8ccff', waveColor:'#8ca4ff' } },
+  heisei: { product:'skin.heisei', header:'#1f2b33', preview:'#d8ccb4', dark:true, sound:'epiano', shapes:[3, 3, 3, 0],
     pal:['#f2e8d0','#e8d7a9','#9cc5b8','#6fa8a0','#e0a46a','#c9714f','#b5506a','#7b4f8f','#3f6f9a','#2f4f6f','#e6c35c'],
-    ambient:{ shape:3, colors:['#ffc4d6','#ffd9e4','#f7a8c0'], n:16, speed:30, sway:34, size:10 } },
-  showa: { product:'skin.showa', header:'#0d0b24', preview:'linear-gradient(180deg,#0d0b24,#47215e)', dark:true, sound:'fm', shapes:[2, 0, 1], gloss:true,
+    ambient:{ shape:3, colors:['#ffc4d6','#ffd9e4','#f7a8c0'], n:36, speed:30, sway:36, size:11 },
+    burst:{ colors:['#f7b8cc','#ffd9e4','#e8c488','#d998b0','#f2e8d0'], shapes:[3, 3, 3, 0], sizeK:1.4, speedK:.9, grav:260, drag:.91, life:1.25, vr:.45, starColor:'#f5dfa0', waveColor:'#f7b8cc' } },
+  showa: { product:'skin.showa', header:'#0d0b24', preview:'linear-gradient(180deg,#0d0b24,#47215e)', dark:true, sound:'fm', shapes:[2, 2, 6, 0], gloss:true,
     pal:['#4ff0ff','#36c9ff','#7a8cff','#b26bff','#ff5fb2','#ff7a7a','#ffb347','#ffe14d','#9dff6b','#ff3d8b','#ffffff'],
-    ambient:{ shape:2, colors:['#ffffff','#4ff0ff','#ffb3e0'], n:30, speed:6, sway:0, size:6, twinkle:true } },
-  romance: { product:'skin.romance', header:'#f7efe0', preview:'#fffaf0', sound:'harp', shapes:[3, 3, 5],
+    ambient:{ shape:2, colors:['#ffffff','#4ff0ff','#ff6ec7','#ffe14d'], n:56, speed:6, sway:0, size:7, twinkle:true },
+    burst:{ colors:['#4ff0ff','#ff5fb2','#ffe14d','#b26bff','#ffffff'], shapes:[2, 2, 6, 0], sizeK:1.25, speedK:1.22, grav:320, drag:.94, life:.95, vr:.8, starColor:'#4ff0ff', waveColor:'#ff5fb2' } },
+  romance: { product:'skin.romance', header:'#f7efe0', preview:'#fffaf0', sound:'harp', shapes:[3, 3, 5, 2],
     pal:['#fffaf0','#fbe9e4','#f6d3d8','#efb7c3','#e295aa','#d4708a','#c45f7c','#a8476a','#c9a24a','#b38630','#7a2a3e'],
-    ambient:{ shape:3, colors:['#d4708a','#e8a0b4','#c45f7c'], n:12, speed:24, sway:30, size:12 } },
+    ambient:{ shape:3, colors:['#d4708a','#e8a0b4','#c45f7c','#d8b464'], n:30, speed:24, sway:32, size:13 },
+    burst:{ colors:['#d4708a','#e89bb0','#b84a68','#d4ae58','#fff5e4'], shapes:[3, 3, 5, 2], sizeK:1.4, speedK:.92, grav:240, drag:.91, life:1.3, vr:.45, starColor:'#e2bd64', waveColor:'#d4708a' } },
 };
 const FREE_SKINS = Object.keys(SKINS).filter(k => !SKINS[k].product);
 const skinOwned = k => SKINS[k] && (!SKINS[k].product || owned.has(SKINS[k].product));
@@ -372,9 +377,22 @@ const fx = {
     const k = motionK();
     if (k) {   // 合成越大：粒子越多、飞得越远；5 级以上加星星，7 级（128）以上加冲击波
       const [x, y] = center(ev.r, ev.c), lv = ev.level, solid = tileStyle(settings.skin, lv).solid;
-      particles.burst(x, y, { n:Math.round(Math.min(14 + lv * 4, 70) * k), colors:[solid, solid, ...particles.RAINBOW],
-        speed:M.cell * (2.2 + lv * .2), size:M.cell * (.06 + lv * .004), stars:lv >= 5 ? Math.round(Math.min(lv - 3, 8) * k) : 0, shapes:SKINS[settings.skin].shapes || [0, 1, 1] });
-      if (lv >= 7) particles.wave(x, y, { r0:M.cell * .3, r1:M.cell * (1.1 + (lv - 7) * .18), color:solid, width:M.cell * .08 });
+      const b = (SKINS[settings.skin] && SKINS[settings.skin].burst) || null;
+      const cols = b && b.colors ? [solid, ...b.colors] : [solid, solid, ...particles.RAINBOW];
+      particles.burst(x, y, {
+        n: Math.round(Math.min(14 + lv * 4, 70) * k),
+        colors: cols,
+        speed: M.cell * (2.2 + lv * .2) * (b && b.speedK || 1),
+        size: M.cell * (.06 + lv * .004) * (b && b.sizeK || 1),
+        grav: b && b.grav != null ? b.grav : undefined,
+        drag: b && b.drag != null ? b.drag : undefined,
+        life: b && b.life != null ? b.life : undefined,
+        vr: b && b.vr != null ? b.vr : undefined,
+        stars: lv >= 5 ? Math.round(Math.min(lv - 3, 8) * k) : 0,
+        starColor: b && b.starColor || undefined,
+        shapes: (b && b.shapes) || SKINS[settings.skin].shapes || [0, 1, 1],
+      });
+      if (lv >= 7) particles.wave(x, y, { r0:M.cell * .3, r1:M.cell * (1.1 + (lv - 7) * .18), color:(b && b.waveColor) || solid, width:M.cell * .08 });
     }
     fx.sound(snd('merge'), ev.level);
   },
