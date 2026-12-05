@@ -86,7 +86,7 @@ window.So2048 = window.So2048 || {};
   S.flagEmoji = flagEmoji;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   const fmt = n => Number(n || 0).toLocaleString();
-  const ITEM_ICON = { Z: '↩️' };
+  const ITEM_ICON = { Z: '↩️', X: '🔀', M: '💥', C: '✨' };
 
   // ctx: { t, haptic, toast, call(path, body), avatar(look) → html, state: { board, period }, onStart(mode), daily(), online }
   S.renderLeaderboard = async function (body, meta, ctx) {

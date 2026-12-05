@@ -2,12 +2,16 @@
 (() => {
 'use strict';
 const S = window.So2048;
-const VERSION = '0.5.2';
+const VERSION = '0.5.3';
 
 /* ====== 配置：以后主要改这里 ====== */
 const CONFIG = {
   DONATE_URL: '',   // 填捐赠页网址，例如 'https://tembinli.github.io/donate/'；留空则不显示按钮
   MAX_UNDOS_PER_GAME: 3, // 每局最多撤销次数（免费与付费共用）
+  MAX_SWAPS_PER_GAME: 2, // 每局最多交换次数
+  MAX_SMASHES_PER_GAME: 2, // 每局最多粉碎次数
+  MAX_RESONANCES_PER_GAME: 1, // 每局最多共鸣次数
+  MAX_HINTS_PER_GAME: 2, // 每局免费灵感次数
   SHOP_TEST_MODE: true, // 测试模式：所有角色/商品直接可用，购买不扣真实 Stars（接入支付前保持 true）
   DEFAULT_LANG: 'en',       // 默认语言
   AUTO_DETECT_LANG: false,  // true = 按 Telegram/浏览器语言自动选择；false = 默认英语，玩家手动切换
@@ -120,6 +124,9 @@ const body = document.body, root = document.documentElement;
 const stage = $('stage'), board = $('board'), tilesLayer = $('tiles'), fxLayer = $('fx'), decor = $('decor');
 const scoreEl = $('score'), bestEl = $('best'), scoreBox = $('scoreBox');
 const btnUndo = $('btnUndo'), undoLeft = $('undoLeft'), overlay = $('overlay');
+const btnHint = $('btnHint'), btnSwap = $('btnSwap'), btnSmash = $('btnSmash'), btnResonance = $('btnResonance');
+const hintLeft = $('hintLeft'), swapLeft = $('swapLeft'), smashLeft = $('smashLeft'), resLeft = $('resLeft');
+const pickBar = $('pickBar'), pickText = $('pickText'), pickCancel = $('pickCancel');
 const sheets = [$('sheetWorlds'), $('sheetSettings')], backdrop = $('backdrop');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const particles = S.createParticles(fxLayer);
@@ -240,7 +247,15 @@ let theme = null, game = null, world = WORLDS[0];
 let slot = 'main', starting = false, lastResult = null;
 const LB_WORLD = 'classic';
 let settings = { lang:'', skin:'classic', scheme:'auto', haptics:true, sound:true, world:'classic', mascotF:'bobo/default', mascotM:'rin/default', mascotSide:'f', mascotText:true, motion:1 };
-let ach = new Set(), seen = {}, rewarded = new Set(), inv = { undo:0 }, stats = { games:0 }, daily = {};
+const EMPTY_INV = { undo:0, swap:0, smash:0, resonance:0 };
+const itemKeyOf = p => (p && p.item) || (String((p && p.id) || '').split('.')[1] || 'undo');
+const fmtReward = rw => {
+  if (!rw) return '';
+  if (typeof rw === 'number') return t('rewardUndo', { n: rw });
+  return Object.entries(rw).filter(([, n]) => n > 0).map(([k, n]) => t('rewardItem', { name: t('item.' + k), n })).join(' · ');
+};
+const gameOpts = () => ({ maxUndos:CONFIG.MAX_UNDOS_PER_GAME, maxSwaps:CONFIG.MAX_SWAPS_PER_GAME, maxSmashes:CONFIG.MAX_SMASHES_PER_GAME, maxResonances:CONFIG.MAX_RESONANCES_PER_GAME, maxHints:CONFIG.MAX_HINTS_PER_GAME });
+let ach = new Set(), seen = {}, rewarded = new Set(), inv = Object.assign({}, EMPTY_INV), stats = { games:0 }, daily = {};
 const tileEls = new Map();
 let busy = false, pending = null, M = { board:0, gap:0, cell:0 };
 
@@ -441,6 +456,7 @@ function nextToast() {
 let bestAtStart = 0, bestToldThisGame = false;
 const nameOf = k => { const i = theme.info && theme.info(k); return i ? L(i.name) : String(k); };
 async function startNew(manual) {
+  cancelPick();
   if (slot === 'ch') return exitChallenge();   // 挑战中按“新游戏” = 结束挑战（会先确认）
   if (starting) return; starting = true;
   // 经典世界的普通局 = 休闲榜对局：用服务器发的种子（通常已提前领好，不用等）
@@ -533,19 +549,170 @@ function checkEnd() {
   }
 }
 
-function undo() {
-  if (!game || busy || !game.prev) return;
+function syncInv(d) {
+  if (!d) return;
+  Object.assign(inv, EMPTY_INV, d);
+  saveJSON(KEY_INV, inv);
+  if (game) updateUI();
+}
+function isChallengeRun() {
   const run = runs.alive() ? game.meta.run : null;
-  if (run && run.mode !== 'casual') return toast('🔒 ' + t('lb.noUndoChallenge'));   // 挑战局禁止任何道具
+  return !!(run && run.mode !== 'casual');
+}
+function deductServerItem(item) {
+  const run = runs.alive() ? game.meta.run : null;
+  if (run) runs.sync('item');
+  else if (Server.on) Server.call('/api/item/use', { item }).then(d => { if (d && d.inv) syncInv(d.inv); }).catch(() => {});
+}
+
+function undo() {
+  cancelPick();
+  if (!game || busy || !game.prev) return;
+  if (isChallengeRun()) return toast('🔒 ' + t('lb.noUndoChallenge'));   // 挑战局禁止任何道具
   if (game.undos <= 0) return toast(t('gameUndoCap'));
   if (inv.undo <= 0) { toast(t('noUndoLeft')); return openPage(pageShop, 'items'); }
   if (!game.undo()) return;
   inv.undo--; saveJSON(KEY_INV, inv);
-  if (run) runs.sync('item');   // 休闲榜对局：撤销算道具，立即同步，由服务器扣库存（扣过的不会退）
-  else if (Server.on) Server.call('/api/undo/use').then(d => { if (d && d.inv) { inv.undo = d.inv.undo; saveJSON(KEY_INV, inv); updateUI(); } }).catch(() => {});
+  deductServerItem('undo');
   hideOverlay(); renderAll('fade'); updateUI(); save();
   haptic('select');
   mascot.emit('undo');
+}
+
+/* ====== v0.5.3 新道具：灵感 / 交换 / 粉碎 / 共鸣 ====== */
+let pickMode = null;   // null | { type:'swap'|'smash'|'resonance', first:null|idx }
+function refreshPickVisuals() {
+  board.classList.toggle('picking', !!pickMode);
+  pickBar.hidden = !pickMode;
+  btnSwap.classList.toggle('on', !!(pickMode && pickMode.type === 'swap'));
+  btnSmash.classList.toggle('on', !!(pickMode && pickMode.type === 'smash'));
+  btnResonance.classList.toggle('on', !!(pickMode && pickMode.type === 'resonance'));
+  if (!game) return;
+  let firstKey = null;
+  if (pickMode && pickMode.first != null) {
+    const t0 = game.grid[pickMode.first >> 2][pickMode.first & 3];
+    firstKey = t0 ? t0.k : null;
+  }
+  game.each((r, c, x) => {
+    if (!x) return;
+    const el = tileEls.get(x.id);
+    if (!el) return;
+    const idx = r * 4 + c;
+    const isFirst = !!(pickMode && pickMode.first === idx);
+    const isMatch = !!(pickMode && pickMode.type === 'resonance' && pickMode.first != null && !isFirst && firstKey != null && game.tryMerge(firstKey, x.k));
+    const isDim = !!(pickMode && pickMode.type === 'resonance' && pickMode.first != null && !isFirst && !isMatch);
+    el.classList.toggle('picked', isFirst);
+    el.classList.toggle('pick-match', isMatch);
+    el.classList.toggle('pick-dim', isDim);
+  });
+}
+function cancelPick() {
+  if (!pickMode) return;
+  pickMode = null;
+  refreshPickVisuals();
+}
+function tileCount() { let n = 0; game.each((r, c, x) => { if (x) n++; }); return n; }
+function hasResonancePair() {
+  const list = [];
+  game.each((r, c, x) => { if (x) list.push(x.k); });
+  for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) if (game.tryMerge(list[i], list[j])) return true;
+  return false;
+}
+function startPick(type) {
+  if (!game || busy) return;
+  if (isChallengeRun()) return toast('🔒 ' + t('lb.noUndoChallenge'));
+  if (pickMode && pickMode.type === type) { cancelPick(); haptic('select'); return; }
+  const left = type === 'swap' ? game.swaps : type === 'smash' ? game.smashes : game.resonances;
+  const cap = type === 'swap' ? game.maxSwaps : type === 'smash' ? game.maxSmashes : game.maxResonances;
+  if (left <= 0) return toast(t('itemCap', { n: cap }));
+  if ((inv[type] || 0) <= 0) { toast(t('noItemLeft', { name: t('item.' + type) })); return openPage(pageShop, 'items'); }
+  if (tileCount() < 2) return toast(t('pick.need2'));
+  if (type === 'resonance' && !hasResonancePair()) return toast(t('pick.noPair'));
+  hideOverlay();
+  pickMode = { type, first: null };
+  pickText.textContent = (type === 'swap' ? '🔀 ' + t('pick.swap1') : type === 'smash' ? '💥 ' + t('pick.smash') : '✨ ' + t('pick.res1'));
+  refreshPickVisuals();
+  haptic('select');
+}
+async function onPickCell(r, c) {
+  if (!pickMode || !game || busy) return;
+  const tile = game.grid[r][c];
+  if (!tile) return;
+  const idx = r * 4 + c, type = pickMode.type;
+  if (type === 'smash') {
+    const lv = theme.level(tile.k);
+    if (lv >= 8) {
+      const val = (theme.tile(tile.k) && theme.tile(tile.k).text) || String(tile.k);
+      if (!await modal.ask({ title: t('smashConfirmTitle', { val }), text: t('smashConfirmText', { val }), ok: t('item.smash'), cancel: t('cancel'), danger: true })) return;
+    }
+    const res = game.smash(idx);
+    if (!res) return;
+    inv.smash--; saveJSON(KEY_INV, inv);
+    deductServerItem('smash');
+    fx.burst(r, c, fx.color(lv), 22, 1.1);
+    Sound.play('down'); haptic('impact', 'medium');
+    cancelPick(); renderAll('fade'); updateUI(); save();
+    return;
+  }
+  if (pickMode.first == null) {
+    pickMode.first = idx;
+    pickText.textContent = type === 'swap' ? '🔀 ' + t('pick.swap2') : '✨ ' + t('pick.res2');
+    refreshPickVisuals();
+    haptic('select');
+    return;
+  }
+  if (pickMode.first === idx) {
+    pickMode.first = null;
+    pickText.textContent = type === 'swap' ? '🔀 ' + t('pick.swap1') : '✨ ' + t('pick.res1');
+    refreshPickVisuals();
+    haptic('select');
+    return;
+  }
+  const first = pickMode.first;
+  if (type === 'swap') {
+    const res = game.swap(first, idx);
+    if (!res) return;
+    inv.swap--; saveJSON(KEY_INV, inv);
+    deductServerItem('swap');
+    Sound.play('pop'); haptic('impact', 'light');
+    cancelPick(); renderAll('fade'); updateUI(); save();
+    return;
+  }
+  if (type === 'resonance') {
+    const res = game.resonance(first, idx);
+    if (!res) return toast(t('pick.cantMerge'));
+    inv.resonance--; saveJSON(KEY_INV, inv);
+    deductServerItem('resonance');
+    cancelPick(); renderAll('fade'); updateUI(); save();
+    const ev = { k: res.k, level: res.level, r: res.br, c: res.bc, score: res.score, tags: res.tags };
+    if (theme.onMerge) theme.onMerge([ev], fx); else fx.defaultMerge(ev);
+    haptic('impact', 'heavy');
+    checkAchievements([ev]);
+    if (!game.won && game.hasWin()) {
+      game.won = true; save();
+      if (theme.onWin) theme.onWin(fx);
+      Sound.play('win'); haptic('notify', 'success');
+      mascot.emit('win');
+      setTimeout(() => showOverlay('win'), 260);
+    } else if (!game.canMove()) {
+      game.over = true; save();
+      Sound.play('over'); haptic('notify', 'error');
+      mascot.emit('over');
+      setTimeout(() => showOverlay('over'), 300);
+    }
+  }
+}
+function useHint() {
+  cancelPick();
+  if (!game || busy) return;
+  if (isChallengeRun()) return toast('🔒 ' + t('lb.noUndoChallenge'));
+  if (game.hints <= 0) return toast(t('hintCap'));
+  const res = S.bestMove(game);
+  if (!res) return toast(t('hintNoMove'));
+  game.hints--; save(); updateUI();
+  haptic('select'); Sound.play('pop');
+  const msg = t('hintSay', { dir: t('dir.' + res.dir) });
+  if (!mascot.speak(msg, 'thinking')) toast('💡 ' + msg);
 }
 
 /* ====== 社区：官方频道、分享、抢先体验提示（v0.5.1） ======
@@ -594,7 +761,7 @@ const runs = S.createRuns({
   server:Server,
   look:() => { try { return currentMascotId(); } catch (e) { return null; } },
   save:() => save(),
-  onInv:d => { inv.undo = d.undo; saveJSON(KEY_INV, inv); updateUI(); },
+  onInv:d => syncInv(d),
   onLost:reason => {
     applyMode();
     toast(reason === 'taken_over' ? '📱 ' + t('lb.takenOver') : reason === 'expired' ? '⌛ ' + t('lb.expired') : 'ℹ️ ' + t('lb.nowLocal'), reason === 'taken_over' ? '' : t('lb.nowLocalSub'));
@@ -626,7 +793,7 @@ async function enterChallenge(mode) {
   closePages();
   save();                                    // 先保存普通局
   slot = 'ch'; settings.slot = 'ch'; saveSettings();
-  game = new S.Game(theme, { maxUndos:CONFIG.MAX_UNDOS_PER_GAME });
+  game = new S.Game(theme, gameOpts());
   busy = false; pending = null; lastResult = null; clearTiles(); hideOverlay();
   if (r.resume) {   // 断线 / 关闭后回来 / 换设备：回到原来那一局
     const local = loadJSON(KEY_SAVE(theme.id + '@ch'));
@@ -655,7 +822,7 @@ function resumeChallengeSlot() {
   const local = loadJSON(KEY_SAVE(theme.id + '@ch'));
   if (!local) { settings.slot = 'main'; saveSettings(); return; }
   save(); slot = 'ch';
-  game = new S.Game(theme, { maxUndos:CONFIG.MAX_UNDOS_PER_GAME });
+  game = new S.Game(theme, gameOpts());
   if (!game.restore(local)) { slot = 'main'; settings.slot = 'main'; saveSettings(); return activateWorld(LB_WORLD); }
   afterRestore(); runs.attach(game); applyMode();
 }
@@ -675,7 +842,7 @@ async function leaveChallenge(silent) {
   if (runs.alive() && runs.pending() > 0) await runs.sync('leave').catch(() => {});
   save();
   slot = 'main'; settings.slot = 'main'; saveSettings();
-  game = new S.Game(theme, { maxUndos:CONFIG.MAX_UNDOS_PER_GAME });
+  game = new S.Game(theme, gameOpts());
   busy = false; pending = null; hideOverlay();
   const at = game.restore(localSave(theme.id));
   if (at) afterRestore(); else await startNew(false);
@@ -733,11 +900,13 @@ function checkAchievements(events) {
   for (const a of [...S.Achievements.GLOBAL, ...(theme.achievements || [])]) {
     if (ach.has(a.id) || !S.Achievements.matches(a, c)) continue;
     ach.add(a.id); got = true;
-    const n = a.reward && a.reward.undo;
-    a._granted = 0;
-    if (n && !rewarded.has(a.id)) {
-      rewarded.add(a.id); inv.undo += n; a._granted = n;   // 先乐观显示，服务器模式下再以服务器结果为准
-      if (Server.on) Server.call('/api/achievements/claim', { id:a.id }).then(d => { if (d && d.inv) { inv.undo = d.inv.undo; saveJSON(KEY_INV, inv); updateUI(); } }).catch(() => {});
+    const rw = a.reward && Object.keys(a.reward).length ? a.reward : null;
+    a._granted = null;
+    if (rw && !rewarded.has(a.id)) {
+      rewarded.add(a.id);
+      for (const [k, v] of Object.entries(rw)) if (k in EMPTY_INV && v > 0) inv[k] = (inv[k] || 0) + v;
+      a._granted = rw;   // 先乐观显示，服务器模式下再以服务器结果为准
+      if (Server.on) Server.call('/api/achievements/claim', { id:a.id }).then(d => { if (d && d.inv) syncInv(d.inv); }).catch(() => {});
     }
     celebration.show(a);
     mascot.emit('achievement', { name:L(a.name) });
@@ -747,11 +916,20 @@ function checkAchievements(events) {
 
 /* ====== 界面 ====== */
 function updateUI() {
+  const locked = isChallengeRun();
   scoreEl.textContent = game.score;
   bestEl.textContent = game.best;
   undoLeft.textContent = inv.undo;
   btnUndo.disabled = !game.prev || game.undos <= 0;
-  btnUndo.classList.toggle('locked', !!(runs.alive() && game.meta.run.mode !== 'casual'));
+  btnUndo.classList.toggle('locked', locked);
+  hintLeft.textContent = game.hints;
+  swapLeft.textContent = inv.swap || 0;
+  smashLeft.textContent = inv.smash || 0;
+  resLeft.textContent = inv.resonance || 0;
+  btnHint.classList.toggle('locked', locked || game.hints <= 0);
+  btnSwap.classList.toggle('locked', locked || game.swaps <= 0);
+  btnSmash.classList.toggle('locked', locked || game.smashes <= 0);
+  btnResonance.classList.toggle('locked', locked || game.resonances <= 0);
 }
 let ovActions = {};
 function showOverlay(mode) {
@@ -925,12 +1103,12 @@ async function purchase(p, name) {
     } else applyServerState(d);
   } else {
     if (!CONFIG.SHOP_TEST_MODE) return false;
-    if (p.type === 'item') { inv.undo += p.qty || 1; saveJSON(KEY_INV, inv); }
+    if (p.type === 'item') { const ik = itemKeyOf(p); inv[ik] = (inv[ik] || 0) + (p.qty || 1); saveJSON(KEY_INV, inv); }
     else { owned.add(p.id); (p.items || []).forEach(x => owned.add(x)); saveJSON(KEY_OWNED, [...owned]); }
   }
-  if (p.type === 'item') addBuys(p.qty || 1);
+  if (p.type === 'item' && itemKeyOf(p) === 'undo') addBuys(p.qty || 1);
   Sound.play('coin'); haptic('notify', 'success');
-  toast('✅ ' + t('bought'), p.type === 'item' ? t('inventory', { n:inv.undo }) : name);
+  toast('✅ ' + t('bought'), p.type === 'item' ? `${t('item.' + itemKeyOf(p))}：${inv[itemKeyOf(p)] || 0}` : name);
   updateUI();
   return true;
 }
@@ -1066,14 +1244,14 @@ function openSheet(el) {
 /* ====== 全屏页面：成就 / 商店 ====== */
 const pageAch = $('pageAch'), pageShop = $('pageShop'), pageLb = $('pageLb'), pages = [pageAch, pageShop, pageLb];
 const modal = S.createModal($('modal'));
-const celebration = S.Achievements.createCelebration($('cele'), { t, L, haptic, sound:n => Sound.play(n), reduced:() => reduced || settings.motion === 0 });
+const celebration = S.Achievements.createCelebration($('cele'), { t, L, haptic, sound:n => Sound.play(n), reduced:() => reduced || settings.motion === 0, fmtReward });
 let shopTab = 'items', products = [], catalog = null;
 async function renderAchPage() {
   const sections = [{ title:t('general'), list:S.Achievements.GLOBAL }];
   for (const w of WORLDS.filter(w => !w.soon)) {
     try { const th = await loadWorld(w); if (th.achievements && th.achievements.length) sections.push({ title:worldName(w), list:th.achievements }); } catch (e) {}
   }
-  S.renderAchievementsPage($('achBody'), $('achMeta'), { t, L, has:id => ach.has(id), sections:() => sections, share:shareAchievement });
+  S.renderAchievementsPage($('achBody'), $('achMeta'), { t, L, has:id => ach.has(id), sections:() => sections, share:shareAchievement, fmtReward });
 }
 function renderShop(tab) {
   if (tab) shopTab = tab;
@@ -1181,7 +1359,7 @@ function cloudSyncGlobal(hadLocalSettings) {
           Sound.on = settings.sound; applySkin();
         }
         if (vals[KEY_ACH]) { JSON.parse(vals[KEY_ACH]).forEach(id => ach.add(id)); saveJSON(KEY_ACH, [...ach]); }
-        if (vals[KEY_INV] && firstVisit) { inv = Object.assign({ undo:0 }, JSON.parse(vals[KEY_INV])); saveJSON(KEY_INV, inv); if (game) updateUI(); }
+        if (vals[KEY_INV] && firstVisit) { inv = Object.assign({}, EMPTY_INV, JSON.parse(vals[KEY_INV])); saveJSON(KEY_INV, inv); if (game) updateUI(); }
         if (vals[KEY_STATS]) { const cs = JSON.parse(vals[KEY_STATS]); if ((cs.games || 0) > (stats.games || 0)) { stats = cs; saveJSON(KEY_STATS, stats); } }
         if (vals[KEY_REWARDED]) { JSON.parse(vals[KEY_REWARDED]).forEach(id => rewarded.add(id)); saveJSON(KEY_REWARDED, [...rewarded]); }
         if (vals[KEY_SEEN]) {
@@ -1217,7 +1395,7 @@ async function activateWorld(id, initial) {
     $('worldLabel').textContent = worldName(world);
     return;
   }
-  theme = th; world = w; game = new S.Game(th, { maxUndos:CONFIG.MAX_UNDOS_PER_GAME });
+  theme = th; world = w; game = new S.Game(th, gameOpts());
   settings.world = w.id; saveSettings();
   $('worldLabel').textContent = worldName(w);
   $('hint').textContent = L(th.hint) || t('hint');
@@ -1240,22 +1418,31 @@ async function activateWorld(id, initial) {
 /* ====== 输入 ====== */
 const KEYS = { ArrowUp:0, w:0, W:0, ArrowRight:1, d:1, D:1, ArrowDown:2, s:2, S:2, ArrowLeft:3, a:3, A:3 };
 addEventListener('keydown', e => {
-  if (e.key === 'Escape') { if (modal.open) return modal.close(); closePages(); return closeSheets(); }
+  if (e.key === 'Escape') { if (modal.open) return modal.close(); if (pickMode) return cancelPick(); closePages(); return closeSheets(); }
   if ((e.key === 'z' || e.key === 'Z') && (e.ctrlKey || e.metaKey)) { e.preventDefault(); return undo(); }
   if (e.key in KEYS && !e.ctrlKey && !e.metaKey) { e.preventDefault(); doMove(KEYS[e.key]); }
 });
 let sx = 0, sy = 0, tracking = false;
-stage.addEventListener('pointerdown', e => { tracking = true; sx = e.clientX; sy = e.clientY; });
+stage.addEventListener('pointerdown', e => {
+  if (pickMode) {
+    const rect = board.getBoundingClientRect();
+    const x = e.clientX - rect.left - M.gap, y = e.clientY - rect.top - M.gap, step = M.cell + M.gap;
+    const c = Math.floor(x / step), r = Math.floor(y / step);
+    if (r >= 0 && r < 4 && c >= 0 && c < 4) onPickCell(r, c);
+    return;
+  }
+  tracking = true; sx = e.clientX; sy = e.clientY;
+});
 // 手指滑过一定距离就立刻触发，不用等抬手（更跟手）
 stage.addEventListener('pointermove', e => {
-  if (!tracking) return;
+  if (!tracking || pickMode) return;
   const dx = e.clientX - sx, dy = e.clientY - sy;
   if (Math.max(Math.abs(dx), Math.abs(dy)) < 28) return;
   tracking = false;
   doMove(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0));
 });
 stage.addEventListener('pointerup', e => {
-  if (!tracking) return;
+  if (!tracking || pickMode) return;
   tracking = false;
   const dx = e.clientX - sx, dy = e.clientY - sy;
   if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
@@ -1268,6 +1455,11 @@ addEventListener('keydown', () => Sound.unlock(), { once:true });
 
 $('btnNew').onclick = () => game && startNew(true);
 btnUndo.onclick = undo;
+btnHint.onclick = useHint;
+btnSwap.onclick = () => startPick('swap');
+btnSmash.onclick = () => startPick('smash');
+btnResonance.onclick = () => startPick('resonance');
+pickCancel.onclick = () => { cancelPick(); haptic('select'); };
 $('btnAch').onclick = () => openPage(pageAch);
 $('btnLb').onclick = () => openPage(pageLb);
 $('btnChannel').onclick = openChannel;
@@ -1348,7 +1540,7 @@ function addBuys(n) { if (daily.buyDate !== today()) { daily.buyDate = today(); 
 function applyServerState(d) {
   if (!d || !d.ok) return;
   if (d.payMode) { payMode = d.payMode; isTester = !!d.tester; renderEarlyAccess(); }
-  if (d.inv) { Object.assign(inv, { undo:0 }, d.inv); saveJSON(KEY_INV, inv); }   // 原地更新，页面持有的引用不会过期
+  if (d.inv) { Object.assign(inv, EMPTY_INV, d.inv); saveJSON(KEY_INV, inv); }   // 原地更新，页面持有的引用不会过期
   if (d.owned) { owned.clear(); d.owned.forEach(x => owned.add(x)); saveJSON(KEY_OWNED, [...owned]); }
   if (d.rewarded) { d.rewarded.forEach(x => rewarded.add(x)); saveJSON(KEY_REWARDED, [...rewarded]); }
   if (game) updateUI();
@@ -1405,7 +1597,7 @@ rewarded = new Set(loadJSON(KEY_REWARDED) || []);
 stats = loadJSON(KEY_STATS) || { games:0 };
 daily = loadJSON(KEY_DAILY) || {};
 const firstVisit = !loadJSON(KEY_INV);
-inv = Object.assign({ undo:0 }, loadJSON(KEY_INV) || {});
+inv = Object.assign({}, EMPTY_INV, loadJSON(KEY_INV) || {});
 seen = loadJSON(KEY_SEEN) || {};
 Sound.on = settings.sound;
 fit();

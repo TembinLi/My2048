@@ -1,4 +1,4 @@
-/* So 2048! · Cloudflare Worker 服务端（v0.5.1 · Telegram Stars 支付 + 全球排行榜 + 社区增长统计）
+/* So 2048! · Cloudflare Worker 服务端（v0.5.3 · Telegram Stars 支付 + 全球排行榜 + 社区增长统计 + 多道具）
  *
  * 部署：Cloudflare 后台 → Workers → so2048-api → Edit code → 整份替换粘贴 → Deploy
  * 绑定与变量（Worker → Settings）：
@@ -32,8 +32,17 @@ const UNDO_BUY_LIMIT_PER_DAY = 20;
 const INIT_DATA_MAX_AGE = 24 * 3600;
 const ORDER_TTL = 3600;   // 未支付订单 1 小时后失效
 
+const ITEM_KEYS = ['undo', 'swap', 'smash', 'resonance'];
+const ITEM_CODE = { Z: 'undo', X: 'swap', M: 'smash', C: 'resonance' };
+const itemKeyOf = p => {
+  if (p && p.item && ITEM_KEYS.includes(p.item)) return p.item;
+  const k = String((p && p.id) || '').split('.')[1];
+  return ITEM_KEYS.includes(k) ? k : 'undo';
+};
+
 const REWARDS = {
   g_combo3: 1, g_combo4: 2, g_combo6: 3, g_speed128: 2, g_speed512: 3, g_score10k: 2, g_games10: 1, g_pure1024: 3,
+  g_tile256: { swap: 1 }, g_score5k: { smash: 1 }, g_games5: { swap: 1, smash: 1 }, g_pure512: { resonance: 1 },
   classic_128: 1, classic_512: 2, classic_2048: 5, classic_4096: 10,
   pcb_led: 1, pcb_mcu: 2, pcb_board: 2, pcb_online: 5, pcb_server: 8, pcb_qc: 10,
 };
@@ -162,7 +171,7 @@ function sellable(env, uid, p) {
 
 async function getInv(db, uid) {
   const r = await db.prepare(`SELECT item, qty FROM inventory WHERE user_id = ?`).bind(uid).all();
-  const inv = { undo: 0 };
+  const inv = { undo: 0, swap: 0, smash: 0, resonance: 0 };
   for (const row of r.results || []) inv[row.item] = row.qty;
   return inv;
 }
@@ -173,23 +182,27 @@ const ownedList = async (db, uid) => ((await db.prepare(`SELECT product_id FROM 
 
 // 发货语句（测试购买与真实支付共用）
 function grantStmts(db, uid, p, qty, source) {
-  if (p.type === 'item') return [
-    db.prepare(`INSERT INTO daily (user_id, day, undo_bought) VALUES (?, ?, ?) ON CONFLICT(user_id, day) DO UPDATE SET undo_bought = undo_bought + excluded.undo_bought`).bind(uid, today(), qty),
-    addItem(db, uid, 'undo', qty),
-  ];
+  if (p.type === 'item') {
+    const ik = itemKeyOf(p);
+    const out = [addItem(db, uid, ik, qty)];
+    if (ik === 'undo') out.unshift(db.prepare(`INSERT INTO daily (user_id, day, undo_bought) VALUES (?, ?, ?) ON CONFLICT(user_id, day) DO UPDATE SET undo_bought = undo_bought + excluded.undo_bought`).bind(uid, today(), qty));
+    return out;
+  }
   // 套装：同时获得套装 ID 及其包含的商品
   const ids = [p.id, ...(p.items || [])];
   return ids.map(id => db.prepare(`INSERT OR IGNORE INTO owned (user_id, product_id, source, created_at) VALUES (?, ?, ?, ?)`).bind(uid, id, source, now()));
 }
 function revokeStmts(db, uid, p, qty) {
-  if (p && p.type === 'item') return [addItem(db, uid, 'undo', -qty)];
+  if (p && p.type === 'item') return [addItem(db, uid, itemKeyOf(p), -qty)];
   const ids = [p ? p.id : null, ...((p && p.items) || [])].filter(Boolean);
   return ids.map(id => db.prepare(`DELETE FROM owned WHERE user_id = ? AND product_id = ?`).bind(uid, id));
 }
 async function preBuyCheck(db, uid, p) {
   if (p.type === 'item') {
-    const d = await db.prepare(`SELECT undo_bought FROM daily WHERE user_id = ? AND day = ?`).bind(uid, today()).first();
-    if ((d ? d.undo_bought : 0) + (p.qty || 1) > UNDO_BUY_LIMIT_PER_DAY) return 'limit_reached';
+    if (itemKeyOf(p) === 'undo') {
+      const d = await db.prepare(`SELECT undo_bought FROM daily WHERE user_id = ? AND day = ?`).bind(uid, today()).first();
+      if ((d ? d.undo_bought : 0) + (p.qty || 1) > UNDO_BUY_LIMIT_PER_DAY) return 'limit_reached';
+    }
   } else {
     // 套装：已拥有套装本身或其中任何一件都不再卖（避免重复花钱）
     const ids = [p.id, ...(p.items || [])];
@@ -290,19 +303,25 @@ async function apiOrder(db, user, body) {
   return { ok: true, status: o.status, inv: await getInv(db, user.id), owned: await ownedList(db, user.id) };
 }
 
-async function apiUndo(db, env, user) {
+async function apiItemUse(db, env, user, item) {
+  if (!ITEM_KEYS.includes(item)) return { ok: false, error: 'bad_item' };
   if (!await quotaOK(env, 'assets')) return { ok: false, error: 'busy' };
-  const r = await db.prepare(`UPDATE inventory SET qty = qty - 1 WHERE user_id = ? AND item = 'undo' AND qty > 0`).bind(user.id).run();
+  const r = await db.prepare(`UPDATE inventory SET qty = qty - 1 WHERE user_id = ? AND item = ? AND qty > 0`).bind(user.id, item).run();
   return { ok: (r.meta && r.meta.changes) > 0, inv: await getInv(db, user.id) };
 }
 
 async function apiClaim(db, env, user, body) {
   if (!await quotaOK(env, 'assets')) return { ok: false, error: 'busy' };
-  const n = REWARDS[body.id];
-  if (!n) return { ok: false, error: 'no_reward' };
+  const raw = REWARDS[body.id];
+  if (!raw) return { ok: false, error: 'no_reward' };
+  const reward = typeof raw === 'number' ? { undo: raw } : raw;
   const r = await db.prepare(`INSERT OR IGNORE INTO rewards (user_id, ach_id, created_at) VALUES (?, ?, ?)`).bind(user.id, body.id, now()).run();
-  let granted = 0;
-  if ((r.meta && r.meta.changes) > 0) { await addItem(db, user.id, 'undo', n).run(); granted = n; }
+  let granted = typeof raw === 'number' ? 0 : null;
+  if ((r.meta && r.meta.changes) > 0) {
+    const stmts = Object.entries(reward).filter(([k, v]) => ITEM_KEYS.includes(k) && v > 0).map(([k, v]) => addItem(db, user.id, k, v));
+    if (stmts.length) await db.batch(stmts);
+    granted = raw;
+  }
   return { ok: true, granted, inv: await getInv(db, user.id) };
 }
 
@@ -451,7 +470,7 @@ window.So2048 = window.So2048 || {};
 (function (S) {
   'use strict';
   const N = 4;
-  const ENGINE_VERSION = 1;      // 规则一旦改变（影响重放结果）就要 +1
+  const ENGINE_VERSION = 2;      // 规则一旦改变（影响重放结果）就要 +1
   const VEC = [[-1, 0], [0, 1], [1, 0], [0, -1]]; // 上 右 下 左
   const DIRS = 'URDL';
   S.N = N;
@@ -483,6 +502,10 @@ window.So2048 = window.So2048 || {};
     constructor(theme, opts) {
       this.theme = theme;
       this.maxUndos = (opts && opts.maxUndos) != null ? opts.maxUndos : 3;
+      this.maxSwaps = (opts && opts.maxSwaps) != null ? opts.maxSwaps : 2;
+      this.maxSmashes = (opts && opts.maxSmashes) != null ? opts.maxSmashes : 2;
+      this.maxResonances = (opts && opts.maxResonances) != null ? opts.maxResonances : 1;
+      this.maxHints = (opts && opts.maxHints) != null ? opts.maxHints : 2;
       this.nextId = 1;
       this.best = 0;
       this.reset();
@@ -494,6 +517,10 @@ window.So2048 = window.So2048 || {};
       this.keep = false;
       this.over = false;
       this.undos = this.maxUndos;
+      this.swaps = this.maxSwaps;
+      this.smashes = this.maxSmashes;
+      this.resonances = this.maxResonances;
+      this.hints = this.maxHints;
       this.prev = null;
       this.seed = seed != null ? seed >>> 0 : newSeed();
       this.rng = this.seed;
@@ -607,10 +634,57 @@ window.So2048 = window.So2048 || {};
       return true;
     }
 
+    // 交换（Xab）：互换两个非空方块位置，不生成新方块
+    swap(a, b) {
+      if (this.swaps <= 0 || a === b || a < 0 || a >= N * N || b < 0 || b >= N * N) return null;
+      const ar = a >> 2, ac = a & 3, br = b >> 2, bc = b & 3;
+      const ta = this.grid[ar][ac], tb = this.grid[br][bc];
+      if (!ta || !tb) return null;
+      this.grid[ar][ac] = tb; this.grid[br][bc] = ta;
+      this.prev = null; this.over = false; this.swaps--;
+      this.assisted = true;
+      this.log += 'X' + a.toString(16) + b.toString(16);
+      return { a, b, ar, ac, br, bc };
+    }
+
+    // 粉碎（Ma）：消除指定方块，不加分、不生成新方块（场上至少保留 1 个方块）
+    smash(a) {
+      if (this.smashes <= 0 || a < 0 || a >= N * N) return null;
+      const ar = a >> 2, ac = a & 3, ta = this.grid[ar][ac];
+      if (!ta) return null;
+      let cnt = 0; this.each((r, c, x) => { if (x) cnt++; });
+      if (cnt < 2) return null;
+      this.grid[ar][ac] = null;
+      this.prev = null; this.over = false; this.smashes--;
+      this.assisted = true;
+      this.log += 'M' + a.toString(16);
+      return { a, ar, ac, k: ta.k };
+    }
+
+    // 共鸣（Cab）：无视距离直接合成两个可合并的方块，结果落在 b 位置
+    resonance(a, b) {
+      if (this.resonances <= 0 || a === b || a < 0 || a >= N * N || b < 0 || b >= N * N) return null;
+      const ar = a >> 2, ac = a & 3, br = b >> 2, bc = b & 3;
+      const ta = this.grid[ar][ac], tb = this.grid[br][bc];
+      if (!ta || !tb) return null;
+      const res = this.tryMerge(ta.k, tb.k);
+      if (!res) return null;
+      const m = this.make(res.k);
+      this.grid[br][bc] = m; this.grid[ar][ac] = null;
+      const score = res.score || 0;
+      this.score += score;
+      if (this.score > this.best) this.best = this.score;
+      this.prev = null; this.over = false; this.resonances--;
+      this.assisted = true;
+      this.log += 'C' + a.toString(16) + b.toString(16);
+      return { a, b, ar, ac, br, bc, m, k: res.k, level: this.theme.level(res.k), score, tags: res.events || [] };
+    }
+
     serialize() {
       return { v: 3, engine: ENGINE_VERSION, theme: this.theme.id, gameId: this.gameId, seed: this.seed, rng: this.rng,
                log: this.log, assisted: this.assisted, meta: this.meta, g: this.keys(), score: this.score, best: this.best, won: this.won,
-               keep: this.keep, over: this.over, undos: this.undos, prev: this.prev, at: Date.now() };
+               keep: this.keep, over: this.over, undos: this.undos, swaps: this.swaps, smashes: this.smashes, resonances: this.resonances, hints: this.hints,
+               prev: this.prev, at: Date.now() };
     }
 
     // 读档，兼容 v1/v2 旧存档（没有种子的旧局一律视为不可上榜）
@@ -623,6 +697,10 @@ window.So2048 = window.So2048 || {};
         this.best = Math.max(this.best, d.best | 0, this.score);
         this.won = !!d.won; this.keep = !!d.keep; this.over = !!d.over;
         this.undos = Number.isFinite(d.undos) ? Math.min(d.undos, this.maxUndos) : this.maxUndos;
+        this.swaps = Number.isFinite(d.swaps) ? Math.min(d.swaps, this.maxSwaps) : this.maxSwaps;
+        this.smashes = Number.isFinite(d.smashes) ? Math.min(d.smashes, this.maxSmashes) : this.maxSmashes;
+        this.resonances = Number.isFinite(d.resonances) ? Math.min(d.resonances, this.maxResonances) : this.maxResonances;
+        this.hints = Number.isFinite(d.hints) ? Math.min(d.hints, this.maxHints) : this.maxHints;
         this.prev = d.prev || null;
         if (Number.isFinite(d.seed)) {
           this.seed = d.seed >>> 0; this.rng = (d.rng != null ? d.rng : d.seed) >>> 0;
@@ -637,16 +715,82 @@ window.So2048 = window.So2048 || {};
     }
   }
 
+  const HEX = '0123456789abcdef';
+  /* 逐条执行一段操作日志：支持 U/R/D/L、Z（撤销）、Xab（交换）、Ma（粉碎）、Cab（共鸣）。
+   * onItem(code) 返回 false 时终止并返回 'no_items'；非法操作返回 'bad_move'；全部成功返回 null。 */
+  S.applyMoves = function (g, moves, onItem) {
+    const s = moves || '';
+    for (let i = 0; i < s.length; i++) {
+      const ch = s[i];
+      if (ch === 'Z') {
+        if (onItem && !onItem('Z')) return 'no_items';
+        if (!g.undo()) return 'bad_move';
+      } else if (ch === 'M') {
+        if (i + 1 >= s.length) return 'bad_move';
+        const a = HEX.indexOf(s[++i]);
+        if (a < 0) return 'bad_move';
+        if (onItem && !onItem('M')) return 'no_items';
+        if (!g.smash(a)) return 'bad_move';
+      } else if (ch === 'X' || ch === 'C') {
+        if (i + 2 >= s.length) return 'bad_move';
+        const a = HEX.indexOf(s[++i]), b = HEX.indexOf(s[++i]);
+        if (a < 0 || b < 0) return 'bad_move';
+        if (onItem && !onItem(ch)) return 'no_items';
+        if (!(ch === 'X' ? g.swap(a, b) : g.resonance(a, b))) return 'bad_move';
+      } else {
+        const dir = DIRS.indexOf(ch);
+        if (dir < 0 || !g.move(dir)) return 'bad_move';
+      }
+    }
+    return null;
+  };
+
+  /* 灵感提示（纯启发式，不保证最优解，不修改当前棋盘） */
+  S.bestMove = function (g) {
+    const W = [[16, 8, 4, 2], [1, 2, 3, 4], [0.5, 0.4, 0.3, 0.2], [0.05, 0.1, 0.15, 0.2]];
+    const evalGrid = (keys, theme) => {
+      let empty = 0, mono = 0, smooth = 0, maxLv = 0, maxCorner = 0;
+      const lv = keys.map(row => row.map(k => (isEmpty(k) ? 0 : theme.level(k))));
+      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+        const v = lv[r][c];
+        if (!v) { empty++; continue; }
+        if (v > maxLv) maxLv = v;
+        mono += v * W[r][c];
+        if (c < N - 1 && lv[r][c + 1]) smooth -= Math.abs(v - lv[r][c + 1]);
+        if (r < N - 1 && lv[r + 1][c]) smooth -= Math.abs(v - lv[r + 1][c]);
+      }
+      if (lv[0][0] === maxLv || lv[0][N - 1] === maxLv || lv[N - 1][0] === maxLv || lv[N - 1][N - 1] === maxLv) maxCorner = maxLv * 4;
+      return empty * 6 + mono * 0.55 + smooth * 0.9 + maxCorner;
+    };
+    const cloneKeys = g.keys();
+    let bestDir = -1, bestVal = -Infinity;
+    for (let d = 0; d < 4; d++) {
+      const sim = new Game(g.theme);
+      sim.load(cloneKeys);
+      const r1 = sim.move(d);
+      if (!r1) continue;
+      let val = evalGrid(sim.keys(), g.theme) + r1.gained * 0.08;
+      // 往前多看一步，避开走完立刻死局的方向
+      let nextBest = -Infinity;
+      const k1 = sim.keys();
+      for (let d2 = 0; d2 < 4; d2++) {
+        const sim2 = new Game(g.theme);
+        sim2.load(k1);
+        const r2 = sim2.move(d2);
+        if (r2) nextBest = Math.max(nextBest, evalGrid(sim2.keys(), g.theme) + r2.gained * 0.04);
+      }
+      val += nextBest === -Infinity ? -500 : nextBest * 0.45;
+      if (val > bestVal) { bestVal = val; bestDir = d; }
+    }
+    return bestDir >= 0 ? { dir: bestDir } : null;
+  };
+
   /* 重放：用种子 + 操作日志从头算一遍。
    * 服务器验证排行榜时调用；返回 null 表示日志不合法（比如走了一步不能动的棋）。 */
   S.replay = function (theme, rec, opts) {
     const g = new Game(theme, opts);
     g.start(rec.seed);
-    for (const ch of rec.log || '') {
-      if (ch === 'Z') { if (!g.undo()) return null; continue; }
-      const dir = DIRS.indexOf(ch);
-      if (dir < 0 || !g.move(dir)) return null;
-    }
+    if (S.applyMoves(g, rec.log || '')) return null;
     return { score: g.score, ranked: g.ranked, maxLevel: Math.max(0, ...g.keys().flat().filter(k => !isEmpty(k)).map(k => theme.level(k))), game: g };
   };
 
@@ -758,19 +902,39 @@ const ORDER = `score DESC, max_tile DESC, moves ASC, at ASC`;
 
 /* ---------- 对局状态 ---------- */
 function gameFrom(run, cfg) {
-  const g = new ENGINE.Game(ENGINE.themes.classic, { maxUndos: cfg.maxUndosPerGame });
+  const g = new ENGINE.Game(ENGINE.themes.classic, {
+    maxUndos: cfg.maxUndosPerGame,
+    maxSwaps: cfg.maxSwapsPerGame != null ? cfg.maxSwapsPerGame : 2,
+    maxSmashes: cfg.maxSmashesPerGame != null ? cfg.maxSmashesPerGame : 2,
+    maxResonances: cfg.maxResonancesPerGame != null ? cfg.maxResonancesPerGame : 1,
+  });
   if (!run.state) { g.start(run.seed); return g; }
   g.restore(JSON.parse(run.state));
   return g;
 }
 const stateOf = g => { const s = g.serialize(); delete s.log; delete s.meta; delete s.best; delete s.at; return JSON.stringify(s); };
 const maxTileOf = g => Math.max(0, ...g.keys().flat().filter(Boolean));
-const effMoves = log => { let n = 0; for (const c of log) n += c === 'Z' ? -1 : 1; return n; };
+const effMoves = log => {
+  let n = 0;
+  for (let i = 0; i < log.length; i++) {
+    const c = log[i];
+    if (c === 'Z') n--;
+    else if (c === 'M') i += 1;
+    else if (c === 'X' || c === 'C') i += 2;
+    else if ('URDL'.includes(c)) n++;
+  }
+  return Math.max(0, n);
+};
 
 async function apiRunStart(db, env, user, body) {
   const cfg = await getLbCfg(env), uid = user.id, mode = body.mode;
   if (!['daily', 'ranked', 'casual'].includes(mode)) return { ok: false, error: 'bad_mode' };
-  const world = cfg.world, day = today(), out = { ok: true, mode, world, cfg: { segmentMoves: cfg.segmentMoves, idleSyncSec: cfg.idleSyncSec, maxUndos: cfg.maxUndosPerGame } };
+  const world = cfg.world, day = today(), out = { ok: true, mode, world, cfg: {
+    segmentMoves: cfg.segmentMoves, idleSyncSec: cfg.idleSyncSec, maxUndos: cfg.maxUndosPerGame,
+    maxSwaps: cfg.maxSwapsPerGame != null ? cfg.maxSwapsPerGame : 2,
+    maxSmashes: cfg.maxSmashesPerGame != null ? cfg.maxSmashesPerGame : 2,
+    maxResonances: cfg.maxResonancesPerGame != null ? cfg.maxResonancesPerGame : 1,
+  } };
   if (mode === 'daily') {
     const id = 'D' + day + ':' + uid;
     const row = await db.prepare(`SELECT * FROM runs WHERE id = ?`).bind(id).first();
@@ -796,7 +960,7 @@ async function apiRunSync(db, env, user, body) {
   if (!tk || tk.u !== uid) return { ok: false, error: 'bad_token' };
   let moves = String(body.moves || ''), from = body.from | 0;
   const device = String(body.device || '').slice(0, 40), look = body.look ? String(body.look).slice(0, 40) : null;
-  if (!/^[URDLZ]*$/.test(moves) || moves.length > cfg.maxMovesPerSync || from < 0) return { ok: false, error: 'bad_moves' };
+  if (!/^[URDLZXMC0-9a-f]*$/.test(moves) || moves.length > cfg.maxMovesPerSync || from < 0) return { ok: false, error: 'bad_moves' };
 
   let run = await db.prepare(`SELECT * FROM runs WHERE id = ?`).bind(tk.r).first();
   const nowMs = Date.now();
@@ -828,27 +992,28 @@ async function apiRunSync(db, env, user, body) {
 
   // 从检查点接着重放
   const g = gameFrom(run, cfg), items = JSON.parse(run.items || '{}');
-  let newZ = 0, bad = null;
-  for (const ch of moves) {
-    if (ch === 'Z') {
-      if (run.mode !== 'casual') { bad = 'no_items'; break; }   // 挑战局禁止任何道具
-      if (!g.undo()) { bad = 'bad_move'; break; }
-      newZ++; continue;
-    }
-    if (!g.move('URDL'.indexOf(ch))) { bad = 'bad_move'; break; }
-  }
+  const used = {};
+  const bad = ENGINE.applyMoves(g, moves, code => {
+    if (run.mode !== 'casual') return false;   // 挑战局禁止任何道具
+    used[code] = (used[code] || 0) + 1;
+    return true;
+  });
   if (bad) {   // 日志不合法：作废这一局（客户端改为本地局继续玩）
     if (!run.isNew) await db.prepare(`UPDATE runs SET status = 'void', updated_at = ? WHERE id = ?`).bind(now(), run.id).run();
     return { ok: false, error: bad, void: true };
   }
-  // 撤销必须用库存支付：先查够不够
-  if (newZ) {
-    const inv = await db.prepare(`SELECT qty FROM inventory WHERE user_id = ? AND item = 'undo'`).bind(uid).first();
-    if (!inv || inv.qty < newZ) {
-      if (!run.isNew) await db.prepare(`UPDATE runs SET status = 'void', updated_at = ? WHERE id = ?`).bind(now(), run.id).run();
-      return { ok: false, error: 'no_undo', void: true };
+  // 道具必须用库存支付：先查够不够
+  const usedEntries = Object.entries(used);
+  if (usedEntries.length) {
+    const curInv = await getInv(db, uid);
+    for (const [code, cnt] of usedEntries) {
+      const ik = ITEM_CODE[code];
+      if (!ik || (curInv[ik] || 0) < cnt) {
+        if (!run.isNew) await db.prepare(`UPDATE runs SET status = 'void', updated_at = ? WHERE id = ?`).bind(now(), run.id).run();
+        return { ok: false, error: code === 'Z' ? 'no_undo' : 'no_items', void: true };
+      }
+      items[code] = (items[code] || 0) + cnt;
     }
-    items.Z = (items.Z || 0) + newZ;
   }
   // 风控：持续过快的操作只做标记，不直接判作弊
   const secs = Math.max(1, (nowMs - (run.t_last || nowMs)) / 1000);
@@ -868,9 +1033,11 @@ async function apiRunSync(db, env, user, body) {
       WHERE id = ? AND seq = ? AND status = 'active'`)
       .bind(stateOf(g), log, seq, JSON.stringify(items), run.device, status, score, maxTile, eff, flags, look, now(), nowMs, nonce, run.id, run.seq));
   }
-  // 扣撤销：只有本次检查点真的写入成功（nonce 对得上）才扣，避免并发重试重复扣
-  if (newZ) stmts.push(db.prepare(`UPDATE inventory SET qty = qty - ? WHERE user_id = ? AND item = 'undo' AND qty >= ? AND EXISTS (SELECT 1 FROM runs WHERE id = ? AND nonce = ?)`)
-    .bind(newZ, uid, newZ, run.id, nonce));
+  // 扣道具：只有本次检查点真的写入成功（nonce 对得上）才扣，避免并发重试重复扣
+  for (const [code, cnt] of usedEntries) {
+    stmts.push(db.prepare(`UPDATE inventory SET qty = qty - ? WHERE user_id = ? AND item = ? AND qty >= ? AND EXISTS (SELECT 1 FROM runs WHERE id = ? AND nonce = ?)`)
+      .bind(cnt, uid, ITEM_CODE[code], cnt, run.id, nonce));
+  }
   // 写榜：只写比本人现有成绩更好的周期
   const cand = { score, max_tile: maxTile, moves: eff };
   const targets = boardsFor(run, cfg);
@@ -894,12 +1061,14 @@ async function apiRunSync(db, env, user, body) {
   try { rs = await db.batch(stmts); }
   catch (e) { if (run.isNew && /UNIQUE|constraint/i.test(e.message)) return { ok: false, error: 'conflict', seq: 0 }; throw e; }
   if (!rs[0].meta || rs[0].meta.changes !== 1) return { ok: false, error: 'conflict', seq: run.seq };   // 并发：另一个请求先写了
-  if (newZ && (!rs[1].meta || rs[1].meta.changes !== 1)) {   // 极少见：同一时间库存被别处用掉
-    await db.prepare(`UPDATE runs SET status = 'void' WHERE id = ?`).bind(run.id).run();
-    return { ok: false, error: 'no_undo', void: true };
+  for (let i = 0; i < usedEntries.length; i++) {
+    if (!rs[1 + i].meta || rs[1 + i].meta.changes !== 1) {   // 极少见：同一时间库存被别处用掉
+      await db.prepare(`UPDATE runs SET status = 'void' WHERE id = ?`).bind(run.id).run();
+      return { ok: false, error: usedEntries[i][0] === 'Z' ? 'no_undo' : 'no_items', void: true };
+    }
   }
   for (const [b, p] of targets) boardCache.delete(b + '|' + p);   // 成绩变了：本机缓存的榜单立即失效（其他节点最多 30 秒后刷新）
-  const res = { ok: true, seq, status, score, maxTile, flagged: flags > 0, inv: newZ ? await getInv(db, uid) : undefined };
+  const res = { ok: true, seq, status, score, maxTile, flagged: flags > 0, inv: usedEntries.length ? await getInv(db, uid) : undefined };
   if (status === 'done' && targets.length) res.rank = await myRank(db, targets[0][0], targets[0][1], uid);
   return res;
 }
@@ -1131,7 +1300,7 @@ async function route(req, env, headers, acc) {
       const db = metered(env.DB, acc);
       if (path === '/api/health') {
         const u = await getUsage(env.DB), q = (await getLbCfg(env)).quota;
-        return json({ ok: true, version: '0.5.1', db: true, token: !!env.BOT_TOKEN, webhookSecret: !!env.WEBHOOK_SECRET,
+        return json({ ok: true, version: '0.5.3', db: true, token: !!env.BOT_TOKEN, webhookSecret: !!env.WEBHOOK_SECRET,
           testMode: env.SHOP_TEST_MODE === '1', paymentsEnabled: env.PAYMENTS_ENABLED === '1', testers: testers(env).length,
           engine: ENGINE.ENGINE_VERSION, quota: { day: u.day, writes: u.w, reads: u.r, writeLimit: q.writeLimit, readLimit: q.readLimit } }, 200, headers);
       }
@@ -1164,7 +1333,8 @@ async function route(req, env, headers, acc) {
       else if (path === '/api/shop/buy') out = await apiBuy(db, env, user, body);
       else if (path === '/api/order') out = await apiOrder(db, user, body);
       else if (path === '/api/order/cancel') out = await apiOrderCancel(db, user, body);
-      else if (path === '/api/undo/use') out = await apiUndo(db, env, user);
+      else if (path === '/api/undo/use') out = await apiItemUse(db, env, user, 'undo');
+      else if (path === '/api/item/use') out = await apiItemUse(db, env, user, body.item);
       else if (path === '/api/achievements/claim') out = await apiClaim(db, env, user, body);
       else if (path === '/api/stats/game') out = await apiGame(db, env, user);
       else if (path === '/api/run/start') out = await apiRunStart(db, env, user, body);

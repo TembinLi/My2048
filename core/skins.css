@@ -595,3 +595,21 @@ body[data-slot=ch] .modechip{background:var(--accent);color:var(--accent-text);b
 .ach-share{position:absolute;right:8px;top:8px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(127,127,127,.15);font-size:14px}
 .lb-share{flex:none;width:34px;height:34px;border:0;border-radius:50%;background:var(--accent);color:var(--accent-text);font-size:15px}
 .m-text{white-space:pre-line}
+
+/* ====== v0.5.3 道具栏与选格模式 ====== */
+.itembar,.pickbar{width:100%;max-width:560px;display:flex;gap:8px;align-items:center;justify-content:center}
+.itembar .ibtn{flex:1;height:36px;padding:0 8px;font-size:12px;gap:4px;border-radius:11px;min-width:0}
+.itembar .ibtn .ico-e{font-size:14px;line-height:1}
+.itembar .ibtn sup{font-size:10px;opacity:.85;margin-left:1px}
+.itembar .ibtn.on{background:var(--accent);color:var(--accent-text);box-shadow:0 0 0 2px var(--accent-solid)}
+.itembar .ibtn.locked{opacity:.42}
+.pickbar{padding:6px 10px;border-radius:12px;background:var(--panel);color:var(--panel-text);justify-content:space-between;box-shadow:var(--panel-shadow);font-size:13px;font-weight:700}
+.pickbar[hidden]{display:none}
+.pickbar .btn{height:30px;padding:0 12px;font-size:12px}
+.board.picking .tile{cursor:pointer}
+.board.picking .tile .in{transition:transform .15s,box-shadow .15s,opacity .15s}
+.board.picking .tile.pick-dim .in{opacity:.38}
+.board.picking .tile.picked .in{transform:scale(1.06);box-shadow:0 0 0 3px var(--accent-solid),0 0 18px var(--accent-solid)}
+.board.picking .tile.pick-match .in{box-shadow:0 0 0 2.5px var(--accent-solid)}
+.item-ico{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:28px;line-height:1}
+.item-ico span{font-size:13px;font-weight:800;opacity:.85}

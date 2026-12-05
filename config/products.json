@@ -8,7 +8,19 @@
       "maxPerGame": 3,
       "sharedLimit": true
     },
-    "rankedRequiresNoAssist": true
+    "rankedRequiresNoAssist": true,
+    "swap": {
+      "maxPerGame": 2
+    },
+    "smash": {
+      "maxPerGame": 2
+    },
+    "resonance": {
+      "maxPerGame": 1
+    },
+    "hint": {
+      "freePerGame": 2
+    }
   },
   "free": {
     "worlds": [
@@ -34,7 +46,8 @@
       "price": 1,
       "qty": 1,
       "status": "tester",
-      "note": "支付测试：1⭐ 换 1 次撤销，只有 PAY_TESTERS 能看到和购买"
+      "note": "支付测试：1⭐ 换 1 次撤销，只有 PAY_TESTERS 能看到和购买",
+      "item": "undo"
     },
     {
       "id": "mascot.nono",
@@ -139,28 +152,86 @@
       "type": "item",
       "price": 3,
       "qty": 1,
-      "status": "planned"
+      "status": "planned",
+      "item": "undo"
     },
     {
       "id": "item.undo.5",
       "type": "item",
       "price": 12,
       "qty": 5,
-      "status": "planned"
+      "status": "planned",
+      "item": "undo"
     },
     {
       "id": "item.undo.10",
       "type": "item",
       "price": 22,
       "qty": 10,
-      "status": "planned"
+      "status": "planned",
+      "item": "undo"
     },
     {
       "id": "item.undo.20",
       "type": "item",
       "price": 39,
       "qty": 20,
-      "status": "planned"
+      "status": "planned",
+      "item": "undo"
+    },
+    {
+      "id": "item.swap.1",
+      "type": "item",
+      "item": "swap",
+      "price": 6,
+      "qty": 1,
+      "status": "planned",
+      "note": "交换：互换两个方块位置"
+    },
+    {
+      "id": "item.swap.5",
+      "type": "item",
+      "item": "swap",
+      "price": 25,
+      "qty": 5,
+      "status": "planned",
+      "note": "交换 ×5 优惠包"
+    },
+    {
+      "id": "item.smash.1",
+      "type": "item",
+      "item": "smash",
+      "price": 8,
+      "qty": 1,
+      "status": "planned",
+      "note": "粉碎：消除指定方块（不加分）"
+    },
+    {
+      "id": "item.smash.5",
+      "type": "item",
+      "item": "smash",
+      "price": 35,
+      "qty": 5,
+      "status": "planned",
+      "note": "粉碎 ×5 优惠包"
+    },
+    {
+      "id": "item.resonance.1",
+      "type": "item",
+      "item": "resonance",
+      "price": 10,
+      "qty": 1,
+      "status": "planned",
+      "note": "共鸣：无视距离合成两个相同方块"
+    },
+    {
+      "id": "item.resonance.5",
+      "type": "item",
+      "item": "resonance",
+      "price": 45,
+      "qty": 5,
+      "status": "planned",
+      "note": "共鸣 ×5 优惠包"
     },
     {
       "id": "skin.littledays",

@@ -268,8 +268,19 @@ window.So2048 = window.So2048 || {};
     }
 
     blinkLoop();
+    function speak(text, expr) {
+      if (!enabled || !ch || !text) return false;
+      const now = Date.now();
+      setExpr(expr || 'thinking');
+      kick(.22, 160);
+      const dur = textOn ? say(text, false) : 2200;
+      current = { pri: 90, until: now + dur };
+      clearTimeout(backT);
+      backT = setTimeout(() => { setExpr('normal'); current = { pri: -1, until: 0 }; }, dur);
+      return !!textOn;
+    }
     return {
-      load, emit, poke, kick,
+      load, emit, poke, kick, speak,
       setWorld(w) { world = w; },
       setEnabled(on) { enabled = on; dock.hidden = !on; if (!on) { bubble.classList.remove('show'); clearTimeout(idleT); } else poke(); },
       setText(on) { textOn = on; if (!on) bubble.classList.remove('show'); },

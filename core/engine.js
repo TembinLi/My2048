@@ -18,7 +18,7 @@ window.So2048 = window.So2048 || {};
 (function (S) {
   'use strict';
   const N = 4;
-  const ENGINE_VERSION = 1;      // 规则一旦改变（影响重放结果）就要 +1
+  const ENGINE_VERSION = 2;      // 规则一旦改变（影响重放结果）就要 +1
   const VEC = [[-1, 0], [0, 1], [1, 0], [0, -1]]; // 上 右 下 左
   const DIRS = 'URDL';
   S.N = N;
@@ -50,6 +50,10 @@ window.So2048 = window.So2048 || {};
     constructor(theme, opts) {
       this.theme = theme;
       this.maxUndos = (opts && opts.maxUndos) != null ? opts.maxUndos : 3;
+      this.maxSwaps = (opts && opts.maxSwaps) != null ? opts.maxSwaps : 2;
+      this.maxSmashes = (opts && opts.maxSmashes) != null ? opts.maxSmashes : 2;
+      this.maxResonances = (opts && opts.maxResonances) != null ? opts.maxResonances : 1;
+      this.maxHints = (opts && opts.maxHints) != null ? opts.maxHints : 2;
       this.nextId = 1;
       this.best = 0;
       this.reset();
@@ -61,6 +65,10 @@ window.So2048 = window.So2048 || {};
       this.keep = false;
       this.over = false;
       this.undos = this.maxUndos;
+      this.swaps = this.maxSwaps;
+      this.smashes = this.maxSmashes;
+      this.resonances = this.maxResonances;
+      this.hints = this.maxHints;
       this.prev = null;
       this.seed = seed != null ? seed >>> 0 : newSeed();
       this.rng = this.seed;
@@ -174,10 +182,57 @@ window.So2048 = window.So2048 || {};
       return true;
     }
 
+    // 交换（Xab）：互换两个非空方块位置，不生成新方块
+    swap(a, b) {
+      if (this.swaps <= 0 || a === b || a < 0 || a >= N * N || b < 0 || b >= N * N) return null;
+      const ar = a >> 2, ac = a & 3, br = b >> 2, bc = b & 3;
+      const ta = this.grid[ar][ac], tb = this.grid[br][bc];
+      if (!ta || !tb) return null;
+      this.grid[ar][ac] = tb; this.grid[br][bc] = ta;
+      this.prev = null; this.over = false; this.swaps--;
+      this.assisted = true;
+      this.log += 'X' + a.toString(16) + b.toString(16);
+      return { a, b, ar, ac, br, bc };
+    }
+
+    // 粉碎（Ma）：消除指定方块，不加分、不生成新方块（场上至少保留 1 个方块）
+    smash(a) {
+      if (this.smashes <= 0 || a < 0 || a >= N * N) return null;
+      const ar = a >> 2, ac = a & 3, ta = this.grid[ar][ac];
+      if (!ta) return null;
+      let cnt = 0; this.each((r, c, x) => { if (x) cnt++; });
+      if (cnt < 2) return null;
+      this.grid[ar][ac] = null;
+      this.prev = null; this.over = false; this.smashes--;
+      this.assisted = true;
+      this.log += 'M' + a.toString(16);
+      return { a, ar, ac, k: ta.k };
+    }
+
+    // 共鸣（Cab）：无视距离直接合成两个可合并的方块，结果落在 b 位置
+    resonance(a, b) {
+      if (this.resonances <= 0 || a === b || a < 0 || a >= N * N || b < 0 || b >= N * N) return null;
+      const ar = a >> 2, ac = a & 3, br = b >> 2, bc = b & 3;
+      const ta = this.grid[ar][ac], tb = this.grid[br][bc];
+      if (!ta || !tb) return null;
+      const res = this.tryMerge(ta.k, tb.k);
+      if (!res) return null;
+      const m = this.make(res.k);
+      this.grid[br][bc] = m; this.grid[ar][ac] = null;
+      const score = res.score || 0;
+      this.score += score;
+      if (this.score > this.best) this.best = this.score;
+      this.prev = null; this.over = false; this.resonances--;
+      this.assisted = true;
+      this.log += 'C' + a.toString(16) + b.toString(16);
+      return { a, b, ar, ac, br, bc, m, k: res.k, level: this.theme.level(res.k), score, tags: res.events || [] };
+    }
+
     serialize() {
       return { v: 3, engine: ENGINE_VERSION, theme: this.theme.id, gameId: this.gameId, seed: this.seed, rng: this.rng,
                log: this.log, assisted: this.assisted, meta: this.meta, g: this.keys(), score: this.score, best: this.best, won: this.won,
-               keep: this.keep, over: this.over, undos: this.undos, prev: this.prev, at: Date.now() };
+               keep: this.keep, over: this.over, undos: this.undos, swaps: this.swaps, smashes: this.smashes, resonances: this.resonances, hints: this.hints,
+               prev: this.prev, at: Date.now() };
     }
 
     // 读档，兼容 v1/v2 旧存档（没有种子的旧局一律视为不可上榜）
@@ -190,6 +245,10 @@ window.So2048 = window.So2048 || {};
         this.best = Math.max(this.best, d.best | 0, this.score);
         this.won = !!d.won; this.keep = !!d.keep; this.over = !!d.over;
         this.undos = Number.isFinite(d.undos) ? Math.min(d.undos, this.maxUndos) : this.maxUndos;
+        this.swaps = Number.isFinite(d.swaps) ? Math.min(d.swaps, this.maxSwaps) : this.maxSwaps;
+        this.smashes = Number.isFinite(d.smashes) ? Math.min(d.smashes, this.maxSmashes) : this.maxSmashes;
+        this.resonances = Number.isFinite(d.resonances) ? Math.min(d.resonances, this.maxResonances) : this.maxResonances;
+        this.hints = Number.isFinite(d.hints) ? Math.min(d.hints, this.maxHints) : this.maxHints;
         this.prev = d.prev || null;
         if (Number.isFinite(d.seed)) {
           this.seed = d.seed >>> 0; this.rng = (d.rng != null ? d.rng : d.seed) >>> 0;
@@ -204,16 +263,82 @@ window.So2048 = window.So2048 || {};
     }
   }
 
+  const HEX = '0123456789abcdef';
+  /* 逐条执行一段操作日志：支持 U/R/D/L、Z（撤销）、Xab（交换）、Ma（粉碎）、Cab（共鸣）。
+   * onItem(code) 返回 false 时终止并返回 'no_items'；非法操作返回 'bad_move'；全部成功返回 null。 */
+  S.applyMoves = function (g, moves, onItem) {
+    const s = moves || '';
+    for (let i = 0; i < s.length; i++) {
+      const ch = s[i];
+      if (ch === 'Z') {
+        if (onItem && !onItem('Z')) return 'no_items';
+        if (!g.undo()) return 'bad_move';
+      } else if (ch === 'M') {
+        if (i + 1 >= s.length) return 'bad_move';
+        const a = HEX.indexOf(s[++i]);
+        if (a < 0) return 'bad_move';
+        if (onItem && !onItem('M')) return 'no_items';
+        if (!g.smash(a)) return 'bad_move';
+      } else if (ch === 'X' || ch === 'C') {
+        if (i + 2 >= s.length) return 'bad_move';
+        const a = HEX.indexOf(s[++i]), b = HEX.indexOf(s[++i]);
+        if (a < 0 || b < 0) return 'bad_move';
+        if (onItem && !onItem(ch)) return 'no_items';
+        if (!(ch === 'X' ? g.swap(a, b) : g.resonance(a, b))) return 'bad_move';
+      } else {
+        const dir = DIRS.indexOf(ch);
+        if (dir < 0 || !g.move(dir)) return 'bad_move';
+      }
+    }
+    return null;
+  };
+
+  /* 灵感提示（纯启发式，不保证最优解，不修改当前棋盘） */
+  S.bestMove = function (g) {
+    const W = [[16, 8, 4, 2], [1, 2, 3, 4], [0.5, 0.4, 0.3, 0.2], [0.05, 0.1, 0.15, 0.2]];
+    const evalGrid = (keys, theme) => {
+      let empty = 0, mono = 0, smooth = 0, maxLv = 0, maxCorner = 0;
+      const lv = keys.map(row => row.map(k => (isEmpty(k) ? 0 : theme.level(k))));
+      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+        const v = lv[r][c];
+        if (!v) { empty++; continue; }
+        if (v > maxLv) maxLv = v;
+        mono += v * W[r][c];
+        if (c < N - 1 && lv[r][c + 1]) smooth -= Math.abs(v - lv[r][c + 1]);
+        if (r < N - 1 && lv[r + 1][c]) smooth -= Math.abs(v - lv[r + 1][c]);
+      }
+      if (lv[0][0] === maxLv || lv[0][N - 1] === maxLv || lv[N - 1][0] === maxLv || lv[N - 1][N - 1] === maxLv) maxCorner = maxLv * 4;
+      return empty * 6 + mono * 0.55 + smooth * 0.9 + maxCorner;
+    };
+    const cloneKeys = g.keys();
+    let bestDir = -1, bestVal = -Infinity;
+    for (let d = 0; d < 4; d++) {
+      const sim = new Game(g.theme);
+      sim.load(cloneKeys);
+      const r1 = sim.move(d);
+      if (!r1) continue;
+      let val = evalGrid(sim.keys(), g.theme) + r1.gained * 0.08;
+      // 往前多看一步，避开走完立刻死局的方向
+      let nextBest = -Infinity;
+      const k1 = sim.keys();
+      for (let d2 = 0; d2 < 4; d2++) {
+        const sim2 = new Game(g.theme);
+        sim2.load(k1);
+        const r2 = sim2.move(d2);
+        if (r2) nextBest = Math.max(nextBest, evalGrid(sim2.keys(), g.theme) + r2.gained * 0.04);
+      }
+      val += nextBest === -Infinity ? -500 : nextBest * 0.45;
+      if (val > bestVal) { bestVal = val; bestDir = d; }
+    }
+    return bestDir >= 0 ? { dir: bestDir } : null;
+  };
+
   /* 重放：用种子 + 操作日志从头算一遍。
    * 服务器验证排行榜时调用；返回 null 表示日志不合法（比如走了一步不能动的棋）。 */
   S.replay = function (theme, rec, opts) {
     const g = new Game(theme, opts);
     g.start(rec.seed);
-    for (const ch of rec.log || '') {
-      if (ch === 'Z') { if (!g.undo()) return null; continue; }
-      const dir = DIRS.indexOf(ch);
-      if (dir < 0 || !g.move(dir)) return null;
-    }
+    if (S.applyMoves(g, rec.log || '')) return null;
     return { score: g.score, ranked: g.ranked, maxLevel: Math.max(0, ...g.keys().flat().filter(k => !isEmpty(k)).map(k => theme.level(k))), game: g };
   };
 

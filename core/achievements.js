@@ -50,6 +50,22 @@ window.So2048 = window.So2048 || {};
       name: {"en": "Pure Skill", "zh-CN": "纯粹实力", "zh-TW": "純粹實力", "ja": "真の実力", "es": "Habilidad pura", "ru": "Чистое мастерство"},
       desc: {"en": "Reach 1024 without any undo", "zh-CN": "不使用撤销合成到 1024", "zh-TW": "不使用撤銷合成到 1024", "ja": "戻すを使わずに1024に到達", "es": "Llega a 1024 sin deshacer", "ru": "Дойдите до 1024 без отмен"},
       on: { level: 10, pure: true } },
+    { id: 'g_tile256', tier: 'bronze', icon: '🔀', reward: { swap: 1 },
+      name: {"en": "Shifting Gears", "zh-CN": "渐入佳境", "zh-TW": "漸入佳境", "ja": "ギアチェンジ", "es": "Cambio de ritmo", "ru": "Набирая ход"},
+      desc: {"en": "Reach 256 in any world", "zh-CN": "在任意世界合成到 256", "zh-TW": "在任意世界合成到 256", "ja": "どの世界でも256に到達", "es": "Llega a 256 en cualquier mundo", "ru": "Дойдите до 256 в любом мире"},
+      on: { level: 8 } },
+    { id: 'g_score5k', tier: 'silver', icon: '💥', reward: { smash: 1 },
+      name: {"en": "Breakthrough", "zh-CN": "势如破竹", "zh-TW": "勢如破竹", "ja": "突破口", "es": "Avance", "ru": "Прорыв"},
+      desc: {"en": "Score 5,000 in one game", "zh-CN": "单局得分达到 5000", "zh-TW": "單局得分達到 5000", "ja": "1ゲームで5,000点", "es": "Consigue 5.000 puntos en una partida", "ru": "Наберите 5 000 очков за игру"},
+      on: { score: 5000 } },
+    { id: 'g_games5', tier: 'bronze', icon: '🎁', reward: { swap: 1, smash: 1 },
+      name: {"en": "Warming Up", "zh-CN": "渐入状态", "zh-TW": "漸入狀態", "ja": "ウォームアップ", "es": "Calentando", "ru": "Разминка"},
+      desc: {"en": "Start 5 games", "zh-CN": "开始 5 局游戏", "zh-TW": "開始 5 局遊戲", "ja": "5回ゲームを始める", "es": "Empieza 5 partidas", "ru": "Начните 5 игр"},
+      on: { games: 5 } },
+    { id: 'g_pure512', tier: 'gold', icon: '✨', reward: { resonance: 1 },
+      name: {"en": "Clear Mind", "zh-CN": "心无旁骛", "zh-TW": "心無旁騖", "ja": "明鏡止水", "es": "Mente clara", "ru": "Ясный ум"},
+      desc: {"en": "Reach 512 without undo or items", "zh-CN": "不使用撤销和道具合成到 512", "zh-TW": "不使用撤銷和道具合成到 512", "ja": "戻すやアイテムなしで512に到達", "es": "Llega a 512 sin deshacer ni objetos", "ru": "Дойдите до 512 без отмен и предметов"},
+      on: { level: 9, pure: true } },
   ];
 
   const TIERS = {
@@ -107,8 +123,9 @@ window.So2048 = window.So2048 || {};
       root.querySelector('.cele-name').textContent = ctx.L(a.name);
       root.querySelector('.cele-desc').textContent = ctx.L(a.desc);
       const rw = root.querySelector('.cele-reward');
-      rw.hidden = !a._granted;
-      if (a._granted) rw.textContent = ctx.t('rewardUndo', { n: a._granted });
+      const rwTxt = a._granted ? (ctx.fmtReward ? ctx.fmtReward(a._granted) : ctx.t('rewardUndo', { n: a._granted })) : '';
+      rw.hidden = !rwTxt;
+      if (rwTxt) rw.textContent = rwTxt;
       root.dataset.tier = a.tier || 'bronze';
       root.hidden = false;
       root.classList.remove('play'); void root.offsetWidth; root.classList.add('play');

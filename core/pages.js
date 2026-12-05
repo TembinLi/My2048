@@ -46,7 +46,7 @@ window.So2048 = window.So2048 || {};
         txt.append(el('b', null, ctx.L(a.name)), el('small', null, ctx.L(a.desc)));
         const tags = el('div', 'ach-tags');
         tags.appendChild(el('span', 'chip tier', ctx.t('tier.' + (a.tier || 'bronze'))));
-        if (a.reward && a.reward.undo) tags.appendChild(el('span', 'chip reward', ctx.t('rewardUndo', { n: a.reward.undo })));
+        if (a.reward) { const rw = ctx.fmtReward ? ctx.fmtReward(a.reward) : (a.reward.undo ? ctx.t('rewardUndo', { n: a.reward.undo }) : ''); if (rw) tags.appendChild(el('span', 'chip reward', rw)); }
         txt.appendChild(tags);
         card.append(icon, txt);
         if (done && ctx.share) { const sb = el('button', 'ach-share', '📤'); sb.setAttribute('aria-label', ctx.t('share.btn')); sb.onclick = () => ctx.share(a); card.appendChild(sb); }
@@ -67,7 +67,7 @@ window.So2048 = window.So2048 || {};
       b.onclick = () => { ctx.haptic('select'); S.renderShopPage(tabsEl, body, meta, ctx, k); };
       tabsEl.appendChild(b);
     }
-    meta.textContent = '🎫 ' + ctx.t('inventory', { n: ctx.inv.undo });
+    meta.textContent = `↩️${ctx.inv.undo || 0} · 🔀${ctx.inv.swap || 0} · 💥${ctx.inv.smash || 0} · ✨${ctx.inv.resonance || 0}`;
     body.innerHTML = '';
     if (ctx.testMode) body.appendChild(el('p', 'test-banner', '🧪 ' + ctx.t('testNote')));
     const cat = ctx.catalog || { tiers: {}, series: [], skins: [], bundles: [] };
@@ -105,14 +105,27 @@ window.So2048 = window.So2048 || {};
     const tierPrice = tierId => { const tr = cat.tiers[tierId]; return !tr || tr.price == null ? '' : tr.price === 0 ? ctx.t('freeTag') : ctx.t('perUnit', { price: tr.price }); };
 
     if (tab === 'items') {
-      newGrid();
-      for (const p of ctx.products.filter(p => p.type === 'item' && (p.status !== 'tester' || ctx.isTester))) {
-        const name = ctx.t('undoItem', { n: p.qty });
-        card(UNDO_ICON(p.qty), name, p.status === 'tester' ? '🧪 ' + ctx.t('testerOnly') : '', '⭐ ' + p.price, async () => {
-          if (!ctx.canBuy(p.qty)) return ctx.toast(ctx.t('limitReached'));
-          if (!await ctx.confirmBuy(name, p.price)) return;
-          if (await ctx.buy(p, name)) rerender();
-        }, { accent: true });
+      const ITEM_META = [
+        { k: 'undo', ico: '↩️' },
+        { k: 'swap', ico: '🔀' },
+        { k: 'smash', ico: '💥' },
+        { k: 'resonance', ico: '✨' },
+      ];
+      const itemKey = p => p.item || (String(p.id || '').split('.')[1] || 'undo');
+      const allItems = ctx.products.filter(p => p.type === 'item' && (p.status !== 'tester' || ctx.isTester));
+      for (const im of ITEM_META) {
+        const list = allItems.filter(p => itemKey(p) === im.k);
+        if (!list.length) continue;
+        header(im.ico, ctx.t('item.' + im.k), null, String(ctx.inv[im.k] || 0), ctx.t('item.' + im.k + '.desc'));
+        for (const p of list) {
+          const name = ctx.t('itemQty', { name: ctx.t('item.' + im.k), n: p.qty });
+          const iconHTML = im.k === 'undo' ? UNDO_ICON(p.qty) : `<div class="item-ico">${im.ico}<span>×${p.qty}</span></div>`;
+          card(iconHTML, name, p.status === 'tester' ? '🧪 ' + ctx.t('testerOnly') : '', '⭐ ' + p.price, async () => {
+            if (im.k === 'undo' && !ctx.canBuy(p.qty)) return ctx.toast(ctx.t('limitReached'));
+            if (!await ctx.confirmBuy(name, p.price)) return;
+            if (await ctx.buy(p, name)) rerender();
+          }, { accent: true });
+        }
       }
     } else if (tab === 'characters') {
       // 地区 → 系列（四字名 · 年代）→ 角色；即将推出的系列也放在各自地区里
